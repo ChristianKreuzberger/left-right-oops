@@ -2,8 +2,8 @@
   "name": "Ice Fort",
   "level": 8,
   "mode": "basic",
-  "cards": ["forward", "left", "right", "laser"],
-  "frogEnabled": false,
+  "cards": ["forward", "left", "right", "laser", "frog"],
+  "frogEnabled": true,
   "legendNote": "Two ways in: a long walk for one ⚡, or melt TWO walls up close! 🏰",
   "minMoves": 10,
   "rows": [

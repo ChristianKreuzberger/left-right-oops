@@ -2,8 +2,8 @@
   "name": "Double Lock",
   "level": 14,
   "mode": "write-program",
-  "cards": ["forward", "left", "right", "laser", "pull", "vault"],
-  "frogEnabled": false,
+  "cards": ["forward", "left", "right", "laser", "pull", "vault", "frog"],
+  "frogEnabled": true,
   "legendNote": "Pull the crates out of the way. Two ice walls in a row? Melt the first with the Laser.",
   "minMoves": 43,
   "rows": [

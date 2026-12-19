@@ -2,8 +2,8 @@
   "name": "Special Delivery",
   "level": 9,
   "mode": "basic",
-  "cards": ["forward", "left", "right"],
-  "frogEnabled": false,
+  "cards": ["forward", "left", "right", "frog"],
+  "frogEnabled": true,
   "legendNote": "Only one way in — the 📦 is the door!",
   "minMoves": 9,
   "rows": [
