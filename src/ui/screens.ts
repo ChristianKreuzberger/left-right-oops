@@ -180,6 +180,7 @@ export function renderLevelSelect(
 }
 
 export function showScreen(id: string): void {
+  document.getElementById('toast')?.classList.add('hidden');
   document.querySelectorAll('.screen').forEach((s) => s.classList.add('hidden'));
   document.getElementById(id)?.classList.remove('hidden');
 }

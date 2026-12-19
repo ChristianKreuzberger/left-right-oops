@@ -42,15 +42,30 @@ export function createScene(canvas: HTMLCanvasElement): SceneSetup {
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
+  const topBar = document.getElementById('top-bar')!;
+  const bottomBar = document.getElementById('bottom-bar')!;
   function fitBoard(): void {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    // Leave room for both outer lanes at the wide end of the board in portrait.
-    camera.zoom = Math.min(1, camera.aspect / 0.8);
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    const { innerWidth: width, innerHeight: height } = window;
+    const top = topBar.offsetHeight;
+    const bottom = bottomBar.offsetHeight;
+    // Look over the walls on tall screens, where there's room for a deeper board.
+    const portrait = height - top - bottom >= width * 0.85;
+    camera.position.z = portrait ? 5 : 9.5;
+    camera.lookAt(0, 0, 0.5);
+    // Projected frame size in viewport heights at unit zoom, including
+    // clearance for raised pieces and mouse tilt.
+    const frameWidth = portrait ? 1.06 : 0.94;
+    const frameHeight = portrait ? 0.9 : 0.67;
+    camera.zoom = Math.min(width / frameWidth, Math.max(1, height - top - bottom) / frameHeight) / height;
+    camera.setViewOffset(width, height, 0, (bottom - top) / 2, width, height);
+    document.documentElement.style.setProperty('--hud-top', `${top}px`);
+    renderer.setSize(width, height);
   }
   fitBoard();
   window.addEventListener('resize', fitBoard);
+  const observer = new ResizeObserver(fitBoard);
+  observer.observe(topBar);
+  observer.observe(bottomBar);
 
   return { renderer, scene, camera };
 }
