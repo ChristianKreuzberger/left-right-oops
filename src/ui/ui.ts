@@ -160,7 +160,7 @@ export class GameController {
 
   private showHint(): void {
     const note = translatedLevel(LEVELS[this.levelIdx])?.hint ?? this.rawDef?.legendNote;
-    if (note) toast(note, this.state?.cards.includes('loop') ? 5500 : 3000);
+    if (note) toast(note, this.state?.cards.includes('loop') ? 5500 : 5000);
   }
 
   private startState(state: GameState, entering = false): void {
