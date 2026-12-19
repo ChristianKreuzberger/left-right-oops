@@ -57,6 +57,11 @@ export function getStats(file: string): LevelStats | null {
   return readStats()[file] ?? null;
 }
 
+export function earnedItems(): number {
+  const stats = readStats();
+  return LEVELS.filter(({ file }) => ['A', 'A+', 'S'].includes(stats[file]?.grade)).length;
+}
+
 /** Record a finished run; keeps the best grade ever earned for the level.
  *  On equal grades the lower move count wins. */
 export function recordGrade(file: string, grade: Grade, moves: number): LevelStats {

@@ -6,6 +6,7 @@ import { cellToWorld } from './scene';
 import { buildBoard } from './board';
 import { dirToYaw } from './turtle';
 import { characters, DEFAULT_CHARACTER, makeCompass, makePlayer, setCompassLaser, type Character } from './characters';
+import type { Outfit } from './outfit';
 import { ball } from './model';
 import { makeCrate, makeIceWall, makePotOfGold, makePuddle, makeSpikes, makeStoneWall } from './obstacles';
 import { ParticleSystem, SmokeTrail, makeLaserBeam } from './effects';
@@ -90,9 +91,10 @@ export class World {
     this.particles = new ParticleSystem(scene);
   }
 
-  setCharacter(id: Character): void {
+  setCharacter(id: Character, outfit: Outfit): void {
     this.character = id;
     const player = this.players.get(id)!;
+    player.dress(outfit);
     this.turtle.clear().add(player.body);
     this.preview.setPlayer(player.body);
     this.clearTrails();
@@ -104,21 +106,21 @@ export class World {
     for (const { pair } of this.tracks) pair.visible = false;
   }
 
-  /** Render the picker once, before any models are attached to the board. */
+  /** Keep try-ons separate from the animated player on the board. */
   portraits(renderer: THREE.WebGLRenderer) {
-    const portraits = new Map<Character, string>();
+    const models = new Map<Character, ReturnType<typeof makePlayer>>();
     const studio = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-0.6, 0.6, 0.6, -0.6, 0.1, 10);
     const light = new THREE.DirectionalLight(0xfff6eb, 2.1);
     light.position.set(-2, 5, 4);
     studio.add(light, new THREE.HemisphereLight(0xffffff, 0xffe3da, 1.8));
-    const viewport = renderer.getViewport(new THREE.Vector4());
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 160;
-    const size = canvas.width / renderer.getPixelRatio();
-    renderer.setViewport(0, 0, size, size);
     const ctx = canvas.getContext('2d')!;
     function capture(body: THREE.Group, height: number, angle: number, zoom: number) {
+      const viewport = renderer.getViewport(new THREE.Vector4());
+      const size = canvas.width / renderer.getPixelRatio();
+      renderer.setViewport(0, 0, size, size);
       camera.position.set(0, height + 3 * Math.tan(THREE.MathUtils.degToRad(angle)), 3);
       camera.lookAt(0, height, 0);
       camera.zoom = zoom;
@@ -128,16 +130,22 @@ export class World {
       ctx.clearRect(0, 0, 160, 160);
       ctx.drawImage(renderer.domElement, 0, renderer.domElement.height - 160, 160, 160, 0, 0, 160, 160);
       studio.remove(body);
+      renderer.setViewport(viewport);
       return canvas.toDataURL();
     }
-    for (const [id, model] of this.players) {
-      portraits.set(id, capture(model.body, ...portraitFraming[id]));
+    function portrait(id: Character, outfit: Outfit) {
+      if (!models.has(id)) models.set(id, makePlayer(id));
+      const model = models.get(id)!;
+      model.dress(outfit);
+      const [height, angle, zoom] = portraitFraming[id];
+      // The smiley's hat extends straight up in its face-on portrait.
+      const extra = outfit.hat < 0 || id === 'turtle' ? 0 : id === 'smiley' ? 0.17 : 0.13;
+      return capture(model.body, height + extra, angle, zoom / (1 + extra * 1.6));
     }
     this.treasure.coin.position.y = 0.9;
     this.treasure.coin.rotation.x = -0.52;
     const goal = capture(this.treasure.group, 0.51, 24, 1);
-    renderer.setViewport(viewport);
-    return { portraits, goal };
+    return { portrait, goal };
   }
 
   /** (Re)build all dynamic objects from a state — used on load, reset, undo, rewind. */

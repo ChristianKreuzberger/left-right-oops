@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { makeBunny, makeRacer, makeRobot, makeRocket, makeTeddy } from './friends';
 import { ball, type Model } from './model';
+import { wardrobe } from './outfit';
 import { makeTurtle } from './turtle';
 
 const ink = 0x25182f;
@@ -34,7 +35,7 @@ function makeMonster(): Model {
     ball(body, 0xff8642, s * 0.13, 0.606, -0.21, 0.064, 0.034, 0.06);
   }
   ball(body, 0xfff3c9, -0.06, 0.694, 0, 0.067, 0.016, 0.04);
-  return { body, animate(time, p, victory) {
+  return { body, dress: wardrobe(body, [peach], body, 0.69, 0, 0.8), animate(time, p, victory) {
     const bounce = Math.abs(Math.sin(victory * Math.PI * 3));
     body.position.y = bounce * (0.9 - 0.55 * victory);
     const stretch = 0.045 * Math.sin(time * 4) + 0.24 * Math.sin(p * Math.PI)
@@ -61,7 +62,7 @@ function makeSmiley(): Model {
   grin.position.z = 0.362;
   grin.rotation.z = Math.PI * 1.5 - 1.26;
   face.add(grin);
-  return { body, animate(time, p, victory) {
+  return { body, dress: wardrobe(body, [0xffd000], face, 0.39, 0, 1), animate(time, p, victory) {
     const cheer = Math.sin(victory * Math.PI);
     body.position.y = cheer * 0.65;
     face.scale.setScalar(1 + cheer * 0.46);
@@ -97,7 +98,7 @@ function makeDuck(): Model {
     }
     feet.push(foot);
   }
-  return { body, animate(time, p, victory) {
+  return { body, dress: wardrobe(body, [gold, 0xffe071], head, 0.89, 0.17, 0.9), animate(time, p, victory) {
     const stride = Math.sin(p * Math.PI * 2);
     const flight = Math.sin(victory * Math.PI);
     const flap = flight * Math.sin(victory * Math.PI * 8);

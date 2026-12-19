@@ -13,10 +13,20 @@ try {
   assert.equal(await selected.getAttribute('value'), 'robot');
   assert.equal(await page.locator('#character-options button').count(), 9);
   await capture(page, 'characters');
-  await page.click('#character-options [value=monster]');
+  await page.click('#btn-customize');
+  await page.click('#paint button:last-child');
+  await page.click('#next-hat');
+  const cap = await page.getAttribute('#outfit-preview', 'src');
+  await page.click('#next-hat');
+  assert.equal(await page.isDisabled('#wear'), true);
+  await page.click('#previous-hat');
+  await page.click('#wear');
   await page.waitForSelector('#moves-intro');
-  assert.equal(await page.getAttribute('#moves-intro img', 'src'), await selected.locator('img').getAttribute('src'));
+  assert.equal(await page.getAttribute('#moves-intro img', 'src'), cap);
   await page.click('#moves-intro button');
+  await page.click('#btn-character');
+  await page.click('#character-options [value=monster]');
+  assert.equal(await page.getAttribute('#btn-character img', 'src'), await selected.locator('img').getAttribute('src'));
 
   // Switch between moves on the nine-card shortest route, including after turning.
   const choices = ['monster', 'duck', 'smiley', 'bunny', 'robot', 'rocket', 'turtle', 'racer', 'teddy'];
@@ -31,9 +41,15 @@ try {
   }
   await page.waitForSelector('#screen-win');
   assert.equal(await page.locator('#win-stats b').first().textContent(), '9');
+  await page.click('#btn-reward');
+  assert.match(await page.textContent('#hat-name'), /Crown/);
+  await page.click('#wear');
+  const crown = await page.getAttribute('#btn-character img', 'src');
   await page.reload();
   await page.waitForSelector('#characters[open]');
   assert.equal(await selected.getAttribute('value'), 'teddy');
+  assert.equal(await selected.locator('img').getAttribute('src'), crown);
+  assert.equal(await page.getAttribute('#character-options [value=robot] img', 'src'), cap);
   await page.keyboard.press('Enter');
   await page.click('#btn-reset');
   assert.equal(await page.isVisible('#characters'), false);
