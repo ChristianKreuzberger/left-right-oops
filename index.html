@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Left, Right, Oops</title>
-  <script type="module" crossorigin src="./assets/index-C_XaN0yN.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-NOTX9ON1.css">
+  <script type="module" crossorigin src="./assets/index-iDV9qGHu.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BMdzJ2QE.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -13,83 +13,87 @@
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div id="top-bar">
-      <button id="btn-home" class="hud-btn" title="Level select">🏠</button>
+      <select id="hud-language" class="language hud-btn hidden" data-title="language"></select>
+      <button id="btn-home" class="hud-btn" data-title="home">🏠</button>
       <div id="level-title"></div>
-      <button id="btn-reset" class="hud-btn" title="Restart level">↻</button>
-      <button id="btn-voice" class="hud-btn" title="Animal voice">🤖</button>
-      <button id="btn-mute" class="hud-btn" title="Sound on/off">🔊</button>
-      <select id="play-mode" class="hud-btn hidden" aria-label="Play mode for levels 6 and up">
-        <option value="easy">Easy</option>
-        <option value="coder">Coder</option>
+      <button id="btn-reset" class="hud-btn" data-title="reset">↻</button>
+      <button id="btn-voice" class="hud-btn" data-title="voice">🤖</button>
+      <button id="btn-mute" class="hud-btn" data-title="sound">🔊</button>
+      <select id="play-mode" class="hud-btn hidden" data-title="mode">
+        <option value="easy" data-text="easy"></option>
+        <option value="coder" data-text="coder"></option>
       </select>
     </div>
     <div id="bottom-bar">
       <div id="program-area">
         <div id="program-line-wrap">
           <div id="program-line"></div>
-          <button id="btn-help" class="small-btn hidden" title="Show where your cards go" aria-pressed="false">💡</button>
+          <button id="btn-help" class="small-btn hidden" data-title="help" aria-pressed="false">💡</button>
         </div>
         <div id="frog-line-wrap" class="hidden">
           <span id="frog-label">🐸 =</span>
           <div id="frog-line"></div>
-          <button id="btn-frog-edit" class="small-btn" title="Edit Frog program">✏️</button>
+          <button id="btn-frog-edit" class="small-btn" data-title="edit">✏️</button>
         </div>
       </div>
       <div id="controls-row">
-        <button id="btn-bug" class="action-btn bug-btn" title="Bug! Undo">🐞</button>
+        <button id="btn-bug" class="action-btn bug-btn" data-title="undo">🐞</button>
         <div id="palette"></div>
-        <button id="btn-run" class="action-btn run-btn hidden" title="Run Program!">▶️</button>
+        <button id="btn-run" class="action-btn run-btn hidden" data-title="run">▶️</button>
       </div>
     </div>
   </div>
 
   <!-- Screens -->
   <div id="screen-retry" class="screen hidden">
-    <p class="subtitle" role="alert">Couldn’t load the first level.</p>
-    <button id="btn-retry" class="big-btn">Try again ↻</button>
+    <select id="retry-language" class="language" data-title="language"></select>
+    <p class="subtitle" role="alert" data-text="loadError"></p>
+    <button id="btn-retry" class="big-btn" data-text="retry"></button>
   </div>
 
   <div id="screen-levelselect" class="screen hidden">
     <h1 class="game-title">Left, Right, Oops</h1>
-    <p class="subtitle">Line up cards to guide your animal to the jewel!</p>
+    <p class="subtitle" data-text="goal"></p>
+    <select id="menu-language" class="language" data-title="language"></select>
     <div id="settings-row"></div>
     <div id="level-buttons"></div>
-    <p class="hint">Tap a level to play</p>
+    <p class="hint" data-text="pick"></p>
   </div>
 
   <div id="screen-win" class="screen hidden">
-    <h1 class="game-title">⭐ YOU DID IT! ⭐</h1>
-    <p class="subtitle" id="win-subtitle">Your animal found the jewel!</p>
+    <h1 class="game-title" data-text="win"></h1>
+    <p class="subtitle" id="win-subtitle"></p>
     <p class="win-stats" id="win-stats"></p>
     <div class="win-buttons">
-      <button id="btn-next-level" class="big-btn">Next Level ➡️</button>
-      <button id="btn-play-again" class="big-btn">Play Again ↻</button>
-      <button id="btn-win-home" class="big-btn">🏠 Levels</button>
+      <button id="btn-next-level" class="big-btn" data-text="next"></button>
+      <button id="btn-play-again" class="big-btn" data-text="again"></button>
+      <button id="btn-win-home" class="big-btn" data-text="levels"></button>
     </div>
   </div>
 
   <dialog id="moves-intro" class="lesson" aria-labelledby="moves-title" aria-describedby="moves-how moves-tip">
-    <h2 id="moves-title">Your first moves</h2>
-    <p id="moves-how">Tap a card to help your turtle reach the blue jewel!</p>
+    <select id="intro-language" class="language" data-title="language"></select>
+    <h2 id="moves-title" data-text="movesTitle"></h2>
+    <p id="moves-how" data-text="movesHow"></p>
     <div class="moves-demo" aria-hidden="true">
-      <span class="card-forward">⬆️<small>Forward</small></span>
-      <span class="card-left">↩️<small>Left</small></span>
-      <span class="card-right">↪️<small>Right</small></span>
+      <span class="card-forward">⬆️<small data-text="forward"></small></span>
+      <span class="card-left">↩️<small data-text="left"></small></span>
+      <span class="card-right">↪️<small data-text="right"></small></span>
       <div class="demo-track"><i>🐢</i>💎</div>
     </div>
-    <p id="moves-tip">Forward moves one square in the direction you face. Left and Right turn you in place.</p>
-    <form method="dialog"><button class="big-btn" autofocus>Let’s play!</button></form>
+    <p id="moves-tip" data-text="movesTip"></p>
+    <form method="dialog"><button class="big-btn" autofocus data-text="play"></button></form>
   </dialog>
 
   <dialog id="coder-intro" class="lesson" aria-labelledby="coder-title" aria-describedby="coder-how coder-tip">
-    <h2 id="coder-title">Time to code!</h2>
-    <p id="coder-how">In Coder mode, line up your cards first. Press <b>▶️ Run</b> to play them in order.</p>
+    <h2 id="coder-title" data-text="coderTitle"></h2>
+    <p id="coder-how" data-text="coderHow"></p>
     <div class="coder-demo" aria-hidden="true">
       <span>⬆️</span><span>↪️</span><span>⬆️</span><span>▶️</span>
       <div class="demo-track"><i>🐢</i>💎</div>
     </div>
-    <p id="coder-tip">Move forward, turn right, then move forward again. Prefer one card at a time? Choose Easy at the top right.</p>
-    <form method="dialog"><button class="big-btn" autofocus>Got it!</button></form>
+    <p id="coder-tip" data-text="coderTip"></p>
+    <form method="dialog"><button class="big-btn" autofocus data-text="ok"></button></form>
   </dialog>
 
   <div id="toast" class="hidden"></div>
