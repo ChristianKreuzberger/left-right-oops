@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Left, Right, Oops</title>
-  <script type="module" crossorigin src="./assets/index-C7vl-tr9.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CipSkeGP.css">
+  <script type="module" crossorigin src="./assets/index-CZuKVqEE.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BAUexXib.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -45,10 +45,29 @@
   </div>
 
   <dialog id="characters" class="lesson" aria-labelledby="character-title">
-    <h2 id="character-title" data-text="chooseCharacter"></h2>
+    <h2 id="character-title"><span data-text="chooseCharacter"></span><span class="hidden" data-text="customize"></span></h2>
     <form method="dialog"><button data-title="close">&times;</button></form>
-    <div id="character-options"></div>
-    <a class="boards" download data-text="boards"></a>
+    <div id="picker">
+      <div id="character-options"></div>
+      <button class="big-btn" id="btn-customize" data-text="customize"></button>
+      <a class="boards" download data-text="boards"></a>
+    </div>
+    <div id="wardrobe" class="hidden">
+      <div class="try-on">
+        <button id="previous-character" data-title="previousCharacter">&lsaquo;</button>
+        <img id="outfit-preview" alt="">
+        <button id="next-character" data-title="nextCharacter">&rsaquo;</button>
+      </div>
+      <strong id="outfit-name" aria-live="polite"></strong>
+      <div id="paint"></div>
+      <div class="try-on">
+        <button id="previous-hat" data-title="previousHat">&lsaquo;</button>
+        <strong id="hat-name" aria-live="polite"></strong>
+        <button id="next-hat" data-title="nextHat">&rsaquo;</button>
+      </div>
+      <p id="reward-hint"></p>
+      <button class="big-btn" id="wear" data-text="wear"></button>
+    </div>
   </dialog>
 
   <!-- Screens -->
@@ -79,6 +98,7 @@
     <h1 class="game-title" data-text="win"></h1>
     <p class="subtitle" id="win-subtitle"></p>
     <p class="win-stats" id="win-stats"></p>
+    <button class="big-btn hidden" id="btn-reward" data-text="reward"></button>
     <div class="win-buttons">
       <button id="btn-next-level" class="big-btn" data-text="next"></button>
       <button id="btn-play-again" class="big-btn" data-text="again"></button>
