@@ -1,0 +1,19 @@
+{
+  "name": "Frozen Stairs",
+  "level": 11,
+  "mode": "write-program",
+  "cards": ["forward", "left", "right", "laser", "frog"],
+  "frogEnabled": true,
+  "legendNote": "🐸+⚡ Every step is frozen! Teach the Frog to melt & step down.",
+  "minMoves": 13,
+  "rows": [
+    "T>######",
+    "#II#####",
+    "##II####",
+    "###II###",
+    "####II##",
+    "#####II#",
+    "######II",
+    "#######J"
+  ]
+}
