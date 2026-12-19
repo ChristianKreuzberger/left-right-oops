@@ -1,0 +1,76 @@
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+# One run per PR; a newer push supersedes the older build.
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs PR code (npm install scripts, Vite plugins), so it gets a read-only token
+  # and never persists credentials. Publishing happens in the separate job below.
+  build:
+    # Fork PRs get a read-only token, so they cannot push to gh-pages.
+    if: github.event.action != 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # `base: './'` produces relative asset paths, so the same build works
+      # when served from pr-preview/pr-N/.
+      - name: Build
+        run: npm run build
+
+      - name: Upload build
+        uses: actions/upload-artifact@v7
+        with:
+          name: preview-dist
+          path: dist
+
+  # Holds the write token but runs no PR code: it only handles the built files.
+  preview:
+    needs: build
+    # build is skipped on close, so always() lets the cleanup run.
+    if: >-
+      always()
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && (github.event.action == 'closed' || needs.build.result == 'success')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # The deploy action pushes from a git checkout.
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Download build
+        if: github.event.action != 'closed'
+        uses: actions/download-artifact@v8
+        with:
+          name: preview-dist
+          path: preview-dist
+
+      # Publishes to gh-pages/pr-preview/pr-N on open/push, removes it on close, and comments the URL.
+      - name: Deploy preview
+        uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1
+        with:
+          source-dir: preview-dist
