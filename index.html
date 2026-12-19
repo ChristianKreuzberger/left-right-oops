@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Left, Right, Oops</title>
-  <script type="module" crossorigin src="./assets/index-gwIEpeui.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BIxgySyL.css">
+  <script type="module" crossorigin src="./assets/index-BSZlh_I6.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CLLUVQc0.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -67,6 +67,13 @@
     <p class="hint" data-text="pick"></p>
     <a class="boards" download data-text="boards"></a>
   </div>
+
+  <dialog id="crash" class="lesson" aria-labelledby="crash-title" aria-describedby="crash-tip">
+    <h2 id="crash-title" data-text="crash"></h2>
+    <p id="crash-tip" data-text="crashTip"></p>
+    <button id="btn-restart" class="big-btn" autofocus data-text="reset"></button>
+    <button id="btn-crash-home" class="big-btn" data-text="levels"></button>
+  </dialog>
 
   <div id="screen-win" class="screen hidden">
     <h1 class="game-title" data-text="win"></h1>
