@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { BOARD_SIZE } from '../game/types';
 import { cellToWorld } from './scene';
+import { buildIsland } from './island';
 
 const TILE = 1.0;
 const TILE_H = 0.22;
@@ -46,14 +47,7 @@ export function buildBoard(scene: THREE.Scene): THREE.Group {
     board.add(m);
   }
 
-  // Big soft grass base under everything
-  const grass = new THREE.Mesh(
-    new THREE.CylinderGeometry(9.5, 10.5, 0.5, 48),
-    new THREE.MeshStandardMaterial({ color: 0x6ab04c, roughness: 1 }),
-  );
-  grass.position.y = -0.55;
-  grass.receiveShadow = true;
-  board.add(grass);
+  board.add(buildIsland());
 
   // A few decorative clouds (flat white blobs floating around)
   const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
