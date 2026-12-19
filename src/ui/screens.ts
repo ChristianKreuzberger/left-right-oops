@@ -153,10 +153,11 @@ export function renderLevelSelect(
 ): void {
   container.innerHTML = '';
   const unlocked = getUnlocked();
+  const unlockAll = new URLSearchParams(window.location.search).get('unlockAll') === '1';
   LEVELS.forEach((lvl, i) => {
     const b = document.createElement('button');
     b.className = 'level-btn';
-    if (i > unlocked) b.classList.add('locked');
+    if (i > unlocked && !unlockAll) b.classList.add('locked');
     if (i < unlocked) b.classList.add('done');
     const stats = getStats(lvl.file);
     if (stats && (stats.grade === 'A+' || stats.grade === 'S')) b.classList.add('mastered');
@@ -168,7 +169,7 @@ export function renderLevelSelect(
         ? `<span class="lvl-grade grade-${stats.grade.replace('+', 'plus')}">${stats.grade}</span>` +
           (stats.moves !== undefined ? `<span class="lvl-moves">${stats.moves} cards</span>` : '')
         : '');
-    if (i <= unlocked) {
+    if (i <= unlocked || unlockAll) {
       b.addEventListener('click', () => onPick(i));
     }
     container.appendChild(b);
