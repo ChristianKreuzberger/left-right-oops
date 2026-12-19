@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Robot Turtles 🐢</title>
-  <script type="module" crossorigin src="./assets/index-D9pbUs2N.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-3YeRhCE9.css">
+  <script type="module" crossorigin src="./assets/index-wwrNtKKU.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DJPgl1Ig.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -21,7 +21,10 @@
     </div>
     <div id="bottom-bar">
       <div id="program-area">
-        <div id="program-line"></div>
+        <div id="program-line-wrap">
+          <div id="program-line"></div>
+          <button id="btn-help" class="small-btn hidden" title="Show where your cards go" aria-pressed="false">💡</button>
+        </div>
         <div id="frog-line-wrap" class="hidden">
           <span id="frog-label">🐸 =</span>
           <div id="frog-line"></div>
