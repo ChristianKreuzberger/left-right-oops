@@ -11,6 +11,10 @@ import l5 from '../public/maps/level-5-crates.json';
 import l6a from '../public/maps/level-6-write-open.json';
 import l6b from '../public/maps/level-6-write-mixed.json';
 import l7 from '../public/maps/level-7-frog.json';
+import l8 from '../public/maps/level-8-fort.json';
+import l9 from '../public/maps/level-9-delivery.json';
+import l10 from '../public/maps/level-10-snake.json';
+import l11 from '../public/maps/level-11-frozen-stairs.json';
 
 const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-1-open.json', def: l1 as LevelDef },
@@ -21,6 +25,10 @@ const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-6-write-open.json', def: l6a as LevelDef },
   { file: 'level-6-write-mixed.json', def: l6b as LevelDef },
   { file: 'level-7-frog.json', def: l7 as LevelDef },
+  { file: 'level-8-fort.json', def: l8 as LevelDef },
+  { file: 'level-9-delivery.json', def: l9 as LevelDef },
+  { file: 'level-10-snake.json', def: l10 as LevelDef },
+  { file: 'level-11-frozen-stairs.json', def: l11 as LevelDef },
 ];
 
 describe('shipped maps', () => {
@@ -62,32 +70,33 @@ describe('shipped maps', () => {
     expect(s.won).toBe(true);
   });
 
-  it('level-3 is winnable using the laser', () => {
+  it('level-3 is winnable melting twice into the ice ring', () => {
     const s = levelToState(l3 as LevelDef);
-    // (0,0)E → F×3 → (0,3); laser melts (0,4); F → (0,4); R→S; F×4 → (4,4) J
+    // (0,0)E → F×3 → (0,3); Z melts (0,4); F → (0,4); R→S; F×2 → (2,4);
+    // Z melts (3,4); F×2 → (4,4) J
     const seq: CardType[] = [
       'forward', 'forward', 'forward', 'laser',
       'forward', 'right',
-      'forward', 'forward', 'forward', 'forward',
+      'forward', 'forward', 'laser',
+      'forward', 'forward',
     ];
     for (const c of seq) applyCard(s, c);
     expect(s.won).toBe(true);
+    expect(seq).toHaveLength(l3.minMoves);
   });
 
   it('level-4 is winnable around stone walls', () => {
     const s = levelToState(l4 as LevelDef);
-    // (0,0)S → F×7 → (7,0); L→E; F×5 → (7,5); L→N; F×3 → (4,5); L→W; F → (4,4) J
+    // (0,0)S → F×2 → (2,0); L→E; F×3 → (2,3); R→S; F×2 → (4,3); L→E; F → (4,4) J
     const seq: CardType[] = [
-      'forward', 'forward', 'forward', 'forward', 'forward', 'forward', 'forward',
-      'left',
-      'forward', 'forward', 'forward', 'forward', 'forward',
-      'left',
-      'forward', 'forward', 'forward',
-      'left',
+      'forward', 'forward', 'left',
+      'forward', 'forward', 'forward', 'right',
+      'forward', 'forward', 'left',
       'forward',
     ];
     for (const c of seq) applyCard(s, c);
     expect(s.won).toBe(true);
+    expect(seq).toHaveLength(l4.minMoves);
   });
 
   it('level-5 is winnable by pushing the crate through the door', () => {
@@ -135,13 +144,71 @@ describe('shipped maps', () => {
     expect(s.won).toBe(true);
   });
 
-  it('level-7 wins with frog=[F,R,F,L] × 4', () => {
+  it('level-7 wins with frog=[F,R,F,L] × 7 down the stairs', () => {
     const s = levelToState(l7 as LevelDef);
     const frogDef: CardType[] = ['forward', 'right', 'forward', 'left'];
-    const main: CardType[] = ['frog', 'frog', 'frog', 'frog'];
+    const main: CardType[] = Array(7).fill('frog');
     const flat: CardType[] = [];
     for (const c of main) flat.push(...(c === 'frog' ? frogDef : [c]));
     for (const c of flat) applyCard(s, c);
     expect(s.won).toBe(true);
+    expect(main.length + frogDef.length).toBe(l7.minMoves);
+  });
+
+  it('level-8 wins by melting twice into the fort', () => {
+    const s = levelToState(l8 as LevelDef);
+    // (0,0)E → F×4 → (0,4); R→S; Z melts (1,4); F → (1,4);
+    // Z melts (2,4); F → (2,4); F → (3,4) J
+    const seq: CardType[] = [
+      'forward', 'forward', 'forward', 'forward', 'right',
+      'laser', 'forward', 'laser', 'forward', 'forward',
+    ];
+    for (const c of seq) applyCard(s, c);
+    expect(s.won).toBe(true);
+    expect(seq).toHaveLength(l8.minMoves);
+  });
+
+  it('level-9 wins by pushing the crate three times', () => {
+    const s = levelToState(l9 as LevelDef);
+    // (0,0)E → F×3 → (0,3); R→S; F pushes C (1,3)→(2,3); F pushes →(3,3);
+    // F pushes →(4,3), turtle (3,3); L→E; F → (3,4) J
+    const seq: CardType[] = [
+      'forward', 'forward', 'forward', 'right',
+      'forward', 'forward', 'forward',
+      'left', 'forward',
+    ];
+    for (const c of seq) applyCard(s, c);
+    expect(s.won).toBe(true);
+    expect(seq).toHaveLength(l9.minMoves);
+  });
+
+  it('level-10 wins by walking the snake', () => {
+    const s = levelToState(l10 as LevelDef);
+    // E to (0,7); S to (2,7); W to (2,0); S to (4,0); E to (4,7); S to (6,7); W to (6,0) J
+    const seq: CardType[] = [
+      ...Array(7).fill('forward'), 'right',
+      'forward', 'forward', 'right',
+      ...Array(7).fill('forward'), 'left',
+      'forward', 'forward', 'left',
+      ...Array(7).fill('forward'), 'right',
+      'forward', 'forward', 'right',
+      ...Array(7).fill('forward'),
+    ];
+    for (const c of seq) applyCard(s, c);
+    expect(s.won).toBe(true);
+    expect(seq).toHaveLength(l10.minMoves);
+  });
+
+  it('level-11 wins with frog=[Z,F,R,Z,F,L] × 7', () => {
+    const s = levelToState(l11 as LevelDef);
+    const frogDef: CardType[] = [
+      'laser', 'forward', 'right', 'laser', 'forward', 'left',
+    ];
+    const main: CardType[] = Array(7).fill('frog');
+    const flat: CardType[] = [];
+    for (const c of main) flat.push(...(c === 'frog' ? frogDef : [c]));
+    for (const c of flat) applyCard(s, c);
+    expect(s.won).toBe(true);
+    expect(main.length + frogDef.length).toBe(l11.minMoves);
   });
 });

@@ -10,6 +10,9 @@ implementation** (Vite + TypeScript + Three.js).
 - `npm run build` — type-check (`tsc --noEmit`) + production build to `dist/`
 - `npm run preview` — serve the built app
 - `npm test` / `npx vitest run` — unit tests for the engine and shipped maps
+- `npx vite-node tools/solve.ts public/maps/<file>` — BFS solver; prints the
+  minimum-card winning route (use `--frogdef F,R,F,L` for frog maps,
+  `--max N` for long solutions). `minMoves` in each map JSON should match.
 - `npm run typecheck` — `tsc --noEmit` only
 - `node test/browser-smoke*.mjs` — headless-browser smoke tests
   (needs `npm run dev` running + playwright-core + a chromium

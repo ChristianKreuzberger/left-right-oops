@@ -206,6 +206,19 @@ html, body {
 .level-btn.locked { filter: grayscale(.85) brightness(.85); }
 .level-btn.locked::after { content: '🔒'; position: absolute; top: 4px; right: 8px; font-size: 20px; }
 .level-btn.done::before { content: '⭐'; position: absolute; top: 4px; left: 8px; font-size: 20px; }
+.lvl-grade {
+  position: absolute; bottom: 6px; right: 8px;
+  font-size: 13px; font-weight: 900;
+}
+.grade-Aplus { color: #f5a623; text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+.grade-A { color: #4caf50; }
+.grade-B { color: #2196f3; }
+.grade-C { color: #999; }
+.win-stats {
+  font-size: clamp(15px, 3vw, 22px); font-weight: 700; color: #fff;
+  text-shadow: 0 2px 0 rgba(0,0,0,.2); text-align: center; margin: 4px 0 10px;
+}
+.win-stats .grade-Aplus, .win-stats .grade-A, .win-stats .grade-B { text-shadow: 0 1px 0 rgba(0,0,0,.35); }
 
 .big-btn {
   border: none; border-radius: 22px; cursor: pointer;

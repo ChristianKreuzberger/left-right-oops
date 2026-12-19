@@ -2,7 +2,11 @@
   "name": "First Steps",
   "level": 1,
   "mode": "basic",
-  "cards": ["forward", "left", "right"],
+  "cards": [
+    "forward",
+    "left",
+    "right"
+  ],
   "frogEnabled": false,
   "legendNote": "Reach the blue jewel! ⬆️ moves, ↩️ ↪️ only spin.",
   "rows": [
@@ -14,5 +18,6 @@
     "........",
     "........",
     "........"
-  ]
+  ],
+  "minMoves": 9
 }
