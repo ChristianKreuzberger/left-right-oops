@@ -15,7 +15,11 @@ import { Palette } from './palette';
 import { ProgramLine } from './programLine';
 import {
   LEVELS,
+  canGoHome,
   getDifficulty,
+  hasSeenCoderIntro,
+  isPlaytest,
+  setDifficulty,
   renderLevelSelect,
   renderSettings,
   setUnlocked,
@@ -55,6 +59,12 @@ export class GameController {
   }
 
   init(): void {
+    const retry = $('btn-retry') as HTMLButtonElement;
+    retry.addEventListener('click', async () => {
+      retry.disabled = true;
+      await this.loadLevel(0);
+      retry.disabled = false;
+    });
     $('btn-bug').addEventListener('click', () => void this.onBug());
     $('btn-run').addEventListener('click', () => void this.onRun());
     $('btn-reset').addEventListener('click', () => void this.resetLevel());
@@ -79,11 +89,17 @@ export class GameController {
     $('btn-next-level').addEventListener('click', () => void this.loadLevel(this.levelIdx + 1));
     $('btn-play-again').addEventListener('click', () => void this.resetLevel());
     $('btn-win-home').addEventListener('click', () => this.goHome());
-    this.goHome();
+    if (isPlaytest()) this.goHome();
+    else void this.loadLevel(0);
+  }
+
+  private setBusy(busy: boolean): void {
+    this.busy = busy;
+    ($('btn-home') as HTMLButtonElement).disabled = busy;
   }
 
   private goHome(): void {
-    ensureAudio();
+    if (!canGoHome() || this.busy) return;
     renderSettings($('settings-row'));
     renderLevelSelect($('level-buttons'), (i) => void this.loadLevel(i));
     showScreen('screen-levelselect');
@@ -94,9 +110,7 @@ export class GameController {
     if (idx < 0 || idx >= LEVELS.length) return;
     try {
       const { def, state } = await loadLevel(`maps/${LEVELS[idx].file}`);
-      // Difficulty decides the mode for every level: 'easy' plays each card
-      // right away, 'coder' writes the whole program then runs it.
-      const mode = getDifficulty() === 'coder' ? 'write-program' : 'basic';
+      const mode = getDifficulty(idx) === 'coder' ? 'write-program' : 'basic';
       def.mode = mode;
       state.mode = mode;
       this.levelIdx = idx;
@@ -104,7 +118,8 @@ export class GameController {
       this.startState(state, def.name);
     } catch (e) {
       console.error(e);
-      toast('😵 Level failed to load!');
+      if (!this.state && !isPlaytest()) showScreen('screen-retry');
+      else toast('😵 Level failed to load!');
     }
   }
 
@@ -113,7 +128,7 @@ export class GameController {
     this.program.clear();
     this.history.reset();
     this.needsRewind = false;
-    this.busy = false;
+    this.setBusy(false);
     this.running = false;
     this.abortRun = false;
     this.won = false;
@@ -128,6 +143,7 @@ export class GameController {
     this.renderFrogLine();
 
     $('level-title').textContent = `${LEVELS[this.levelIdx].icon} ${name}`;
+    $('btn-home').classList.toggle('hidden', !canGoHome());
     $('btn-run').classList.toggle('hidden', state.mode !== 'write-program');
     $('btn-help').classList.toggle('hidden', state.mode !== 'write-program');
     $('btn-run').classList.remove('attention');
@@ -138,7 +154,21 @@ export class GameController {
     $('btn-frog-edit').textContent = '✏️';
     hideScreens();
     $('hud').classList.remove('hidden');
-    if (this.rawDef?.legendNote) toast(this.rawDef.legendNote, 3000);
+    const note = this.rawDef?.legendNote;
+    const showHint = () => {
+      if (note) toast(note, 3000);
+    };
+    if (state.mode === 'write-program' && !hasSeenCoderIntro()) {
+      const intro = $('coder-intro') as HTMLDialogElement;
+      intro.addEventListener('close', () => {
+        setDifficulty('coder');
+        document.querySelector<HTMLButtonElement>('#palette .card-forward')?.focus();
+        showHint();
+      }, { once: true });
+      intro.showModal();
+    } else {
+      showHint();
+    }
   }
 
   async resetLevel(): Promise<void> {
@@ -180,7 +210,7 @@ export class GameController {
     const seq = card === 'frog'
       ? this.program.frogDef.filter((c) => c !== 'frog')
       : [card];
-    this.busy = true;
+    this.setBusy(true);
     this.palette.setEnabled(false);
     for (const c of seq) {
       const steps = applyCard(this.state, c);
@@ -188,7 +218,7 @@ export class GameController {
       if (this.state.won) break;
     }
     this.palette.setEnabled(true);
-    this.busy = false;
+    this.setBusy(false);
     this.afterSteps();
   }
 
@@ -233,10 +263,10 @@ export class GameController {
     this.program.cards.length = snap.programIndex;
     this.state = snap.state;
     this.renderProgram();
-    this.busy = true;
+    this.setBusy(true);
     await this.world.bugWiggle();
     this.world.syncFromState(this.state);
-    this.busy = false;
+    this.setBusy(false);
   }
 
   private async rewind(): Promise<void> {
@@ -245,13 +275,13 @@ export class GameController {
     this.needsRewind = false;
     $('btn-bug').classList.remove('attention');
     sfx.bug();
-    this.busy = true;
+    this.setBusy(true);
     await this.world.bugWiggle();
     this.state = s;
     this.takenCount = this.preRunTaken;
     this.world.syncFromState(this.state);
     this.renderProgram();
-    this.busy = false;
+    this.setBusy(false);
     toast('All fixed! Try again 🐞');
   }
 
@@ -290,7 +320,7 @@ export class GameController {
 
     this.history.beginRun(this.state);
     $('btn-run').classList.remove('attention');
-    this.busy = true;
+    this.setBusy(true);
     this.running = true;
     this.abortRun = false;
     this.palette.setEnabled(false);
@@ -311,7 +341,7 @@ export class GameController {
 
     this.programLine.clearHighlight();
     this.palette.setEnabled(true);
-    this.busy = false;
+    this.setBusy(false);
     this.running = false;
 
     if (this.abortRun) {
@@ -343,6 +373,8 @@ export class GameController {
     const min = this.rawDef?.minMoves;
     const grade = recordGrade(LEVELS[this.levelIdx].file, gradeFor(moves, min), moves).grade;
     await wait(1600); // let confetti fly
+    if (!this.won || $('hud').classList.contains('hidden')) return;
+    $('btn-home').classList.remove('hidden');
     $('win-subtitle').textContent =
       this.state?.mode === 'write-program'
         ? 'Your program worked! Great coding!'

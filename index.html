@@ -39,7 +39,12 @@
   </div>
 
   <!-- Screens -->
-  <div id="screen-levelselect" class="screen">
+  <div id="screen-retry" class="screen hidden">
+    <p class="subtitle" role="alert">Couldn’t load the first level.</p>
+    <button id="btn-retry" class="big-btn">Try again ↻</button>
+  </div>
+
+  <div id="screen-levelselect" class="screen hidden">
     <h1 class="game-title">Left, Right, Oops</h1>
     <p class="subtitle">Line up cards to guide your animal to the jewel!</p>
     <div id="settings-row"></div>
@@ -57,6 +62,17 @@
       <button id="btn-win-home" class="big-btn">🏠 Levels</button>
     </div>
   </div>
+
+  <dialog id="coder-intro" aria-labelledby="coder-title" aria-describedby="coder-how coder-tip">
+    <h2 id="coder-title">Time to code!</h2>
+    <p id="coder-how">In Coder mode, line up your cards first. Press <b>▶️ Run</b> to play them in order.</p>
+    <div class="coder-demo" aria-hidden="true">
+      <span>⬆️</span><span>⬆️</span><span>▶️</span>
+      <div class="demo-track"><i>🐢</i>💎</div>
+    </div>
+    <p id="coder-tip">Prefer one card at a time? Choose Easy for levels 6+ in 🏠 Levels.</p>
+    <form method="dialog"><button class="big-btn" autofocus>Got it!</button></form>
+  </dialog>
 
   <div id="toast" class="hidden"></div>
 

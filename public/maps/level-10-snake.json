@@ -4,7 +4,7 @@
   "mode": "write-program",
   "cards": ["forward", "left", "right"],
   "frogEnabled": false,
-  "legendNote": "A looong winding path — plan the whole trip before you ▶️!",
+  "legendNote": "A looong winding path! Make two right turns at one end, then two left turns at the other.",
   "minMoves": 40,
   "rows": [
     "T>......",

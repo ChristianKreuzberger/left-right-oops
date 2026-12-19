@@ -27,8 +27,29 @@ export const LEVELS: LevelEntry[] = [
 ];
 
 const PROGRESS_KEY = 'leftRightOops.unlocked';
-const DIFF_KEY = 'leftRightOops.difficulty';
+const FIRST_CODER = 5;
+// First written on intro dismissal. Old global preferences don't apply.
+const DIFF_KEY = 'leftRightOops.level6PlusMode';
 const GRADES_KEY = 'leftRightOops.grades';
+
+const unsaved = new Map<string, string>();
+
+function read(key: string): string | null {
+  try {
+    return unsaved.get(key) ?? localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function save(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+    unsaved.delete(key);
+  } catch {
+    unsaved.set(key, value);
+  }
+}
 
 /** Best result ever earned on a level. `moves` may be missing for stats
  *  recorded before move counts were tracked. */
@@ -39,7 +60,7 @@ export interface LevelStats {
 
 function readStats(): Record<string, LevelStats> {
   try {
-    const raw = JSON.parse(localStorage.getItem(GRADES_KEY) ?? '{}') as Record<string, LevelStats | Grade>;
+    const raw = JSON.parse(read(GRADES_KEY) ?? '{}') as Record<string, LevelStats | Grade>;
     const stats: Record<string, LevelStats> = {};
     for (const [file, v] of Object.entries(raw)) {
       stats[file] = typeof v === 'string' ? { grade: v } : v;
@@ -64,52 +85,59 @@ export function recordGrade(file: string, grade: Grade, moves: number): LevelSta
       ? { grade: prev.grade, moves: Math.min(prev.moves ?? moves, moves) }
       : { grade, moves };
   stats[file] = best;
-  try {
-    localStorage.setItem(GRADES_KEY, JSON.stringify(stats));
-  } catch {
-    /* private mode — ignore */
-  }
+  save(GRADES_KEY, JSON.stringify(stats));
   return best;
 }
 
 /** 'easy' = turtle moves after every card; 'coder' = write all, then ▶️ Run. */
 export type Difficulty = 'easy' | 'coder';
 
-export function getDifficulty(): Difficulty {
-  try {
-    return localStorage.getItem(DIFF_KEY) === 'coder' ? 'coder' : 'easy';
-  } catch {
-    return 'easy';
-  }
+export function hasSeenCoderIntro(): boolean {
+  const mode = read(DIFF_KEY);
+  return mode === 'easy' || mode === 'coder';
+}
+
+export function getDifficulty(idx: number): Difficulty {
+  return idx < FIRST_CODER || read(DIFF_KEY) === 'easy' ? 'easy' : 'coder';
 }
 
 export function setDifficulty(d: Difficulty): void {
-  try {
-    localStorage.setItem(DIFF_KEY, d);
-  } catch {
-    /* private mode — ignore */
-  }
+  save(DIFF_KEY, d);
 }
 
-/** Difficulty toggle + turtle voice picker for the level-select screen. */
-export function renderSettings(container: HTMLElement): void {
-  container.innerHTML = '';
-
+function renderDifficulty(container: HTMLElement): void {
+  const label = document.createElement('strong');
+  label.id = 'difficulty-label';
+  label.textContent = 'Play mode for levels 6+ only';
   const diff = document.createElement('div');
   diff.className = 'seg';
+  diff.setAttribute('role', 'group');
+  diff.setAttribute('aria-labelledby', label.id);
   const diffOpts: { d: Difficulty; icon: string; name: string; hint: string }[] = [
     { d: 'easy', icon: '🐣', name: 'Easy', hint: 'animal moves after each card' },
     { d: 'coder', icon: '🧠', name: 'Coder', hint: 'write all, then ▶️' },
   ];
   for (const o of diffOpts) {
     const b = document.createElement('button');
-    b.className = 'seg-btn' + (getDifficulty() === o.d ? ' on' : '');
+    const selected = getDifficulty(FIRST_CODER) === o.d;
+    b.className = 'seg-btn' + (selected ? ' on' : '');
+    b.setAttribute('aria-pressed', String(selected));
     b.innerHTML = `${o.icon} ${o.name}<span class="seg-hint">${o.hint}</span>`;
     b.addEventListener('click', () => {
       setDifficulty(o.d);
       renderSettings(container);
+      container.querySelector<HTMLButtonElement>('.seg-btn.on')?.focus();
     });
     diff.appendChild(b);
+  }
+
+  container.append(label, diff);
+}
+
+export function renderSettings(container: HTMLElement): void {
+  container.innerHTML = '';
+  if (hasSeenCoderIntro() && (isPlaytest() || getUnlocked() >= FIRST_CODER)) {
+    renderDifficulty(container);
   }
 
   const vrow = document.createElement('div');
@@ -131,23 +159,23 @@ export function renderSettings(container: HTMLElement): void {
     vrow.appendChild(b);
   }
 
-  container.append(diff, vrow);
+  container.append(vrow);
 }
 
 export function getUnlocked(): number {
-  try {
-    return Math.max(0, parseInt(localStorage.getItem(PROGRESS_KEY) ?? '0', 10) || 0);
-  } catch {
-    return 0;
-  }
+  return Math.max(0, parseInt(read(PROGRESS_KEY) ?? '0', 10) || 0);
 }
 
 export function setUnlocked(levelIdx: number): void {
-  try {
-    if (levelIdx > getUnlocked()) localStorage.setItem(PROGRESS_KEY, String(levelIdx));
-  } catch {
-    /* private mode etc. — ignore */
-  }
+  if (levelIdx > getUnlocked()) save(PROGRESS_KEY, String(levelIdx));
+}
+
+export function isPlaytest(): boolean {
+  return new URLSearchParams(window.location.search).get('unlockAll') === '1';
+}
+
+export function canGoHome(): boolean {
+  return isPlaytest() || getUnlocked() > 0;
 }
 
 export function renderLevelSelect(
@@ -156,7 +184,7 @@ export function renderLevelSelect(
 ): void {
   container.innerHTML = '';
   const unlocked = getUnlocked();
-  const unlockAll = new URLSearchParams(window.location.search).get('unlockAll') === '1';
+  const unlockAll = isPlaytest();
   LEVELS.forEach((lvl, i) => {
     const b = document.createElement('button');
     b.className = 'level-btn';

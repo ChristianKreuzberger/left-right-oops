@@ -1,20 +1,12 @@
 // Run against npm run dev. Set SCREENSHOT_DIR to keep the captures.
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import { capture, launchBrowser } from './smoke-utils.mjs';
 
-const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH,
-  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-});
+const browser = await launchBrowser();
 try {
   const page = await browser.newPage({
     viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true,
   });
-  async function capture(name) {
-    if (process.env.SCREENSHOT_DIR) {
-      await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/${name}.png` });
-    }
-  }
   await page.addInitScript(() => {
     localStorage.setItem('leftRightOops.difficulty', 'coder');
     localStorage.setItem('leftRightOops.unlocked', '7');
@@ -25,12 +17,15 @@ try {
   await page.goto('http://localhost:5173/?unlockAll=1');
   const level = page.locator('.level-btn').nth(6);
   await level.scrollIntoViewIfNeeded();
-  await capture('levels');
+  await capture(page, 'levels');
   const name = await level.locator('.lvl-name').boundingBox();
   const moves = await level.locator('.lvl-moves').boundingBox();
   await level.tap();
+  await page.waitForSelector('#coder-intro');
+  await capture(page, 'coder-intro');
+  await page.tap('#coder-intro button');
   await page.waitForSelector('#toast');
-  await capture('instructions');
+  await capture(page, 'instructions');
   await page.locator('#toast').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
   const title = await page.locator('#level-title').boundingBox();
   const toast = await page.locator('#toast').boundingBox();
@@ -41,7 +36,7 @@ try {
     for (let i = 0; i < 20; i++) document.querySelector('.card-btn.card-forward').click();
   });
   await page.waitForSelector('#toast', { state: 'hidden' });
-  await capture('frog');
+  await capture(page, 'frog');
   assert.ok(name.y + name.height <= moves.y, 'Level name overlaps saved score');
   assert.ok(title.y + title.height <= toast.y, 'Hint overlaps level title');
   assert.ok(await page.locator('#frog-line').evaluate(el => el.scrollWidth > el.clientWidth),
@@ -54,7 +49,7 @@ try {
     assert.equal(controls.length, 7);
     assert.ok(controls.every(b => b.left >= 0 && b.right <= width && b.bottom <= height
       && b.top === controls[0].top), `Undo, cards and Run must fit in one row at ${width}px`);
-    await capture(`frog-${width}`);
+    await capture(page, `frog-${width}`);
   }
 } finally {
   await browser.close();
