@@ -105,6 +105,16 @@ export class GameController {
     $('btn-next-level').addEventListener('click', () => void this.loadLevel(this.levelIdx + 1));
     $('btn-play-again').addEventListener('click', () => void this.resetLevel());
     $('btn-win-home').addEventListener('click', () => this.goHome());
+    const crash = $('crash') as HTMLDialogElement;
+    crash.addEventListener('cancel', event => event.preventDefault());
+    $('btn-restart').addEventListener('click', () => {
+      crash.close();
+      void this.resetLevel();
+    });
+    $('btn-crash-home').addEventListener('click', () => {
+      crash.close();
+      this.goHome();
+    });
     if (isPlaytest()) this.goHome();
     else void this.loadLevel(0);
   }
@@ -221,7 +231,7 @@ export class GameController {
   // ---------- card play ----------
 
   private async onCard(card: CardType): Promise<void> {
-    if (this.busy || !this.state || this.won) return;
+    if (this.busy || !this.state || this.won || this.state.crashed) return;
     ensureAudio();
     startMusic();
     sfx.cardPlace();
@@ -251,21 +261,25 @@ export class GameController {
     for (const c of seq) {
       const steps = applyCard(this.state, c);
       await this.world.animateSteps(steps, sfx);
-      if (this.state.won) break;
+      if (this.state.won || this.state.crashed) break;
     }
     this.palette.setEnabled(true);
     this.setBusy(false);
-    this.afterSteps();
+    if (this.state.crashed) this.onCrash();
+    else if (this.state.won) void this.onWin();
   }
 
-  private afterSteps(): void {
-    if (this.state?.won) void this.onWin();
+  private onCrash(): void {
+    this.palette.setEnabled(false);
+    this.world.showPreview(null);
+    $('toast').classList.add('hidden');
+    ($('crash') as HTMLDialogElement).showModal();
   }
 
   // ---------- bug ----------
 
   private async onBug(): Promise<void> {
-    if (!this.state) return;
+    if (!this.state || this.state.crashed) return;
     ensureAudio();
     startMusic();
 
@@ -324,7 +338,7 @@ export class GameController {
   // ---------- write-program run ----------
 
   private async onRun(): Promise<void> {
-    if (this.busy || !this.state || this.state.mode !== 'write-program' || this.won) return;
+    if (this.busy || !this.state || this.state.mode !== 'write-program' || this.won || this.state.crashed) return;
     if (this.program.length === 0) {
       toast(text.add);
       sfx.boing();
@@ -370,7 +384,7 @@ export class GameController {
       await this.world.animateSteps(steps, sfx);
       this.programLine.markTaken(chip);
       lastChip = chip;
-      if (this.state.won) break;
+      if (this.state.won || this.state.crashed) break;
       if (this.abortRun) break;
       await wait(140); // breathing room between cards
     }
@@ -380,7 +394,9 @@ export class GameController {
     this.setBusy(false);
     this.running = false;
 
-    if (this.abortRun) {
+    if (this.state.crashed) {
+      this.onCrash();
+    } else if (this.abortRun) {
       // interrupted by 🐞 — turtle STAYS put; executed chips stay marked ✓
       this.abortRun = false;
       this.takenCount = lastChip + 1;

@@ -59,3 +59,7 @@ Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 ## Puzzle 14
 
 [Double Lock](../public/maps/level-14-double-lock.json) — Pull each crate, then Vault around it. Can you step backward onto the pot of gold? Target: 42 cards.
+
+## Puzzle 15
+
+[Fatal Bug](../public/maps/level-15-fatal-bug.json) — Use Forward, Left, Right and [Vault](../cards/vault.md). Check the far side of each ice wall: landing on [spikes](../rules/10-spikes.md) ends the run. Target: 29 cards.

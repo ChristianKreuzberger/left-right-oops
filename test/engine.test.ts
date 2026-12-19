@@ -3,6 +3,7 @@ import { applyCard } from '../src/game/engine';
 import { levelToState } from '../src/game/mapLoader';
 import { History } from '../src/game/history';
 import { expand } from '../src/game/program';
+import { previewProgram } from '../src/game/preview';
 import { GameState, LevelDef, cloneState } from '../src/game/types';
 
 function makeState(rows: string[], mode: 'basic' | 'write-program' = 'basic'): GameState {
@@ -49,6 +50,33 @@ describe('mapLoader', () => {
     const bare = OPEN.slice();
     bare[0] = 'T.......'; // T with '.' after — invalid facing
     expect(() => makeState(bare)).toThrow();
+  });
+});
+
+describe('fatal bugs', () => {
+  it.each([
+    ['forward', 'T>X.....', 2],
+    ['vault', 'T>IX....', 3],
+    ['pull', 'CT<X....', 3],
+  ] as const)('crashes on %s and ignores further cards', (card, row, col) => {
+    const s = makeState([row, ...OPEN.slice(1)]);
+    if (card === 'pull') applyCard(s, 'pull');
+    else applyCard(s, 'forward');
+    expect(applyCard(s, card).map(step => step.type)).toEqual([
+      card === 'pull' ? 'push' : 'move', 'crash',
+    ]);
+    expect(s.turtle.col).toBe(col);
+    expect(s.crashed).toBe(true);
+    expect(s.won).toBe(false);
+    expect(applyCard(cloneState(s), 'right')).toEqual([]);
+  });
+
+  it('stops a Frog preview at spikes without crashing the real player', () => {
+    const s = makeState(['T>X.....', ...OPEN.slice(1)]);
+    const p = previewProgram(s, ['frog', 'right'], ['forward', 'forward', 'forward']);
+    expect(p.end).toEqual({ row: 0, col: 2, dir: 1 });
+    expect(p.steps.map(({ step }) => step.type)).toEqual(['move', 'move', 'crash']);
+    expect(s.crashed).toBe(false);
   });
 });
 

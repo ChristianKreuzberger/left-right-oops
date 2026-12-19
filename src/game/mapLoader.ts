@@ -23,11 +23,12 @@ function cellFromChar(ch: string): Cell {
     case '#': return { kind: 'stone' };
     case 'I': return { kind: 'ice' };
     case 'C': return { kind: 'crate' };
+    case 'X': return { kind: 'spikes' };
     case '~': return { kind: 'puddle' };
     case 'J': return { kind: 'jewel' };
     default:
       throw new Error(
-        `Unknown map character "${ch}". Valid: . # I C ~ J and T> T^ T< Tv for the turtle.`,
+        `Unknown map character "${ch}". Valid: . # I C X ~ J and T> T^ T< Tv for the turtle.`,
       );
   }
 }
@@ -107,6 +108,7 @@ export function levelToState(def: LevelDef): GameState {
     grid,
     turtle,
     won: false,
+    crashed: false,
     mode: def.mode,
     cards: [...def.cards],
   };

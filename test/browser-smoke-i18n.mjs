@@ -30,7 +30,7 @@ try {
   assert.match(await ice.textContent(), /Muri di ghiaccio/);
   await page.selectOption('#menu-language', 'de');
   assert.match(await ice.textContent(), /Eiswände/);
-  await page.locator('.level-btn').last().click();
+  await page.locator('.level-btn', { hasText: 'Doppelschloss' }).click();
   await page.click('#coder-intro button');
   assert.match(await page.getAttribute('#palette .card-pull', 'title'), /Ziehen/);
   assert.match(await page.textContent('#toast'), /Kiste/);

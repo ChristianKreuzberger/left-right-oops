@@ -1,5 +1,26 @@
 import * as THREE from 'three';
 
+const spikePlate = new THREE.BoxGeometry(0.9, 0.13, 0.9);
+const warningRed = new THREE.MeshStandardMaterial({ color: 0xe31b38 });
+const spike = new THREE.ConeGeometry(0.19, 0.53, 6);
+const steel = new THREE.MeshStandardMaterial({ color: 0xfff4de, flatShading: true });
+
+export function makeSpikes(): THREE.Group {
+  const group = new THREE.Group();
+  const plate = new THREE.Mesh(spikePlate, warningRed);
+  plate.position.y = 0.065;
+  group.add(plate);
+  for (const x of [-0.21, 0.21]) {
+    for (const z of [-0.21, 0.21]) {
+      const tooth = new THREE.Mesh(spike, steel);
+      tooth.position.set(x, 0.395, z);
+      tooth.castShadow = true;
+      group.add(tooth);
+    }
+  }
+  return group;
+}
+
 /** Chunky grey stone wall. */
 export function makeStoneWall(): THREE.Group {
   const g = new THREE.Group();

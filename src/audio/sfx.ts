@@ -10,6 +10,7 @@ export interface Sfx {
   melt(): void;
   boing(): void;
   bug(): void;
+  crash(): void;
   push(): void;
   fanfare(): void;
   chirp(id: Character): void;
@@ -18,6 +19,24 @@ export interface Sfx {
 const NOTE = (n: number) => 440 * Math.pow(2, (n - 69) / 12); // midi → Hz
 
 export const sfx: Sfx = {
+  crash() {
+    const ctx = ensureAudio();
+    const master = getMaster();
+    if (!master) return;
+    const t = ctx.currentTime;
+    noiseBurst(0.13, 0.2, 'highpass', 1200);
+    const buzz = ctx.createOscillator();
+    buzz.type = 'square';
+    for (const [i, hz] of [440, 330, 220, 110, 55].entries()) {
+      buzz.frequency.setValueAtTime(hz, t + i * 0.1);
+    }
+    const gain = ctx.createGain();
+    env(gain, t, 0.12, 0.65);
+    buzz.connect(gain).connect(master);
+    buzz.start(t);
+    buzz.stop(t + 0.7);
+  },
+
   /** short click-plip when a card lands on the program line */
   cardPlace() {
     const ctx = ensureAudio();

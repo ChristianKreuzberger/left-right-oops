@@ -151,6 +151,10 @@ export class PreviewLayer {
           this.addMarker(step.reason === 'fizzle' ? 'fizzle' : 'bump', edge);
           break;
         }
+        case 'crash':
+          showGhost = false;
+          this.addMarker('bump', cellToWorld(pos.row, pos.col));
+          break;
         case 'win':
           break;
       }

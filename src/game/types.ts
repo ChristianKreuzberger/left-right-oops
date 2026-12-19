@@ -17,6 +17,7 @@ export type Cell =
   | { kind: 'ice' }
   | { kind: 'puddle' }
   | { kind: 'crate' }
+  | { kind: 'spikes' }
   | { kind: 'jewel' };
 
 export type CellKind = Cell['kind'];
@@ -36,6 +37,7 @@ export interface GameState {
   grid: Cell[][]; // [row][col], row 0 = north edge
   turtle: TurtleState;
   won: boolean;
+  crashed: boolean;
   mode: GameMode;
   cards: CardType[]; // enabled palette
 }
@@ -59,6 +61,7 @@ export type StepResult =
   | { type: 'turn'; dir: Direction }
   | { type: 'push'; crateFrom: Pos; crateTo: Pos; from: Pos; to: Pos }
   | { type: 'melt'; at: Pos }
+  | { type: 'crash' }
   | { type: 'blocked'; reason: 'wall' | 'edge' | 'crate-blocked' | 'fizzle' | 'missing-target'; at: Pos }
   | { type: 'win' };
 
@@ -73,6 +76,7 @@ export function cloneState(state: GameState): GameState {
     grid: state.grid.map((row) => row.map((c) => ({ ...c }) as Cell)),
     turtle: { ...state.turtle },
     won: state.won,
+    crashed: state.crashed,
     mode: state.mode,
     cards: [...state.cards],
   };

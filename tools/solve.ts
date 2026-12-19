@@ -58,8 +58,9 @@ export function solve(
         const st = cloneState(node.state);
         for (const c of seq) {
           applyCard(st, c);
-          if (st.won) break;
+          if (st.won || st.crashed) break;
         }
+        if (st.crashed) continue;
         const isFrog = seq === frogDef && seq.length > 0 && start.cards.includes('frog');
         const cards = [...node.cards, ...(isFrog ? (['frog'] as CardType[]) : seq)];
         if (st.won) return { cards };
