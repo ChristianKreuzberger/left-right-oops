@@ -18,8 +18,8 @@ export const levelText: Record<Exclude<Language, 'en'>, Record<LevelEntry['file'
     'level-10-snake.json': { label: 'Die Schlange', hint: 'Ein laaanger Weg! Dreh dich an einem Ende zweimal nach rechts, am anderen zweimal nach links.' },
     'level-11-frozen-stairs.json': { label: 'Eistreppe', hint: '🐸+⚡ Jede Stufe ist vereist! Bring dem Frosch bei, das Eis zu schmelzen und hinabzusteigen.' },
     'level-12-loading-dock.json': { label: 'Laderampe', hint: 'Schau eine Kiste an. Mit Ziehen gehst du mit ihr rückwärts. Geh dann um sie herum!' },
-    'level-13-ice-crossing.json': { label: 'Über das Eis', hint: 'Spring über eine Eiswand auf ein freies Feld. Du kannst dieselbe Wand zweimal überspringen!' },
-    'level-14-double-lock.json': { label: 'Doppelschloss', hint: 'Zieh jede Kiste und spring dann an ihr vorbei. Kommst du rückwärts zum Goldtopf?' },
+    'level-13-ice-crossing.json': { label: 'Über das Eis', hint: 'Spring über das Eis oder schmilz es mit dem Laser. Findest du mit beiden Karten eine Abkürzung?' },
+    'level-14-double-lock.json': { label: 'Doppelschloss', hint: 'Zieh die Kisten aus dem Weg. Zwei Eiswände hintereinander? Schmilz die erste mit dem Laser.' },
     'level-15-fatal-bug.json': { label: 'Fataler Bug', hint: 'Stacheln bringen dein Programm zum Absturz! Schau vor jedem Sprung, wo du landest.' },
   },
   it: {
@@ -36,8 +36,8 @@ export const levelText: Record<Exclude<Language, 'en'>, Record<LevelEntry['file'
     'level-10-snake.json': { label: 'Il serpente', hint: 'Un percorso luuunghissimo! Gira due volte a destra a un’estremità e due volte a sinistra all’altra.' },
     'level-11-frozen-stairs.json': { label: 'Scale gelate', hint: '🐸+⚡ Ogni gradino è gelato! Insegna alla Rana a sciogliere il ghiaccio e a scendere.' },
     'level-12-loading-dock.json': { label: 'Zona di carico', hint: 'Guarda una cassa e usa Tira per fare un passo indietro con la cassa. Poi giraci intorno!' },
-    'level-13-ice-crossing.json': { label: 'Oltre il ghiaccio', hint: 'Salta oltre un muro di ghiaccio su una casella libera. Puoi saltare lo stesso muro due volte!' },
-    'level-14-double-lock.json': { label: 'Doppia serratura', hint: 'Tira ogni cassa e usa Salta per aggirarla. Riesci a raggiungere la pentola d’oro andando indietro?' },
+    'level-13-ice-crossing.json': { label: 'Oltre il ghiaccio', hint: 'Salta oltre il ghiaccio o scioglilo con il Laser. Trovi una scorciatoia usando entrambe le carte?' },
+    'level-14-double-lock.json': { label: 'Doppia serratura', hint: 'Tira le casse per liberare il passaggio. Due muri di ghiaccio di fila? Sciogli il primo con il Laser.' },
     'level-15-fatal-bug.json': { label: 'Bug fatale', hint: 'Le punte bloccano il programma! Controlla dove atterri prima di ogni salto.' },
   },
 };
