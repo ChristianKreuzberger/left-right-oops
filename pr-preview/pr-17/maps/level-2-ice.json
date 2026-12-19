@@ -1,0 +1,23 @@
+{
+  "name": "Ice Ice Turtle",
+  "level": 2,
+  "mode": "basic",
+  "cards": [
+    "forward",
+    "left",
+    "right"
+  ],
+  "frogEnabled": false,
+  "legendNote": "Ice walls block the way — go around them! 🧊",
+  "rows": [
+    "T>.I....",
+    "....I...",
+    "........",
+    "..I.....",
+    "....J...",
+    "........",
+    ".I......",
+    "........"
+  ],
+  "minMoves": 10
+}
