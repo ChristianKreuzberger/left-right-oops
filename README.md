@@ -1,4 +1,4 @@
-# Shell We Code?
+# Left, Right, Oops
 
 Line up Code Cards to guide your animal to the jewel. This web game is
 based on **Robot Turtles** (Dan Shapiro / ThinkFun, 2013). This repo also
