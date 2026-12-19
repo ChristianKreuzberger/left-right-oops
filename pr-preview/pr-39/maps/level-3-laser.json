@@ -1,0 +1,24 @@
+{
+  "name": "Pop Pop!",
+  "level": 3,
+  "mode": "basic",
+  "cards": [
+    "forward",
+    "left",
+    "right",
+    "pop"
+  ],
+  "frogEnabled": false,
+  "legendNote": "💥 Pop the balloon right in front of you! Then step forward.",
+  "rows": [
+    "T>..I...",
+    "........",
+    "...I....",
+    "....I...",
+    "...IJI.I",
+    "....I...",
+    "........",
+    "........"
+  ],
+  "minMoves": 11
+}
