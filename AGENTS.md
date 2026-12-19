@@ -9,7 +9,7 @@ implementation** (Vite + TypeScript + Three.js).
 - `npm run dev` — dev server at http://localhost:5173
 - `npm run build` — type-check (`tsc --noEmit`) + production build to `dist/`
 - `npm run preview` — serve the built app
-- `npm test` / `npx vitest run` — unit tests for the engine and shipped maps
+- `npm test` / `npx vitest run` — unit tests for the engine, shipped maps and music composer
 - `npx vite-node tools/solve.ts public/maps/<file>` — BFS solver; prints the
   minimum-card winning route (use `--frogdef F,R,F,L` for frog maps,
   `--max N` for long solutions). `minMoves` in each map JSON should match.
@@ -36,10 +36,13 @@ implementation** (Vite + TypeScript + Three.js).
 - `src/game/` — **pure** game engine. No Three.js or DOM imports allowed
   here; `engine.applyCard(state, card)` returns `StepResult[]` for the
   animator. Map files are validated by `mapLoader.levelToState`.
+  `preview.previewProgram` dry-runs a program on a cloned state for the
+  Coder-mode 💡 help (drawn by `src/render/preview.ts`).
 - `src/render/` — Three.js scene, board/turtle/obstacle meshes
   (procedural primitives + CanvasTextures), tween animation, particles.
-- `src/audio/` — WebAudio only: chiptune loop scheduler + synthesized
-  SFX. AudioContext must be created on a user gesture.
+- `src/audio/` — WebAudio only: generative background music (`song.ts`
+  composes bars — pure, unit-tested; `music.ts` schedules + synthesizes
+  them) + synthesized SFX. AudioContext must be created on a user gesture.
 - `src/ui/` — DOM UI: card palette, program-line chips, screens,
   `GameController` orchestration.
 - `public/maps/*.json` — level maps: 8×8 `rows` of ASCII cells

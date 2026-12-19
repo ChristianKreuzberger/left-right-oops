@@ -39,6 +39,11 @@ export class History {
     this.stack = [];
   }
 
+  /** Write-program: the pre-run snapshot, without consuming it. */
+  peekRun(): GameState | null {
+    return this.runStart;
+  }
+
   /** Write-program: full rewind — returns the pre-run snapshot, or null. */
   rewindRun(): GameState | null {
     const s = this.runStart;

@@ -2,7 +2,8 @@ import { CardType, GameState } from '../game/types';
 import { levelToState, loadLevel } from '../game/mapLoader';
 import { applyCard } from '../game/engine';
 import { History } from '../game/history';
-import { Program } from '../game/program';
+import { Program, expandChips } from '../game/program';
+import { previewProgram } from '../game/preview';
 import { gradeFor } from '../game/grades';
 import { World } from '../render/world';
 import { wait } from '../render/anim';
@@ -45,6 +46,7 @@ export class GameController {
   private won = false;
   private takenCount = 0;   // leading chips whose steps already executed
   private preRunTaken = 0;  // takenCount snapshot for Bug rewind
+  private showHelp = false; // 💡 path preview; kept across levels
 
   constructor(private world: World) {
     this.palette = new Palette($('palette'), (c) => void this.onCard(c));
@@ -73,6 +75,7 @@ export class GameController {
     });
     $('btn-voice').textContent = getCurrentVoice().icon;
     $('btn-frog-edit').addEventListener('click', () => this.toggleFrogEdit());
+    $('btn-help').addEventListener('click', () => this.toggleHelp());
     $('btn-next-level').addEventListener('click', () => void this.loadLevel(this.levelIdx + 1));
     $('btn-play-again').addEventListener('click', () => void this.resetLevel());
     $('btn-win-home').addEventListener('click', () => this.goHome());
@@ -126,6 +129,7 @@ export class GameController {
 
     $('level-title').textContent = `${LEVELS[this.levelIdx].icon} ${name}`;
     $('btn-run').classList.toggle('hidden', state.mode !== 'write-program');
+    $('btn-help').classList.toggle('hidden', state.mode !== 'write-program');
     $('btn-run').classList.remove('attention');
     $('btn-bug').classList.remove('attention');
     const frogOn = this.state.cards.includes('frog') && !!this.rawDef?.frogEnabled;
@@ -277,13 +281,7 @@ export class GameController {
     // expand frog cards, remembering which main-line chip each card came
     // from. Chips marked "taken" are skipped — the turtle resumes where it
     // stopped (after a mid-run 🐞 interrupt).
-    const cleanDef = this.program.frogDef.filter((c) => c !== 'frog');
-    const flat: { card: CardType; chip: number }[] = [];
-    this.program.cards.forEach((c, i) => {
-      if (i < this.takenCount) return;
-      const seq = c === 'frog' ? cleanDef : [c];
-      for (const cc of seq) flat.push({ card: cc, chip: i });
-    });
+    const flat = expandChips(this.program.cards, this.program.frogDef, this.takenCount);
     if (flat.length === 0) {
       toast('All steps already ran! Add cards or press ↻', 3000);
       sfx.boing();
@@ -296,6 +294,7 @@ export class GameController {
     this.running = true;
     this.abortRun = false;
     this.palette.setEnabled(false);
+    this.refreshPreview();
 
     let lastChip = this.takenCount - 1;
     for (const { card, chip } of flat) {
@@ -338,6 +337,7 @@ export class GameController {
   private async onWin(): Promise<void> {
     if (this.won) return;
     this.won = true;
+    this.refreshPreview();
     setUnlocked(this.levelIdx + 1);
     const moves = this.program.length + this.program.frogDef.length;
     const min = this.rawDef?.minMoves;
@@ -367,6 +367,7 @@ export class GameController {
       removable: (i) =>
         !this.busy && !this.won && (isBasic ? i === this.program.length - 1 : true),
     });
+    this.refreshPreview();
   }
 
   private renderFrogLine(popLast = false): void {
@@ -380,6 +381,39 @@ export class GameController {
       },
       removable: () => !this.busy && !this.won,
     });
+    this.refreshPreview();
+  }
+
+  // ---------- 💡 help: path preview (coder mode) ----------
+
+  private toggleHelp(): void {
+    ensureAudio();
+    sfx.cardPlace();
+    this.showHelp = !this.showHelp;
+    $('btn-help').classList.toggle('on', this.showHelp);
+    $('btn-help').setAttribute('aria-pressed', String(this.showHelp));
+    this.refreshPreview();
+    toast(this.showHelp ? '💡 See where your cards go!' : '💡 Help is off', 1500);
+  }
+
+  private refreshPreview(): void {
+    const s = this.state;
+    if (!s || !this.showHelp || s.mode !== 'write-program' || this.won) {
+      this.world.showPreview(null);
+      return;
+    }
+    // During a run, and after one that missed the jewel, the turtle is away
+    // from where the program starts: ▶️ rewinds to the pre-run snapshot
+    // first. Preview from there, so the trail shows the whole program.
+    const fromRunStart = this.running || this.needsRewind;
+    const base = (fromRunStart && this.history.peekRun()) || s;
+    const from = fromRunStart ? this.preRunTaken : this.takenCount;
+    const p = previewProgram(base, this.program.cards, this.program.frogDef, from);
+    // No ghost while the real turtle is walking the trail, or when it would
+    // just sit exactly on top of the real turtle.
+    const t = s.turtle;
+    const moved = p.end.row !== t.row || p.end.col !== t.col || p.end.dir !== t.dir;
+    this.world.showPreview(p, !this.running && moved);
   }
 
   private async onChipRemove(i: number): Promise<void> {

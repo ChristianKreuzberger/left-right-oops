@@ -43,3 +43,23 @@ export function expand(cards: CardType[], frogDef: CardType[]): CardType[] {
   }
   return out;
 }
+
+/** One executable card plus the main-line chip it came from. */
+export interface ChipCard {
+  card: CardType;
+  chip: number;
+}
+
+/**
+ * Like expand(), but remembers which main-line chip each card came from and
+ * skips the first `from` chips — those already ran before a 🐞 interrupt.
+ */
+export function expandChips(cards: CardType[], frogDef: CardType[], from = 0): ChipCard[] {
+  const cleanDef = frogDef.filter((c) => c !== 'frog');
+  const out: ChipCard[] = [];
+  cards.forEach((c, chip) => {
+    if (chip < from) return;
+    for (const card of c === 'frog' ? cleanDef : [c]) out.push({ card, chip });
+  });
+  return out;
+}
