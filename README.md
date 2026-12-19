@@ -1,7 +1,8 @@
-# roboTurtle
+# Shell We Code?
 
-Documentation for the board game **Robot Turtles** (Dan Shapiro /
-ThinkFun, 2013) — a game that teaches programming basics to kids.
+Line up Code Cards to guide your turtle to the jewel. This web game is
+based on **Robot Turtles** (Dan Shapiro / ThinkFun, 2013). This repo also
+documents the original board game.
 
 ## Structure
 
