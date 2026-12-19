@@ -98,7 +98,7 @@ export function renderSettings(container: HTMLElement): void {
   const diff = document.createElement('div');
   diff.className = 'seg';
   const diffOpts: { d: Difficulty; icon: string; name: string; hint: string }[] = [
-    { d: 'easy', icon: '🐣', name: 'Easy', hint: 'turtle moves each card' },
+    { d: 'easy', icon: '🐣', name: 'Easy', hint: 'animal moves after each card' },
     { d: 'coder', icon: '🧠', name: 'Coder', hint: 'write all, then ▶️' },
   ];
   for (const o of diffOpts) {
@@ -116,7 +116,7 @@ export function renderSettings(container: HTMLElement): void {
   vrow.className = 'voice-row';
   const vlabel = document.createElement('span');
   vlabel.className = 'voice-label';
-  vlabel.textContent = 'Turtle voice:';
+  vlabel.textContent = 'Animal voice:';
   vrow.appendChild(vlabel);
   for (const v of VOICES) {
     const b = document.createElement('button');

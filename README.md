@@ -1,6 +1,6 @@
 # Shell We Code?
 
-Line up Code Cards to guide your turtle to the jewel. This web game is
+Line up Code Cards to guide your animal to the jewel. This web game is
 based on **Robot Turtles** (Dan Shapiro / ThinkFun, 2013). This repo also
 documents the original board game.
 
