@@ -1,0 +1,48 @@
+import { GameState, cloneState } from './types';
+
+interface Snapshot {
+  state: GameState;
+  programIndex: number; // program position this snapshot precedes
+}
+
+/**
+ * Undo stack for the Bug tile.
+ * - Basic mode: pop one snapshot → undo the last played card.
+ * - Write-program: restore the beginRun snapshot → rewind the whole program.
+ */
+export class History {
+  private stack: Snapshot[] = [];
+  private runStart: GameState | null = null;
+
+  reset(): void {
+    this.stack = [];
+    this.runStart = null;
+  }
+
+  /** Call before executing a card at program index i. */
+  push(state: GameState, programIndex: number): void {
+    this.stack.push({ state: cloneState(state), programIndex });
+  }
+
+  /** Basic-mode Bug: pop the newest snapshot (its state is a fresh clone). */
+  popState(): Snapshot | null {
+    return this.stack.pop() ?? null;
+  }
+
+  get length(): number {
+    return this.stack.length;
+  }
+
+  /** Write-program: snapshot before a run begins. */
+  beginRun(state: GameState): void {
+    this.runStart = cloneState(state);
+    this.stack = [];
+  }
+
+  /** Write-program: full rewind — returns the pre-run snapshot, or null. */
+  rewindRun(): GameState | null {
+    const s = this.runStart;
+    this.runStart = null;
+    return s ? cloneState(s) : null;
+  }
+}

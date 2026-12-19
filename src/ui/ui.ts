@@ -1,0 +1,399 @@
+import { CardType, GameState } from '../game/types';
+import { levelToState, loadLevel } from '../game/mapLoader';
+import { applyCard } from '../game/engine';
+import { History } from '../game/history';
+import { Program } from '../game/program';
+import { World } from '../render/world';
+import { wait } from '../render/anim';
+import { ensureAudio, toggleMuted } from '../audio/audio';
+import { startMusic } from '../audio/music';
+import { sfx } from '../audio/sfx';
+import { getCurrentVoice, setVoice, VOICES, speakTurtle } from '../audio/voices';
+import { Palette } from './palette';
+import { ProgramLine } from './programLine';
+import {
+  LEVELS,
+  getDifficulty,
+  renderLevelSelect,
+  renderSettings,
+  setUnlocked,
+  showScreen,
+  hideScreens,
+  toast,
+} from './screens';
+
+const $ = (id: string) => document.getElementById(id)!;
+
+export class GameController {
+  private palette: Palette;
+  private programLine: ProgramLine;
+  private frogLine: ProgramLine;
+  private program = new Program();
+  private history = new History();
+
+  private levelIdx = -1;
+  private state: GameState | null = null;
+  private rawDef: import('../game/types').LevelDef | null = null;
+
+  private busy = false;
+  private running = false;
+  private abortRun = false;
+  private needsRewind = false;
+  private editingFrog = false;
+  private won = false;
+  private takenCount = 0;   // leading chips whose steps already executed
+  private preRunTaken = 0;  // takenCount snapshot for Bug rewind
+
+  constructor(private world: World) {
+    this.palette = new Palette($('palette'), (c) => void this.onCard(c));
+    this.programLine = new ProgramLine($('program-line'));
+    this.frogLine = new ProgramLine($('frog-line'));
+  }
+
+  init(): void {
+    $('btn-bug').addEventListener('click', () => void this.onBug());
+    $('btn-run').addEventListener('click', () => void this.onRun());
+    $('btn-reset').addEventListener('click', () => void this.resetLevel());
+    $('btn-home').addEventListener('click', () => this.goHome());
+    $('btn-mute').addEventListener('click', () => {
+      ensureAudio();
+      $('btn-mute').textContent = toggleMuted() ? '🔇' : '🔊';
+    });
+    $('btn-voice').addEventListener('click', () => {
+      ensureAudio();
+      startMusic();
+      const i = VOICES.findIndex((v) => v.id === getCurrentVoice().id);
+      const next = VOICES[(i + 1) % VOICES.length];
+      setVoice(next.id);
+      $('btn-voice').textContent = next.icon;
+      speakTurtle();
+      toast(`${next.icon} ${next.name} voice!`);
+    });
+    $('btn-voice').textContent = getCurrentVoice().icon;
+    $('btn-frog-edit').addEventListener('click', () => this.toggleFrogEdit());
+    $('btn-next-level').addEventListener('click', () => void this.loadLevel(this.levelIdx + 1));
+    $('btn-play-again').addEventListener('click', () => void this.resetLevel());
+    $('btn-win-home').addEventListener('click', () => this.goHome());
+    this.goHome();
+  }
+
+  private goHome(): void {
+    ensureAudio();
+    renderSettings($('settings-row'));
+    renderLevelSelect($('level-buttons'), (i) => void this.loadLevel(i));
+    showScreen('screen-levelselect');
+    $('hud').classList.add('hidden');
+  }
+
+  async loadLevel(idx: number): Promise<void> {
+    if (idx < 0 || idx >= LEVELS.length) return;
+    try {
+      const { def, state } = await loadLevel(`maps/${LEVELS[idx].file}`);
+      // Difficulty decides the mode for every level: 'easy' plays each card
+      // right away, 'coder' writes the whole program then runs it.
+      const mode = getDifficulty() === 'coder' ? 'write-program' : 'basic';
+      def.mode = mode;
+      state.mode = mode;
+      this.levelIdx = idx;
+      this.rawDef = def;
+      this.startState(state, def.name);
+    } catch (e) {
+      console.error(e);
+      toast('😵 Level failed to load!');
+    }
+  }
+
+  private startState(state: GameState, name: string): void {
+    this.state = state;
+    this.program.clear();
+    this.history.reset();
+    this.needsRewind = false;
+    this.busy = false;
+    this.running = false;
+    this.abortRun = false;
+    this.won = false;
+    this.editingFrog = false;
+    this.takenCount = 0;
+    this.preRunTaken = 0;
+
+    this.world.syncFromState(state);
+    this.palette.configure(state.cards);
+    this.palette.setEnabled(true);
+    this.renderProgram();
+    this.renderFrogLine();
+
+    $('level-title').textContent = `${LEVELS[this.levelIdx].icon} ${name}`;
+    $('btn-run').classList.toggle('hidden', state.mode !== 'write-program');
+    $('btn-run').classList.remove('attention');
+    $('btn-bug').classList.remove('attention');
+    const frogOn = this.state.cards.includes('frog') && !!this.rawDef?.frogEnabled;
+    $('frog-line-wrap').classList.toggle('hidden', !frogOn);
+    $('frog-line-wrap').style.outline = '';
+    $('btn-frog-edit').textContent = '✏️';
+    hideScreens();
+    $('hud').classList.remove('hidden');
+    if (this.rawDef?.legendNote) toast(this.rawDef.legendNote, 3000);
+  }
+
+  async resetLevel(): Promise<void> {
+    if (!this.rawDef || this.busy) return;
+    ensureAudio();
+    sfx.cardPlace();
+    try {
+      this.startState(levelToState(this.rawDef), this.rawDef.name);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // ---------- card play ----------
+
+  private async onCard(card: CardType): Promise<void> {
+    if (this.busy || !this.state || this.won) return;
+    ensureAudio();
+    startMusic();
+    sfx.cardPlace();
+
+    if (this.state.mode === 'write-program') {
+      if (this.editingFrog && card !== 'frog') {
+        this.program.frogDef.push(card);
+        this.renderFrogLine(true);
+      } else if (!this.editingFrog) {
+        this.program.add(card);
+        this.renderProgram(true);
+        if (!this.needsRewind) $('btn-run').classList.add('attention');
+      }
+      return;
+    }
+
+    // basic mode: append + execute immediately. A frog card expands into
+    // its stored sequence right away (an empty frog does nothing).
+    this.program.add(card);
+    this.renderProgram(true);
+    this.history.push(this.state, this.program.length - 1);
+    const seq = card === 'frog'
+      ? this.program.frogDef.filter((c) => c !== 'frog')
+      : [card];
+    this.busy = true;
+    this.palette.setEnabled(false);
+    for (const c of seq) {
+      const steps = applyCard(this.state, c);
+      await this.world.animateSteps(steps, sfx);
+      if (this.state.won) break;
+    }
+    this.palette.setEnabled(true);
+    this.busy = false;
+    this.afterSteps();
+  }
+
+  private afterSteps(): void {
+    if (this.state?.won) void this.onWin();
+  }
+
+  // ---------- bug ----------
+
+  private async onBug(): Promise<void> {
+    if (!this.state) return;
+    ensureAudio();
+    startMusic();
+
+    // 🐞 during a run = interrupt: stop after the current card, rewind all.
+    if (this.busy) {
+      if (this.running) {
+        this.abortRun = true;
+        sfx.boing();
+      }
+      return;
+    }
+
+    if (this.state.mode === 'write-program') {
+      if (this.needsRewind) {
+        await this.rewind();
+      } else {
+        toast('Write your program, then press ▶️ !');
+        sfx.boing();
+      }
+      return;
+    }
+
+    // basic mode: undo last card
+    const snap = this.history.popState();
+    if (!snap) {
+      toast('Nothing to undo yet! 🐢');
+      sfx.boing();
+      return;
+    }
+    sfx.bug();
+    this.program.cards.length = snap.programIndex;
+    this.state = snap.state;
+    this.renderProgram();
+    this.busy = true;
+    await this.world.bugWiggle();
+    this.world.syncFromState(this.state);
+    this.busy = false;
+  }
+
+  private async rewind(): Promise<void> {
+    const s = this.history.rewindRun();
+    if (!s || !this.state) return;
+    this.needsRewind = false;
+    $('btn-bug').classList.remove('attention');
+    sfx.bug();
+    this.busy = true;
+    await this.world.bugWiggle();
+    this.state = s;
+    this.takenCount = this.preRunTaken;
+    this.world.syncFromState(this.state);
+    this.renderProgram();
+    this.busy = false;
+    toast('All fixed! Try again 🐞');
+  }
+
+  // ---------- write-program run ----------
+
+  private async onRun(): Promise<void> {
+    if (this.busy || !this.state || this.state.mode !== 'write-program' || this.won) return;
+    if (this.program.length === 0) {
+      toast('Put some cards down first! 🃏');
+      sfx.boing();
+      return;
+    }
+    ensureAudio();
+    startMusic();
+
+    if (this.needsRewind) {
+      const s = this.history.rewindRun();
+      if (s) {
+        this.state = s;
+        this.needsRewind = false;
+        this.takenCount = this.preRunTaken;
+        this.world.syncFromState(this.state);
+      }
+    }
+    this.preRunTaken = this.takenCount;
+
+    // expand frog cards, remembering which main-line chip each card came
+    // from. Chips marked "taken" are skipped — the turtle resumes where it
+    // stopped (after a mid-run 🐞 interrupt).
+    const cleanDef = this.program.frogDef.filter((c) => c !== 'frog');
+    const flat: { card: CardType; chip: number }[] = [];
+    this.program.cards.forEach((c, i) => {
+      if (i < this.takenCount) return;
+      const seq = c === 'frog' ? cleanDef : [c];
+      for (const cc of seq) flat.push({ card: cc, chip: i });
+    });
+    if (flat.length === 0) {
+      toast('All steps already ran! Add cards or press ↻', 3000);
+      sfx.boing();
+      return;
+    }
+
+    this.history.beginRun(this.state);
+    $('btn-run').classList.remove('attention');
+    this.busy = true;
+    this.running = true;
+    this.abortRun = false;
+    this.palette.setEnabled(false);
+
+    let lastChip = this.takenCount - 1;
+    for (const { card, chip } of flat) {
+      if (this.abortRun) break;
+      this.programLine.highlight(chip);
+      const steps = applyCard(this.state, card);
+      await this.world.animateSteps(steps, sfx);
+      this.programLine.markTaken(chip);
+      lastChip = chip;
+      if (this.state.won) break;
+      if (this.abortRun) break;
+      await wait(140); // breathing room between cards
+    }
+
+    this.programLine.clearHighlight();
+    this.palette.setEnabled(true);
+    this.busy = false;
+    this.running = false;
+
+    if (this.abortRun) {
+      // interrupted by 🐞 — turtle STAYS put; executed chips stay marked ✓
+      this.abortRun = false;
+      this.takenCount = lastChip + 1;
+      this.needsRewind = false;
+      this.renderProgram();
+      toast('Stopped! ✓ steps are done — fix the rest and ▶️ again!', 3200);
+    } else if (this.state.won) {
+      void this.onWin();
+    } else {
+      this.takenCount = this.program.length;
+      this.needsRewind = true;
+      $('btn-bug').classList.add('attention');
+      this.renderProgram();
+      toast('Almost! Press 🐞 to fix it!', 3000);
+    }
+  }
+
+  // ---------- win ----------
+
+  private async onWin(): Promise<void> {
+    if (this.won) return;
+    this.won = true;
+    setUnlocked(this.levelIdx + 1);
+    await wait(1600); // let confetti fly
+    $('win-subtitle').textContent =
+      this.state?.mode === 'write-program'
+        ? 'Your program worked! Great coding!'
+        : 'Your turtle found the jewel!';
+    $('btn-next-level').style.display = this.levelIdx + 1 < LEVELS.length ? '' : 'none';
+    showScreen('screen-win');
+  }
+
+  // ---------- program line rendering ----------
+
+  private renderProgram(popLast = false): void {
+    const isBasic = this.state?.mode === 'basic';
+    this.programLine.render(this.program.cards, {
+      popLast,
+      taken: (i) => i < this.takenCount,
+      onRemove: (i) => void this.onChipRemove(i),
+      removable: (i) =>
+        !this.busy && !this.won && (isBasic ? i === this.program.length - 1 : true),
+    });
+  }
+
+  private renderFrogLine(popLast = false): void {
+    this.frogLine.render(this.program.frogDef, {
+      popLast,
+      onRemove: (i) => {
+        if (this.busy) return;
+        this.program.frogDef.splice(i, 1);
+        sfx.cardPlace();
+        this.renderFrogLine();
+      },
+      removable: () => !this.busy && !this.won,
+    });
+  }
+
+  private async onChipRemove(i: number): Promise<void> {
+    if (this.busy || !this.state) return;
+    ensureAudio();
+    if (this.state.mode === 'basic') {
+      // removing the last chip == Bug
+      await this.onBug();
+    } else {
+      this.program.removeAt(i);
+      if (i < this.takenCount) this.takenCount--;
+      sfx.cardPlace();
+      this.renderProgram();
+    }
+  }
+
+  private toggleFrogEdit(): void {
+    if (!this.state?.cards.includes('frog')) return;
+    this.editingFrog = !this.editingFrog;
+    $('frog-line-wrap').style.outline = this.editingFrog ? '3px dashed #fff' : '';
+    $('frog-line-wrap').style.borderRadius = '14px';
+    $('btn-frog-edit').textContent = this.editingFrog ? '✅' : '✏️';
+    this.palette.setCardEnabled('frog', !this.editingFrog); // no frog-in-frog
+    toast(this.editingFrog ? 'Tap cards to teach the Frog! 🐸' : 'Back to main program!', 1500);
+  }
+}
+

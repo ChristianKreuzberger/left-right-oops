@@ -16,3 +16,27 @@ Turn Right — to program their turtle to its matching Jewel. A grown-up
 (the Turtle Mover) executes the cards on the board. New elements unlock
 level by level: Ice Walls, Lasers, Stone Walls, Crates, Write Program
 mode, and the Function Frog. Everyone who reaches their Jewel wins.
+
+## Running the game
+
+This repo also contains a playable WebGL version of the game
+(Vite + TypeScript + Three.js, all visuals and audio generated in code —
+no assets).
+
+```bash
+npm install
+npm run dev        # → http://localhost:5173
+```
+
+Other commands:
+
+```bash
+npm run build      # type-check + production build to dist/
+npm run preview    # serve the production build
+npm test           # engine + map unit tests (vitest)
+```
+
+- `src/game/` — pure rules engine (no Three.js), unit-tested
+- `src/render/`, `src/audio/`, `src/ui/` — WebGL board, synthesized
+  music/SFX, and the kid-friendly DOM UI
+- `public/maps/` — one JSON file per level (ASCII-art board layouts)
