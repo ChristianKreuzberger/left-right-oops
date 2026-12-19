@@ -46,8 +46,8 @@ describe('expandChips', () => {
     const cards: CardType[] = ['forward', 'frog', 'right'];
     expect(expandChips(cards, ['left', 'forward'])).toEqual([
       { card: 'forward', chip: 0 },
-      { card: 'left', chip: 1 },
-      { card: 'forward', chip: 1 },
+      { card: 'left', chip: 1, frogIndex: 0 },
+      { card: 'forward', chip: 1, frogIndex: 1 },
       { card: 'right', chip: 2 },
     ]);
   });
@@ -58,7 +58,7 @@ describe('expandChips', () => {
   });
 
   it('ignores a frog inside the frog definition', () => {
-    expect(expandChips(['frog'], ['frog', 'forward'])).toEqual([{ card: 'forward', chip: 0 }]);
+    expect(expandChips(['frog'], ['frog', 'forward'])).toEqual([{ card: 'forward', chip: 0, frogIndex: 1 }]);
   });
 });
 
@@ -92,7 +92,7 @@ describe('Repeat until blocked', () => {
   });
 
   it('does not allow loops inside Frog', () => {
-    expect(expandChips(['frog'], ['loop', 'forward'])).toEqual([{ card: 'forward', chip: 0 }]);
+    expect(expandChips(['frog'], ['loop', 'forward'])).toEqual([{ card: 'forward', chip: 0, frogIndex: 1 }]);
   });
 });
 
