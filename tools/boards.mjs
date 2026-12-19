@@ -24,7 +24,7 @@ const copy = {
     play: 'Try one card at a time or lay out the whole program first. Read left to right, row by row. Stop at the gold. If blocked, fix your program and try again.',
     walls: 'Stone and ice block your way. Push a crate by walking into it if the next square is free (not gold).',
     laser: 'Remove the ice one square ahead. The square is now open.',
-    frog: 'Put a sequence without Frog in the Frog row. Replay it for every G. Count the sequence once plus your main program. If this saves cards, subtract 1 for grading.',
+    frog: 'Put a sequence without G or U in the Frog row. Replay it for every G. Count the sequence once plus your main program. If this saves cards, subtract 1 for grading.',
     cover: 'Cover melted ice and old crate positions with blank tiles.',
   },
   de: {
@@ -38,7 +38,7 @@ const copy = {
     play: 'Spiele Karte für Karte oder lege zuerst das ganze Programm. Lies Zeile für Zeile von links nach rechts. Beim Gold bist du am Ziel. Stecken geblieben? Verbessere dein Programm und versuche es erneut.',
     walls: 'Stein und Eis blockieren den Weg. Laufe gegen eine Kiste, um sie auf ein freies Feld zu schieben (nicht auf Gold).',
     laser: 'Entferne das Eis direkt vor dir. Das Feld ist jetzt frei.',
-    frog: 'Lege eine Folge ohne Frosch in die Froschzeile. Wiederhole sie bei jedem G. Zähle die Folge einmal zum Hauptprogramm dazu. Sparst du so Karten, ziehe für die Note 1 ab.',
+    frog: 'Lege eine Folge ohne G oder U in die Froschzeile. Wiederhole sie bei jedem G. Zähle die Folge einmal zum Hauptprogramm dazu. Sparst du so Karten, ziehe für die Note 1 ab.',
     cover: 'Decke geschmolzenes Eis und alte Kistenplätze mit leeren Plättchen ab.',
   },
   it: {
@@ -52,14 +52,14 @@ const copy = {
     play: 'Prova una carta alla volta o disponi prima tutto il programma. Leggi da sinistra a destra, riga per riga. Fermati quando raggiungi l’oro. Se ti blocchi, correggi il programma e riprova.',
     walls: 'Pietra e ghiaccio bloccano il passo. Avanza contro una cassa per spingerla su una casella libera (non sull’oro).',
     laser: 'Togli il ghiaccio subito davanti a te. Ora la casella è libera.',
-    frog: 'Disponi una sequenza senza Rana sulla riga della Rana. Ripetila per ogni G. Aggiungila una sola volta al programma. Se risparmi carte, sottrai 1 per il voto.',
+    frog: 'Disponi una sequenza senza G o U sulla riga della Rana. Ripetila per ogni G. Aggiungila una sola volta al programma. Se risparmi carte, sottrai 1 per il voto.',
     cover: 'Copri il ghiaccio sciolto e le vecchie posizioni delle casse con tessere bianche.',
   },
 };
 
-const codes = { forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G', pull: 'P', vault: 'V' };
+const codes = { forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G', pull: 'P', vault: 'V', loop: 'U' };
 // Allow for 34 forward moves on the snake and 11 vaults on Ice Crossing.
-const deck = { forward: 36, left: 10, right: 10, laser: 8, frog: 8, pull: 4, vault: 12 };
+const deck = { forward: 34, left: 10, right: 10, laser: 8, frog: 8, pull: 4, vault: 11, loop: 3 };
 const actions = {
   forward: '<path d="M24 5 42 24H31V43H17V24H6Z"/>',
   left: '<path d="M21 4 4 19 21 34V25H26Q32 25 32 31V43H44V31Q44 13 26 13H21Z"/>',
@@ -67,6 +67,7 @@ const actions = {
   frog: '<circle cx="12" cy="14" r="9"/><circle cx="36" cy="14" r="9"/><ellipse cx="24" cy="28" rx="21" ry="15"/><path fill="none" d="M12 11v6M36 11v6M12 28Q24 41 36 28"/>',
   pull: '<rect x="13" y="2" width="22" height="19"/><path d="M13 2 35 21M35 2 13 21M19 21V31H9L24 46 39 31H29V21Z"/>',
   vault: '<path d="M3 35Q17 -5 39 18L44 12V31L25 27 32 23Q19 10 3 35Z"/><rect x="16" y="33" width="14" height="12"/>',
+  loop: '<path d="M24 13 34 24H28V35H20V24H14Z"/><path fill="none" stroke-width="4" d="M42 24A18 18 0 0 0 9 14M9 4V14H19M6 24A18 18 0 0 0 39 34M39 44V34H29"/>',
 };
 actions.right = `<g transform="translate(48 0) scale(-1 1)">${actions.left}</g>`;
 const symbols = {
@@ -111,7 +112,7 @@ function sheet(board, i, lang) {
   }));
   return `<section>
     <header>Left, Right, Oops <span>${i + 1} / ${boards.length}</span></header>
-    <h1>${title}</h1>${hasSpikes ? t.crash : t.goal}
+    <h1>${title}</h1>${hasSpikes ? t.crash : cards.includes('loop') ? m.loopHint : t.goal}
     <aside>${legend.map(k => `<span>${icon(k)}${t[k]}</span>`).join('')}</aside>
     <main>${cells.join('')}</main>
     <aside>${cards.map(k => `<span><b>${codes[k]}</b>${m[k]}</span>`).join('')}</aside>
@@ -132,7 +133,7 @@ function guide(lang) {
     <p><b>F</b> <b>L</b> <b>R</b> ${m.movesTip}</p>
     <p>${icon('stone')} ${icon('crate')} ${t.walls}</p>
     <p>${icon('spikes')} ${t.crash}</p>
-    ${['laser', 'frog', 'pull', 'vault'].map(k =>
+    ${['laser', 'frog', 'pull', 'vault', 'loop'].map(k =>
       `<p><b>${codes[k]}</b> <strong>${m[k]}</strong> &ndash; ${t[k] ?? m[k + 'Hint']}</p>`).join('')}
     <p>${t.cover}</p>
     <div class="pieces">${pieces.map(k => `<div>${icon(k)}</div>`).join('')}

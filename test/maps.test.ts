@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { levelToState } from '../src/game/mapLoader';
 import { applyCard } from '../src/game/engine';
+import { previewProgram } from '../src/game/preview';
 import { LevelDef, CardType, GameState } from '../src/game/types';
 
 import l1 from '../public/maps/level-1-open.json';
@@ -19,6 +20,9 @@ import l12 from '../public/maps/level-12-loading-dock.json';
 import l13 from '../public/maps/level-13-ice-crossing.json';
 import l14 from '../public/maps/level-14-double-lock.json';
 import l15 from '../public/maps/level-15-fatal-bug.json';
+import l16 from '../public/maps/level-16-keep-going.json';
+import l17 from '../public/maps/level-17-stretch.json';
+import l18 from '../public/maps/level-18-early-turn.json';
 
 const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-1-open.json', def: l1 as LevelDef },
@@ -37,6 +41,9 @@ const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-13-ice-crossing.json', def: l13 as LevelDef },
   { file: 'level-14-double-lock.json', def: l14 as LevelDef },
   { file: 'level-15-fatal-bug.json', def: l15 as LevelDef },
+  { file: 'level-16-keep-going.json', def: l16 as LevelDef },
+  { file: 'level-17-stretch.json', def: l17 as LevelDef },
+  { file: 'level-18-early-turn.json', def: l18 as LevelDef },
 ];
 
 describe('shipped maps', () => {
@@ -45,6 +52,25 @@ describe('shipped maps', () => {
       expect(def.cards.includes('frog'), def.name).toBe(index >= 7);
       expect(def.frogEnabled, def.name).toBe(index >= 7);
     });
+  });
+
+  it('introduces Repeat only on the loop puzzles', () => {
+    for (const { def } of MAPS) expect(def.cards.includes('loop')).toBe(def.level >= 16);
+  });
+
+  const turns: CardType[] = ['right', 'loop', 'left', 'loop'];
+  it.each([l16, l17])('$name uses the same program despite different distances', def => {
+    const route: CardType[] = ['loop', ...turns];
+    expect(route).toHaveLength(def.minMoves);
+    expect(previewProgram(levelToState(def as LevelDef), route, []).won).toBe(true);
+  });
+
+  it('Turn Early needs single steps before the first turn', () => {
+    const state = levelToState(l18 as LevelDef);
+    expect(previewProgram(state, ['loop', ...turns], []).won).toBe(false);
+    const route: CardType[] = ['forward', 'forward', ...turns];
+    expect(route).toHaveLength(l18.minMoves);
+    expect(previewProgram(state, route, []).won).toBe(true);
   });
 
   for (const { file, def } of MAPS) {

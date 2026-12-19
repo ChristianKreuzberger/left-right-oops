@@ -52,6 +52,40 @@ describe('expandChips', () => {
   });
 });
 
+describe('Repeat until blocked', () => {
+  it('stops before ice, repeats zero times when blocked and continues without a bump', () => {
+    const state = makeState(ICE);
+    const p = previewProgram(state, ['loop', 'loop', 'right'], []);
+    expect(p.steps.map(({ chip, step }) => [chip, step.type])).toEqual([[0, 'move'], [2, 'turn']]);
+    expect(p.end).toEqual({ row: 0, col: 1, dir: 2 });
+    expect(state.turtle.col).toBe(0);
+  });
+
+  it.each([
+    ['T>......', 7, 'move'],
+    ['T>..#...', 3, 'move'],
+    ['T>C~.#..', 3, 'push'],
+    ['T>X.....', 2, 'crash'],
+  ] as const)('checks each square in %s', (row, col, last) => {
+    const p = previewProgram(makeState([row, ...OPEN.slice(1)]), ['loop'], []);
+    expect(p.end.col).toBe(col);
+    expect(p.steps[p.steps.length - 1].step.type).toBe(last);
+    expect(p.steps.every(({ chip }) => chip === 0)).toBe(true);
+  });
+
+  it('stops on gold even with open ground beyond it', () => {
+    const win = previewProgram(makeState(OPEN), [
+      'forward', 'forward', 'forward', 'forward', 'right', 'loop', 'left',
+    ], []);
+    expect(win.won).toBe(true);
+    expect(win.end).toEqual({ row: 4, col: 4, dir: 2 });
+  });
+
+  it('does not allow loops inside Frog', () => {
+    expect(expandChips(['frog'], ['loop', 'forward'])).toEqual([{ card: 'forward', chip: 0 }]);
+  });
+});
+
 describe('previewProgram', () => {
   it('reports each step and where the turtle ends up', () => {
     const p = previewProgram(makeState(OPEN), ['forward', 'forward', 'right'], []);

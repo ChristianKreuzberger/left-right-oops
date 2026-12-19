@@ -1,4 +1,5 @@
 import { CardType } from '../game/types';
+import { text } from './i18n';
 import { CARD_INFO } from './palette';
 
 /** A row of card chips; chips are clickable for removal. */
@@ -24,6 +25,10 @@ export class ProgramLine {
       const chip = document.createElement('button');
       chip.className = `chip ${info.cls}`;
       chip.innerHTML = `${info.icon}<span class="idx">${i + 1}</span>`;
+      if (c === 'loop') {
+        chip.title = text.loopHint;
+        chip.setAttribute('aria-label', `${i + 1}. ${text.loopHint}`);
+      }
       if (opts.popLast && i === cards.length - 1) chip.classList.add('pop-in');
       if (opts.highlight === i) chip.classList.add('active-card');
       if (opts.taken?.(i)) chip.classList.add('taken');
@@ -44,6 +49,11 @@ export class ProgramLine {
     this.chips.forEach((chip, idx) => {
       chip.classList.toggle('active-card', idx === i);
     });
+  }
+
+  showLoop(i: number, count: number, blocked: boolean): void {
+    const body = this.chips[i]?.querySelector('.loop-body');
+    if (body) body.textContent = `${blocked ? '🧱' : '⬆️'}×${count}`;
   }
 
   /** Visually mark a chip as already executed (during/after a run). */

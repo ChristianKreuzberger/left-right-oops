@@ -21,6 +21,9 @@ export const levelText: Record<Exclude<Language, 'en'>, Record<LevelEntry['file'
     'level-13-ice-crossing.json': { label: 'Über das Eis', hint: 'Spring über das Eis oder schmilz es mit dem Laser. Findest du mit beiden Karten eine Abkürzung?' },
     'level-14-double-lock.json': { label: 'Doppelschloss', hint: 'Zieh die Kisten aus dem Weg. Zwei Eiswände hintereinander? Schmilz die erste mit dem Laser.' },
     'level-15-fatal-bug.json': { label: 'Fataler Bug', hint: 'Stacheln bringen dein Programm zum Absturz! Schau vor jedem Sprung, wo du landest.' },
+    'level-16-keep-going.json': { label: 'Immer weiter!', hint: '🔁 Wiederhole Vorwärts, bis der Weg versperrt ist. Wo hältst du an? Dann kommt die nächste Karte!' },
+    'level-17-stretch.json': { label: 'Langer Weg', hint: 'Die Mauern stehen jetzt anders! Kommst du mit demselben Programm zum Gold?' },
+    'level-18-early-turn.json': { label: 'Früh abbiegen', hint: 'Einmal musst du vor der Mauer abbiegen. Wo brauchst du einzelne Schritte statt 🔁?' },
   },
   it: {
     'level-1-open.json': { label: 'Primi passi', hint: 'Raggiungi la pentola d’oro! ⬆️ ti fa avanzare, ↩️ ↪️ ti fanno solo girare.' },
@@ -39,5 +42,8 @@ export const levelText: Record<Exclude<Language, 'en'>, Record<LevelEntry['file'
     'level-13-ice-crossing.json': { label: 'Oltre il ghiaccio', hint: 'Salta oltre il ghiaccio o scioglilo con il Laser. Trovi una scorciatoia usando entrambe le carte?' },
     'level-14-double-lock.json': { label: 'Doppia serratura', hint: 'Tira le casse per liberare il passaggio. Due muri di ghiaccio di fila? Sciogli il primo con il Laser.' },
     'level-15-fatal-bug.json': { label: 'Bug fatale', hint: 'Le punte bloccano il programma! Controlla dove atterri prima di ogni salto.' },
+    'level-16-keep-going.json': { label: 'Sempre avanti!', hint: '🔁 Ripeti Avanti finché la strada è libera. Dove ti fermerai? Poi gioca la carta successiva!' },
+    'level-17-stretch.json': { label: 'Strada lunga', hint: 'I muri si sono spostati! Puoi raggiungere l’oro con lo stesso programma?' },
+    'level-18-early-turn.json': { label: 'Gira prima', hint: 'Devi girare prima del muro. Dove servono passi singoli invece di 🔁?' },
   },
 };

@@ -160,6 +160,15 @@ html, body {
 .card-frog    { background: linear-gradient(160deg, #8aff8a, var(--green)); }
 .card-pull    { background: linear-gradient(160deg, #ffbd64, #ed7019); }
 .card-vault   { background: linear-gradient(160deg, #53e6d7, #008482); }
+.card-loop { background: linear-gradient(160deg, #ff9784, #bd2453); }
+.card-btn.card-loop { line-height: .95; font-size: clamp(19px, 5vw, 28px); }
+.loop-body {
+  display: block; width: fit-content; margin: 1px auto; padding: 1px 3px;
+  background: white; color: var(--ink); border-radius: 5px;
+  font-size: clamp(10px, 2.6vw, 14px); font-weight: 900; line-height: 1.1;
+}
+.chip.card-loop { flex-direction: column; font-size: 18px; line-height: 1; }
+.chip .loop-body { font-size: 10px; }
 
 /* ---------- Screens ---------- */
 .screen {
@@ -202,6 +211,33 @@ html, body {
 .lesson p { margin: 8px 0 14px; font-weight: 600; }
 #coder-tip { font-size: 14px; }
 .lesson button { padding: 9px 30px; background: var(--yellow); font-size: 20px; }
+#loop-intro { width: min(400px, 96vw); padding: 18px 12px 10px; }
+#loop-intro h2 { font-size: clamp(20px, 6vw, 25px); }
+#loop-track {
+  display: flex; align-items: center; gap: 4px; margin: 12px 0;
+  font-size: clamp(24px, 8vw, 36px);
+}
+#loop-track img { width: 15%; }
+#loop-track button {
+  flex: 1; padding: 0; height: 48px; cursor: pointer;
+  color: var(--ink); font-weight: 900; background: #fff;
+  border: 2px solid #77b9ef; border-radius: 12px; box-shadow: 0 3px #4997d4;
+}
+#loop-track button.reached {
+  background: #a8f3b5; border-color: #2dae67; box-shadow: 0 3px #228454;
+}
+#loop-feedback { color: #176452; }
+#loop-feedback:empty { display: none; }
+#skip-loop {
+  display: block; margin: 10px auto 0; padding: 8px; cursor: pointer;
+  border: none; background: none; color: var(--ink); font-size: 15px; text-decoration: underline;
+}
+@media (max-height: 450px) {
+  #loop-intro { width: min(580px, 96vw); padding: 8px; font-size: 14px; }
+  #loop-intro p, #loop-track { margin: 5px 0; }
+  #loop-track { max-width: 300px; margin-inline: auto; }
+  #skip-loop { display: inline-block; margin: 0; }
+}
 #btn-character { position: relative; }
 #btn-character img { width: 100%; display: block; }
 #btn-character::after {
