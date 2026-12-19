@@ -62,16 +62,16 @@ Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 
 ## Puzzle 15
 
-[Fatal Bug](../public/maps/level-15-fatal-bug.json) — Use Forward, Left, Right, [Vault](../cards/vault.md) and [Laser](../cards/laser.md). Check the far side of each ice wall: landing on [spikes](../rules/10-spikes.md) ends the run. Target: 29 cards.
+[Keep Going!](../public/maps/level-16-keep-going.json) — Try [Repeat](../cards/loop.md) with Forward, Left, Right and Frog. Predict where each [loop](../rules/11-loops.md) will stop. Target: 5 cards.
 
 ## Puzzle 16
 
-[Keep Going!](../public/maps/level-16-keep-going.json) — Try [Repeat](../cards/loop.md) with Forward, Left, Right and Frog. Predict where each [loop](../rules/11-loops.md) will stop. Target: 5 cards.
+[Stretch the Path](../public/maps/level-17-stretch.json) — Same cards, different distances. Can you reuse your program? Target: 5 cards.
 
 ## Puzzle 17
 
-[Stretch the Path](../public/maps/level-17-stretch.json) — Same cards, different distances. Can you reuse your program? Target: 5 cards.
+[Turn Early](../public/maps/level-18-early-turn.json) — Same cards again. Find the turn where Repeat would take you too far. Target: 6 cards.
 
 ## Puzzle 18
 
-[Turn Early](../public/maps/level-18-early-turn.json) — Same cards again. Find the turn where Repeat would take you too far. Target: 6 cards.
+[Fatal Bug](../public/maps/level-15-fatal-bug.json) — Use Forward, Left, Right, [Vault](../cards/vault.md) and [Laser](../cards/laser.md). Check the far side of each ice wall: landing on [spikes](../rules/10-spikes.md) ends the run. Target: 29 cards.

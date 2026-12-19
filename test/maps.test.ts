@@ -40,10 +40,10 @@ const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-12-loading-dock.json', def: l12 as LevelDef },
   { file: 'level-13-ice-crossing.json', def: l13 as LevelDef },
   { file: 'level-14-double-lock.json', def: l14 as LevelDef },
-  { file: 'level-15-fatal-bug.json', def: l15 as LevelDef },
   { file: 'level-16-keep-going.json', def: l16 as LevelDef },
   { file: 'level-17-stretch.json', def: l17 as LevelDef },
   { file: 'level-18-early-turn.json', def: l18 as LevelDef },
+  { file: 'level-15-fatal-bug.json', def: l15 as LevelDef },
 ];
 
 describe('shipped maps', () => {

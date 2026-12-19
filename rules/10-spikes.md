@@ -7,4 +7,4 @@ Watch where you land with [Vault](../cards/vault.md) or step back with
 [Undo](../cards/undo.md) cannot fix a crash. Restart the puzzle with a
 fresh board and empty program. Your earlier scores are safe.
 
-[Puzzle 15: Fatal Bug](../levels/#puzzle-15) | [Rules](README.md)
+[Puzzle 18: Fatal Bug](../levels/#puzzle-18) | [Rules](README.md)

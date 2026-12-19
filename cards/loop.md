@@ -9,4 +9,4 @@ Repeat costs one card and cannot go on the Frog line. In Easy, Undo takes
 back the entire loop. In Coder, Bug stops after the current step and the
 next Run starts at the next card.
 
-[Loop lesson](../rules/11-loops.md) | [Keep Going!](../levels/#puzzle-16) | [Cards](README.md)
+[Loop lesson](../rules/11-loops.md) | [Keep Going!](../levels/#puzzle-15) | [Cards](README.md)
