@@ -133,12 +133,14 @@ export const characters = {
 export type Character = keyof typeof characters;
 export const DEFAULT_CHARACTER: Character = 'robot';
 
+export const POP_ICON = 'M24 2 29 14 43 7 37 21 47 26 34 30 38 45 24 36 13 46 14 32 1 29 12 21 6 7 20 14Z';
+
 export function makeCompass() {
   const compass = new THREE.Group();
   const plane = new THREE.PlaneGeometry(0.58, 0.58);
   for (const [card, color, x, z] of [
     ['forward', '#087ceb', 0, 0.85],
-    ['laser', '#e73949', -0.31, 0.85],
+    ['pop', '#e73949', -0.31, 0.85],
     ['left', '#ffdb00', 0.76, 0],
     ['right', '#902bfa', -0.76, 0],
   ] as const) {
@@ -154,9 +156,10 @@ export function makeCompass() {
     // Draw the card arrows without the gray backing supplied by emoji fonts.
     ctx.fillStyle = card === 'left' ? '#322546' : '#ffffff';
     if (card === 'right') ctx.setTransform(-1, 0, 0, 1, 96, 0);
-    if (card === 'laser') {
+    if (card === 'pop') {
       ctx.fillStyle = '#ffed55';
-      ctx.fill(new Path2D('M44 10 H73 L53 39 H76 L31 87 L41 55 H20 Z'));
+      ctx.setTransform(1.65, 0, 0, 1.65, 8, 8);
+      ctx.fill(new Path2D(POP_ICON));
     } else {
       const arrow = card === 'forward'
         ? 'M48 14 L80 46 H58 V79 H38 V46 H16 Z'
@@ -173,7 +176,7 @@ export function makeCompass() {
         opacity: covered ? 0.62 : 1,
       }));
       badge.name = card;
-      badge.visible = card !== 'laser';
+      badge.visible = card !== 'pop';
       badge.rotation.set(-Math.PI / 2, 0, Math.PI);
       badge.position.set(x, 0.025, z);
       badge.renderOrder = 11;
@@ -183,9 +186,9 @@ export function makeCompass() {
   return compass;
 }
 
-export function setCompassLaser(compass: THREE.Group, visible: boolean) {
+export function setCompassPop(compass: THREE.Group, visible: boolean) {
   for (const badge of compass.children) {
-    if (badge.name === 'laser') badge.visible = visible;
+    if (badge.name === 'pop') badge.visible = visible;
     if (badge.name === 'forward') badge.position.x = visible ? 0.31 : 0;
   }
 }

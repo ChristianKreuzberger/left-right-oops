@@ -6,8 +6,7 @@ export interface Sfx {
   cardPlace(): void;
   hop(): void;
   turn(): void;
-  laser(): void;
-  melt(): void;
+  pop(): void;
   boing(): void;
   bug(): void;
   crash(): void;
@@ -87,40 +86,20 @@ export const sfx: Sfx = {
     o.start(t0); o.stop(t0 + 0.18);
   },
 
-  /** laser zap: descending saw + noise */
-  laser() {
+  pop() {
     const ctx = ensureAudio();
-    const m = getMaster();
-    if (!m) return;
-    const t0 = ctx.currentTime;
-    const o = ctx.createOscillator();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(1800, t0);
-    o.frequency.exponentialRampToValueAtTime(220, t0 + 0.22);
-    const g = ctx.createGain();
-    env(g, t0, 0.22, 0.25);
-    o.connect(g); g.connect(m);
-    o.start(t0); o.stop(t0 + 0.3);
-    noiseBurst(0.2, 0.1, 'highpass', 3000, 800);
-  },
-
-  /** melt: bubbly descending arpeggio + crackle */
-  melt() {
-    const ctx = ensureAudio();
-    const m = getMaster();
-    if (!m) return;
-    const t0 = ctx.currentTime;
-    const notes = [76, 72, 67, 64]; // E C G C descending
-    notes.forEach((n, i) => {
-      const o = ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = NOTE(n);
-      const g = ctx.createGain();
-      env(g, t0 + i * 0.07, 0.18, 0.1);
-      o.connect(g); g.connect(m);
-      o.start(t0 + i * 0.07); o.stop(t0 + i * 0.07 + 0.15);
-    });
-    noiseBurst(0.3, 0.08, 'bandpass', 1400, 400);
+    const master = getMaster();
+    if (!master) return;
+    const t = ctx.currentTime;
+    const tone = ctx.createOscillator();
+    tone.frequency.setValueAtTime(780, t);
+    tone.frequency.exponentialRampToValueAtTime(105, t + 0.085);
+    const gain = ctx.createGain();
+    env(gain, t, 0.32, 0.11);
+    tone.connect(gain).connect(master);
+    tone.start(t);
+    tone.stop(t + 0.12);
+    noiseBurst(0.055, 0.15, 'bandpass', 2400, 550);
   },
 
   /** blocked: classic boing (triangle wobble) */

@@ -98,7 +98,7 @@ describe('shipped maps', () => {
     expect(s.won).toBe(true);
   });
 
-  it('level-2 is winnable around the ice', () => {
+  it('level-2 is winnable around the balloon', () => {
     const s = levelToState(l2 as LevelDef);
     // (0,0)E → F,F → (0,2); R→S; F,F → (2,2); L→E; F,F → (2,4); R→S; F,F → (4,4) J
     const seq: CardType[] = [
@@ -111,14 +111,14 @@ describe('shipped maps', () => {
     expect(s.won).toBe(true);
   });
 
-  it('level-3 is winnable melting twice into the ice ring', () => {
+  it('level-3 is winnable popping twice into the balloon ring', () => {
     const s = levelToState(l3 as LevelDef);
-    // (0,0)E → F×3 → (0,3); Z melts (0,4); F → (0,4); R→S; F×2 → (2,4);
-    // Z melts (3,4); F×2 → (4,4) J
+    // (0,0)E → F×3 → (0,3); Z pops (0,4); F → (0,4); R→S; F×2 → (2,4);
+    // Z pops (3,4); F×2 → (4,4) J
     const seq: CardType[] = [
-      'forward', 'forward', 'forward', 'laser',
+      'forward', 'forward', 'forward', 'pop',
       'forward', 'right',
-      'forward', 'forward', 'laser',
+      'forward', 'forward', 'pop',
       'forward', 'forward',
     ];
     for (const c of seq) applyCard(s, c);
@@ -168,11 +168,10 @@ describe('shipped maps', () => {
 
   it('level-6-write-mixed is winnable', () => {
     const s = levelToState(l6b as LevelDef);
-    // (0,0)E → F×3 → (0,3); laser melts ice (0,4); F×3 → (0,6); F pushes crate?
-    // simpler route: laser ice (0,4), walk E to (0,7), go S, push crate (3,7)→(4,7), W to jewel.
+    // Pop the balloon at (0,4), walk east to (0,7), then push the crate south.
     const seq: CardType[] = [
       'forward', 'forward', 'forward',
-      'laser',                                // melt (0,4)
+      'pop',                                // pop (0,4)
       'forward', 'forward', 'forward', 'forward', // → (0,7)
       'right',                                // S
       'forward', 'forward',                   // → (2,7)
@@ -196,13 +195,13 @@ describe('shipped maps', () => {
     expect(main.length + frogDef.length).toBe(l7.minMoves);
   });
 
-  it('level-8 wins by melting twice into the fort', () => {
+  it('level-8 wins by popping twice into the fort', () => {
     const s = levelToState(l8 as LevelDef);
-    // (0,0)E → F×4 → (0,4); R→S; Z melts (1,4); F → (1,4);
-    // Z melts (2,4); F → (2,4); F → (3,4) J
+    // (0,0)E → F×4 → (0,4); R→S; Z pops (1,4); F → (1,4);
+    // Z pops (2,4); F → (2,4); F → (3,4) J
     const seq: CardType[] = [
       'forward', 'forward', 'forward', 'forward', 'right',
-      'laser', 'forward', 'laser', 'forward', 'forward',
+      'pop', 'forward', 'pop', 'forward', 'forward',
     ];
     for (const c of seq) applyCard(s, c);
     expect(s.won).toBe(true);
@@ -243,7 +242,7 @@ describe('shipped maps', () => {
   it('level-11 wins with frog=[Z,F,R,Z,F,L] × 7', () => {
     const s = levelToState(l11 as LevelDef);
     const frogDef: CardType[] = [
-      'laser', 'forward', 'right', 'laser', 'forward', 'left',
+      'pop', 'forward', 'right', 'pop', 'forward', 'left',
     ];
     const main: CardType[] = Array(7).fill('frog');
     const flat: CardType[] = [];
@@ -254,7 +253,7 @@ describe('shipped maps', () => {
   });
 
   const cards: Record<string, CardType> = {
-    F: 'forward', L: 'left', R: 'right', P: 'pull', V: 'vault', Z: 'laser',
+    F: 'forward', L: 'left', R: 'right', P: 'pull', V: 'vault', Z: 'pop',
   };
   it.each([
     { def: l12, route: 'FFFPRFFLFFLFFFFRFFFRFFFFFRFFLFFRFF' },
@@ -269,8 +268,8 @@ describe('shipped maps', () => {
 
   it.each([
     { strategy: 'Vault', route: 'VLVLFRFRVRVVFRFVFLFFLVFFVFLVFVV' },
-    { strategy: 'Laser', route: 'ZFFZFRFFRFZFFFLFFLZFFFFZFFFLZFFFZFFZFF' },
-  ])('Ice Crossing also works with $strategy alone for ice', ({ route }) => {
+    { strategy: 'Pop', route: 'ZFFZFRFFRFZFFFLFFLZFFFFZFFFLZFFFZFFZFF' },
+  ])('Balloon Crossing also works with $strategy alone for balloons', ({ route }) => {
     playRoute(levelToState(l13 as LevelDef), route);
   });
 

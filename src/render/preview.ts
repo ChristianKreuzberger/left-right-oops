@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import type { ProgramPreview } from '../game/preview';
 import { Pos } from '../game/types';
-import { setCompassLaser } from './characters';
+import { POP_ICON, setCompassPop } from './characters';
 import { cellToWorld } from './scene';
 import { dirToYaw } from './turtle';
 
-type MarkerKind = 'bump' | 'melt' | 'fizzle';
+type MarkerKind = 'bump' | 'pop' | 'fizzle';
 
 const MARKER_COLOR: Record<MarkerKind, string> = {
   bump: '#ff5a5a',
-  melt: '#ffd23f',
+  pop: '#ffd23f',
   fizzle: '#b8b8c4',
 };
 
@@ -58,12 +58,11 @@ function markerTexture(kind: MarkerKind): THREE.CanvasTexture {
     ctx.strokeStyle = '#ffffff';
     ctx.stroke();
   } else {
-    // lightning bolt
-    ctx.moveTo(37, 11); ctx.lineTo(20, 36); ctx.lineTo(31, 36);
-    ctx.lineTo(27, 53); ctx.lineTo(44, 28); ctx.lineTo(33, 28);
-    ctx.closePath();
-    ctx.fillStyle = kind === 'melt' ? INK : '#ffffff';
-    ctx.fill();
+    ctx.translate(32, 32);
+    ctx.scale(0.95, 0.95);
+    ctx.translate(-24, -24);
+    ctx.fillStyle = kind === 'pop' ? INK : '#ffffff';
+    ctx.fill(new Path2D(POP_ICON));
   }
   return toTexture(ctx);
 }
@@ -85,8 +84,8 @@ function makeGhost(player: THREE.Group): THREE.Group {
 
 /**
  * Coder-mode help overlay: a trail with numbered stops showing where the
- * cards laid so far would take the turtle, markers for bumps and laser
- * shots, and a ghost turtle on the square (and facing) it would end on.
+ * cards laid so far would take the turtle, markers for bumps and pops,
+ * and a ghost turtle on the square (and facing) it would end on.
  */
 export class PreviewLayer {
   readonly group = new THREE.Group();
@@ -145,8 +144,8 @@ export class PreviewLayer {
           stops.set(`${step.to.row},${step.to.col}`, { at: step.to, chip });
           pos = step.to;
           break;
-        case 'melt':
-          this.addMarker('melt', cellToWorld(step.at.row, step.at.col));
+        case 'pop':
+          this.addMarker('pop', cellToWorld(step.at.row, step.at.col));
           break;
         case 'blocked': {
           // A failed pull can be blocked behind the turtle.
@@ -165,7 +164,7 @@ export class PreviewLayer {
     for (const { at, chip } of stops.values()) this.addStop(at, chip + 1);
 
     if (showGhost) {
-      setCompassLaser(this.directions, preview.canLaser);
+      setCompassPop(this.directions, preview.canPop);
       const p = cellToWorld(preview.end.row, preview.end.col);
       this.ghost.position.set(p.x, 0, p.z);
       this.ghost.rotation.y = dirToYaw(preview.end.dir);

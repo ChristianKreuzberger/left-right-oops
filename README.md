@@ -45,12 +45,12 @@ level selectable. Remove `?unlockAll=1` to restore normal level locks. The
 override does not mark levels completed or change saved progress; finishing
 levels still records grades and unlocks levels normally.
 
-After Frozen Stairs, three challenges introduce two new cards:
+After Balloon Stairs, three challenges introduce two new cards:
 
 - **Pull**: Face a crate and step backward, dragging it into your old square.
-- **Vault**: Jump over one adjacent ice wall without melting it.
+- **Vault**: Jump over one adjacent balloon without popping it.
 
-Both keep you facing the same way. Land on open ground, a puddle, or the
+Both keep you facing the same way. Land on open ground, confetti, or the
 pot of gold. If the required obstacle is missing or the landing is blocked, you
 stay put.
 

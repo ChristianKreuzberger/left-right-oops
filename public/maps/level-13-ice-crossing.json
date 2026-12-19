@@ -1,10 +1,10 @@
 {
-  "name": "Ice Crossing",
+  "name": "Balloon Crossing",
   "level": 13,
   "mode": "write-program",
-  "cards": ["forward", "left", "right", "laser", "vault", "frog"],
+  "cards": ["forward", "left", "right", "pop", "vault", "frog"],
   "frogEnabled": true,
-  "legendNote": "Vault over ice or melt it with the Laser. Can you find a shortcut by using both?",
+  "legendNote": "Vault over balloons or pop them. Can you find a shortcut by using both?",
   "minMoves": 24,
   "rows": [
     "..I...I.",

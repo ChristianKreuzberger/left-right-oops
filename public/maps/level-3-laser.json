@@ -1,15 +1,15 @@
 {
-  "name": "Zap Zap!",
+  "name": "Pop Pop!",
   "level": 3,
   "mode": "basic",
   "cards": [
     "forward",
     "left",
     "right",
-    "laser"
+    "pop"
   ],
   "frogEnabled": false,
-  "legendNote": "⚡ melts the ice wall right in front of you!",
+  "legendNote": "💥 Pop the balloon right in front of you! Then step forward.",
   "rows": [
     "T>..I...",
     "........",

@@ -1,4 +1,4 @@
-// Deeper smoke: laser melt (L3), Bug undo (L1), write-program run+rewind (L6).
+// Deeper smoke: pop pop (L3), Bug undo (L1), write-program run+rewind (L6).
 import { capture, launchBrowser } from './smoke-utils.mjs';
 
 const browser = await launchBrowser();
@@ -14,7 +14,7 @@ await page.waitForTimeout(800);
 const fwd = '.card-btn.card-forward';
 const left = '.card-btn.card-left';
 const right = '.card-btn.card-right';
-const laser = '.card-btn.card-laser';
+const pop = '.card-btn.card-pop';
 const bug = '#btn-bug';
 const run = '#btn-run';
 const click = async (sel, n = 1, gap = 430) => {
@@ -31,19 +31,19 @@ let chips = await page.locator('#program-line .chip').count();
 console.log('L1 after bug: chips =', chips, '(expect 1)');
 await capture(page, 'rt-l1-bug');
 
-// ---------- Level 3: laser melts ice ----------
+// ---------- Level 3: pop pops balloon ----------
 await page.click('#btn-home');
 await page.waitForTimeout(400);
 await page.locator('.level-btn').nth(2).click(); // level 3
 await page.waitForTimeout(600);
-await click(fwd, 3);           // to (0,3); ice at (0,4)
-await page.click(laser);       // melt (0,4)
+await click(fwd, 3);           // to (0,3); balloon at (0,4)
+await page.click(pop);       // pop (0,4)
 await page.waitForTimeout(1200);
-await capture(page, 'rt-l3-melt');
-await click(fwd);              // walk onto puddle
+await capture(page, 'rt-l3-pop');
+await click(fwd);              // walk onto confetti
 await click(right);            // face S
 await click(fwd, 2);
-await click(laser);            // melt (3,4)
+await click(pop);            // pop (3,4)
 await click(fwd, 2);           // to jewel (4,4)
 await page.waitForSelector('#screen-win:not(.hidden)', { timeout: 10000 });
 console.log('L3 win:', true);

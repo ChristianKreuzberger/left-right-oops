@@ -1,5 +1,5 @@
 {
-  "name": "Ice Ice Animal",
+  "name": "Balloon Parade",
   "level": 2,
   "mode": "basic",
   "cards": [
@@ -8,7 +8,7 @@
     "right"
   ],
   "frogEnabled": false,
-  "legendNote": "Ice walls block the way — go around them! 🧊",
+  "legendNote": "Balloons block the way — go around them! 🎈",
   "rows": [
     "T>.I....",
     "....I...",

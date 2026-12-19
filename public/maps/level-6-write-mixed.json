@@ -6,10 +6,10 @@
     "forward",
     "left",
     "right",
-    "laser"
+    "pop"
   ],
   "frogEnabled": false,
-  "legendNote": "All obstacles are back! Melt the ice with ⚡ and steer around stone.",
+  "legendNote": "All obstacles are back! Pop the balloons and steer around stone.",
   "rows": [
     "T>..I...",
     "#.#.....",

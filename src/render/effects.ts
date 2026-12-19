@@ -178,16 +178,3 @@ function makeDotTexture(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   return t;
 }
-
-/** A laser beam mesh — an emissive red rod stretched between two points. */
-export function makeLaserBeam(from: THREE.Vector3, to: THREE.Vector3): THREE.Mesh {
-  const len = from.distanceTo(to);
-  const geo = new THREE.CylinderGeometry(0.06, 0.06, len, 8);
-  const mat = new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.95 });
-  const beam = new THREE.Mesh(geo, mat);
-  const mid = from.clone().add(to).multiplyScalar(0.5);
-  beam.position.copy(mid);
-  beam.lookAt(to);
-  beam.rotateX(Math.PI / 2); // cylinder Y-axis → along the beam
-  return beam;
-}

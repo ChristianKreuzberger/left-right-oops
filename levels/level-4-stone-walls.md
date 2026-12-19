@@ -4,6 +4,6 @@
 
 ## [Rock Solid](../public/maps/level-4-stone.json)
 
-🪨 Stone walls never move — not even for lasers!
+🪨 You can’t pop stone walls! Find a gap.
 
-Cards: Forward, Left, Right, Laser. Target: 11 cards.
+Cards: Forward, Left, Right, Pop. Target: 11 cards.

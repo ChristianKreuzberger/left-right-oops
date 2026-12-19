@@ -38,29 +38,24 @@ export function makeStoneWall(): THREE.Group {
   return g;
 }
 
-/** Translucent ice wall with a frosty cap. */
-export function makeIceWall(): THREE.Group {
+const latex = new THREE.MeshPhongMaterial({ color: 0xff214f, shininess: 48, specular: 0xffbabb });
+const globe = new THREE.SphereGeometry(0.39, 24, 18);
+const knot = new THREE.ConeGeometry(0.075, 0.12, 8);
+const ribbon = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0, 0.03, 0.33), new THREE.Vector3(-0.06, 0.08, 0.22),
+  new THREE.Vector3(0.04, 0.13, 0.12), new THREE.Vector3(0, 0.22, 0.06),
+]), 12, 0.016, 5);
+const string = new THREE.MeshBasicMaterial({ color: 0x842343 });
+
+export function makeBalloon(): THREE.Group {
   const g = new THREE.Group();
-  const ice = new THREE.Mesh(
-    new THREE.BoxGeometry(0.88, 0.85, 0.88),
-    new THREE.MeshPhongMaterial({
-      color: 0x9fdcff,
-      transparent: true,
-      opacity: 0.72,
-      shininess: 90,
-      specular: 0xffffff,
-    }),
-  );
-  ice.position.y = 0.42;
-  const frost = new THREE.Mesh(
-    new THREE.BoxGeometry(0.9, 0.12, 0.9),
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }),
-  );
-  frost.position.y = 0.88;
-  ice.castShadow = true;
-  ice.receiveShadow = true;
-  frost.castShadow = true;
-  g.add(ice, frost);
+  const body = new THREE.Mesh(globe, latex);
+  body.scale.y = 1.14;
+  body.position.y = 0.66;
+  body.castShadow = true;
+  const tie = new THREE.Mesh(knot, latex);
+  tie.position.set(0, 0.21, 0.06);
+  g.add(body, tie, new THREE.Mesh(ribbon, string));
   return g;
 }
 
@@ -159,22 +154,19 @@ export function makePotOfGold() {
   return { group, pot, coin };
 }
 
-/** Flat shimmering puddle disc (melted ice). */
-export function makePuddle(): THREE.Group {
+const scrap = new THREE.PlaneGeometry(0.105, 0.058);
+const paper = [0xff214f, 0xffb400, 0x2568ee, 0x9829d1].map(color =>
+  new THREE.MeshBasicMaterial({ color }));
+
+export function makeConfetti(): THREE.Group {
   const g = new THREE.Group();
-  const puddle = new THREE.Mesh(
-    new THREE.CircleGeometry(0.4, 24),
-    new THREE.MeshStandardMaterial({
-      color: 0x6fc3ff,
-      roughness: 0.1,
-      metalness: 0.4,
-      transparent: true,
-      opacity: 0.85,
-    }),
-  );
-  puddle.rotation.x = -Math.PI / 2;
-  puddle.position.y = 0.012;
-  puddle.receiveShadow = true;
-  g.add(puddle);
+  for (let i = 0; i < 9; i++) {
+    const bit = new THREE.Mesh(scrap, paper[i % paper.length]);
+    const angle = i * 2.4;
+    const radius = 0.12 * Math.sqrt(i);
+    bit.position.set(radius * Math.cos(angle), 0.012, radius * Math.sin(angle));
+    bit.rotation.set(-Math.PI / 2, 0, angle * 2);
+    g.add(bit);
+  }
   return g;
 }
