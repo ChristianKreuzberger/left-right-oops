@@ -119,6 +119,7 @@ function makeDuck(): Model {
 }
 
 export const characters = {
+  racer: { make: makeRacer, lift: 0 },
   robot: { make: makeRobot, lift: 0.035 },
   turtle: { make: makeTurtle, lift: 0.27 },
   monster: { make: makeMonster, lift: 0.58 },
@@ -126,7 +127,6 @@ export const characters = {
   duck: { make: makeDuck, lift: 0 },
   bunny: { make: makeBunny, lift: 0.55 },
   rocket: { make: makeRocket, lift: 0.13 },
-  racer: { make: makeRacer, lift: 0 },
   teddy: { make: makeTeddy, lift: 0.055 },
 };
 export type Character = keyof typeof characters;
