@@ -4,7 +4,7 @@ section { width: 170mm; margin: auto; break-after: page; }
 header, aside, span { display: flex; align-items: center; justify-content: space-between; }
 header { font-weight: bold; color: #176452; }
 h1 { margin: 1mm 0; font-size: 23pt; }
-aside { margin: 3mm 0; font-weight: bold; font-size: 11pt; }
+aside { margin: 2mm 0; font-weight: bold; font-size: 11pt; }
 span { gap: 1.5mm; }
 svg { width: 8mm; vertical-align: middle; }
 main, article, .pieces { display: grid; margin: auto; width: 160mm; }
@@ -16,9 +16,25 @@ b {
   display: inline-block; width: 7mm; line-height: 7mm; text-align: center;
   background: #ffe08a; border-radius: 2mm; border: .3mm solid;
 }
-article { grid-template-columns: repeat(16, 10mm); margin-top: 2mm; }
-article div { height: 9mm; }
-footer { margin: 1mm auto; width: 160mm; line-height: 10mm; border-bottom: .3mm solid; }
+article {
+  --card: 21mm;
+  width: fit-content; grid-template-columns: repeat(8, var(--card));
+  grid-auto-rows: var(--card); margin-top: 2mm;
+}
+article strong { place-self: center; color: #176452; font-size: 10pt; }
+article strong ~ div:nth-child(-n+8) { background: #edf8ef; }
+.deck div {
+  position: relative; align-content: center; gap: 1mm; font-size: 9pt; font-weight: bold;
+  border: .2mm dashed #637885; fill: #79cbbb;
+}
+.deck small { position: absolute; top: .5mm; left: 1mm; font-size: 9pt; }
+.deck svg { width: 11mm; stroke: #20364a; stroke-width: 2.5; stroke-linejoin: round; }
+.deck .left { fill: #8fc5ff; }
+.deck .right { fill: #ffbd75; }
+.deck .laser { fill: #ff8b82; }
+.deck .frog { fill: #afdb80; }
+.deck .pull { fill: #e8b78f; }
+.deck .vault { fill: #b6a6ea; }
 .guide { font-size: 13pt; }
 .guide p { margin: 2.5mm 0; }
 .pieces { grid-template-columns: repeat(8, 20mm); margin-top: 8mm; }

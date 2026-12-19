@@ -29,7 +29,7 @@ Left, Right, Oops is a WebGL puzzle game (Vite + TypeScript + Three.js).
 - When adding, removing, reordering or changing levels, or changing printed
   rules or translations, run `npm run boards` (Playwright Chromium or
   `CHROMIUM_PATH`). Check that each language has one page per level in menu
-  order plus the rules and pieces page. Include the regenerated
+  order plus the rules and pieces, long program and cutout card pages. Include the regenerated
   `public/left-right-oops-*.pdf` files in the same PR.
 
 ## Code layout
