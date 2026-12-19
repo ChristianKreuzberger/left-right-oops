@@ -13,6 +13,7 @@ import { initLanguage, text, translatedLevel } from './i18n';
 import { showCharacters } from './characters';
 import { Palette } from './palette';
 import { ProgramLine } from './programLine';
+import { Draft, hasProgram, readDraft, restoreProgram, saveDraft } from './refresh';
 import { enableTileDrag, Slot } from './tileDrag';
 import {
   LEVELS,
@@ -77,10 +78,23 @@ export class GameController {
       }
     });
     this.palette.translate();
+    const resume = readDraft();
+    const launch = () => this.loadLevel(resume?.index ?? 0, resume?.draft);
+    window.addEventListener('pagehide', () => {
+      // Keep the original draft if the player refreshes again before answering.
+      if (!this.state || $('restore-program').hasAttribute('open')) return;
+      saveDraft(this.won || $('hud').classList.contains('hidden') ? null : {
+        file: LEVELS[this.levelIdx].file,
+        mode: this.state.mode,
+        cards: this.program.cards,
+        frogDef: this.program.frogDef,
+        frogCalls: this.history.frogCalls(),
+      });
+    });
     const retry = $('btn-retry') as HTMLButtonElement;
     retry.addEventListener('click', async () => {
       retry.disabled = true;
-      await this.loadLevel(0);
+      await launch();
       retry.disabled = false;
     });
     $('btn-bug').addEventListener('click', () => void this.onBug());
@@ -118,8 +132,8 @@ export class GameController {
       crash.close();
       this.goHome();
     });
-    if (isPlaytest()) this.goHome();
-    else void this.loadLevel(0);
+    if (isPlaytest() && !resume) this.goHome();
+    else void launch();
   }
 
   private setBusy(busy: boolean): void {
@@ -134,25 +148,26 @@ export class GameController {
 
   private goHome(): void {
     if (!canGoHome() || this.busy) return;
+    saveDraft(null);
     renderSettings($('settings-row'));
     renderLevelSelect($('level-buttons'), (i) => void this.loadLevel(i));
     showScreen('screen-levelselect');
     $('hud').classList.add('hidden');
   }
 
-  async loadLevel(idx: number): Promise<void> {
+  async loadLevel(idx: number, draft?: Draft): Promise<void> {
     if (idx < 0 || idx >= LEVELS.length) return;
     try {
       const { def, state } = await loadLevel(`maps/${LEVELS[idx].file}`);
-      const mode = getDifficulty(idx) === 'coder' ? 'write-program' : 'basic';
+      const mode = draft?.mode ?? (getDifficulty(idx) === 'coder' ? 'write-program' : 'basic');
       def.mode = mode;
       state.mode = mode;
       this.levelIdx = idx;
       this.rawDef = def;
-      this.startState(state, true);
+      this.startState(state, !draft, draft);
     } catch (e) {
       console.error(e);
-      if (!this.state && !isPlaytest()) showScreen('screen-retry');
+      if (!this.state && (!isPlaytest() || draft)) showScreen('screen-retry');
       else toast(text.failed);
     }
   }
@@ -168,8 +183,8 @@ export class GameController {
     if (note) toast(note, this.state?.cards.includes('loop') ? 5500 : 5000);
   }
 
-  private startState(state: GameState, entering = false): void {
-    const launching = !this.state && !isPlaytest();
+  private startState(state: GameState, entering = false, draft?: Draft): void {
+    const launching = !this.state && !isPlaytest() && this.levelIdx === 0;
     this.state = state;
     $('bottom-bar').classList.toggle('coder', state.mode === 'write-program');
     this.program.clear();
@@ -204,8 +219,31 @@ export class GameController {
     hideScreens();
     $('hud').classList.remove('hidden');
     const introduce = () => this.showLevelIntro(state, entering);
-    if (launching) showCharacters(introduce);
+    if (draft && hasProgram(draft, state)) this.offerRestore(draft, state);
+    else if (launching) showCharacters(introduce);
     else introduce();
+  }
+
+  private offerRestore(draft: Draft, state: GameState): void {
+    const dialog = $('restore-program') as HTMLDialogElement;
+    $('restore-level').textContent = $('level-title').textContent;
+    dialog.addEventListener('cancel', event => event.preventDefault());
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue === 'restore') {
+        restoreProgram(draft, state, this.program, this.history);
+        if (state.mode === 'basic') {
+          this.world.syncFromState(state);
+        } else if (this.program.length) {
+          $('btn-run').classList.add('attention');
+        }
+        this.renderProgram();
+        this.renderFrogLine();
+        if (state.crashed) return this.onCrash();
+        if (state.won) return void this.onWin();
+      }
+      this.showHint();
+    }, { once: true });
+    dialog.showModal();
   }
 
   private showLevelIntro(state: GameState, entering: boolean): void {
@@ -302,7 +340,7 @@ export class GameController {
     this.program.add(card);
     this.renderProgram(true);
     const chip = this.program.length - 1;
-    this.history.push(this.state, chip);
+    this.history.push(this.state, chip, card === 'frog' ? this.program.frogDef : undefined);
     this.setBusy(true);
     if (card === 'loop' || card === 'frog') this.programLine.highlight(chip);
     for (const { card: c, frogIndex } of expandChips([card], this.program.frogDef)) {
