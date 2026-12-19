@@ -20,6 +20,9 @@ try {
   assert.equal(await page.textContent('#palette .card-forward .card-name'), 'Vorwärts');
   await page.selectOption('#hud-language', 'it');
   await page.reload();
+  await page.getByRole('button', { name: 'Ripristina le carte' }).click();
+  await page.waitForSelector('#program-line .card-forward');
+  await page.click('#btn-character');
   await page.getByRole('button', { name: 'Anatra', exact: true }).click();
   await page.waitForSelector('#hud');
   assert.match(await page.textContent('#level-title'), /Primi passi/);

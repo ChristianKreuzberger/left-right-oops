@@ -1,8 +1,9 @@
-import { GameState, cloneState } from './types';
+import { CardType, GameState, cloneState } from './types';
 
 interface Snapshot {
   state: GameState;
   programIndex: number; // program position this snapshot precedes
+  frogDef?: CardType[];
 }
 
 /**
@@ -20,8 +21,13 @@ export class History {
   }
 
   /** Call before executing a card at program index i. */
-  push(state: GameState, programIndex: number): void {
-    this.stack.push({ state: cloneState(state), programIndex });
+  push(state: GameState, programIndex: number, frogDef?: CardType[]): void {
+    this.stack.push({ state: cloneState(state), programIndex, frogDef: frogDef?.slice() });
+  }
+
+  // Easy lets players reteach Frog between calls, even before a refresh.
+  frogCalls(): CardType[][] {
+    return this.stack.flatMap(snap => snap.frogDef ? [snap.frogDef] : []);
   }
 
   /** Basic-mode Bug: pop the newest snapshot (its state is a fresh clone). */

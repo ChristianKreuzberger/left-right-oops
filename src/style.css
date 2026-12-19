@@ -226,7 +226,7 @@ html, body {
 .lesson::backdrop { background: #241e4580; }
 #crash { background: linear-gradient(#fff, #ffede1); }
 #crash-title { color: #a42038; }
-#btn-crash-home { display: block; margin: 14px auto 0; background: white; font-size: 16px; }
+#btn-crash-home, #start-fresh { display: block; margin: 14px auto 0; background: white; font-size: 16px; }
 .lesson p { margin: 8px 0 14px; font-weight: 600; }
 #coder-tip { font-size: 14px; }
 .lesson button { padding: 9px 30px; background: var(--yellow); font-size: 20px; }
