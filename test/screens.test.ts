@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getUnlocked, LEVELS, renderLevelSelect, setUnlocked } from '../src/ui/screens';
+import {
+  canGoHome, getDifficulty, getUnlocked, hasSeenCoderIntro, LEVELS,
+  markMovesSeen, needsMovesIntro, renderLevelSelect, setDifficulty, setUnlocked,
+} from '../src/ui/screens';
 
 function renderButtons() {
   const buttons: { classList: Set<string>; click: () => void }[] = [];
@@ -27,6 +30,45 @@ describe('playtest level selection', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the first moves once without unlocking Levels or skipping the Coder lesson', () => {
+    expect(needsMovesIntro()).toBe(true);
+    markMovesSeen();
+    expect(needsMovesIntro()).toBe(false);
+    expect(canGoHome()).toBe(false);
+    expect(hasSeenCoderIntro()).toBe(false);
+  });
+
+  it('skips the first moves for playtesting and existing saves', () => {
+    window.location.search = '?unlockAll=1';
+    expect(needsMovesIntro()).toBe(false);
+    window.location.search = '';
+    setUnlocked(1);
+    expect(needsMovesIntro()).toBe(false);
+  });
+
+  it('opens Home only after the first win or in explicit playtest mode', () => {
+    expect(canGoHome()).toBe(false);
+    window.location.search = '?unlockAll=1';
+    expect(canGoHome()).toBe(true);
+    window.location.search = '';
+    setUnlocked(1);
+    expect(canGoHome()).toBe(true);
+  });
+
+  it.each(['easy', 'coder'])('ignores legacy %s and scopes mode changes to level 6+', (legacy) => {
+    saved.set('leftRightOops.difficulty', legacy);
+    setUnlocked(10);
+    expect(hasSeenCoderIntro()).toBe(false);
+    LEVELS.forEach((_, i) => expect(getDifficulty(i)).toBe(i < 5 ? 'easy' : 'coder'));
+    setDifficulty('coder');
+    expect(hasSeenCoderIntro()).toBe(true);
+    expect(getDifficulty(4)).toBe('easy');
+    setDifficulty('easy');
+    expect(getDifficulty(5)).toBe('easy');
+    expect(getDifficulty(9)).toBe('easy');
+    expect(hasSeenCoderIntro()).toBe(true);
+  });
 
   it('keeps later levels locked by default', () => {
     const { buttons, onPick } = renderButtons();
@@ -70,5 +112,19 @@ describe('playtest level selection', () => {
     const { buttons, onPick } = renderButtons();
     buttons[LEVELS.length - 1].click();
     expect(onPick).toHaveBeenCalledWith(LEVELS.length - 1);
+  });
+
+  it('keeps progress and mode in memory when storage writes fail', async () => {
+    vi.resetModules();
+    const { setUnlocked, getUnlocked, setDifficulty, hasSeenCoderIntro, getDifficulty } =
+      await import('../src/ui/screens');
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => { throw Error('blocked'); } });
+    setUnlocked(5);
+    setUnlocked(1);
+    expect(getUnlocked()).toBe(5);
+    setDifficulty('coder');
+    expect(hasSeenCoderIntro()).toBe(true);
+    setDifficulty('easy');
+    expect(getDifficulty(5)).toBe('easy');
   });
 });

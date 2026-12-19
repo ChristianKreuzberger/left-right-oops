@@ -27,7 +27,16 @@ html, body {
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
 #hud > * { pointer-events: none; }
-#hud button, #hud .chip { pointer-events: auto; }
+#hud button, #hud select, #hud .chip { pointer-events: auto; }
+#play-mode {
+  width: auto; padding: 0 8px; font: 800 16px system-ui, sans-serif;
+  background-color: var(--yellow); color: var(--ink);
+}
+@media (max-width: 480px) {
+  #top-bar:has(#play-mode:not(.hidden)) { flex-wrap: wrap; }
+  #top-bar:has(#play-mode:not(.hidden)) #level-title { order: 1; flex-basis: 100%; }
+  #btn-reset { margin-left: auto; }
+}
 
 #top-bar {
   display: flex; align-items: center; gap: 10px;
@@ -107,7 +116,7 @@ html, body {
   border: 4px solid rgba(255,255,255,.75);
 }
 .card-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
-.card-btn:disabled { filter: grayscale(.7) brightness(.8); cursor: default; }
+.card-btn:disabled, .hud-btn:disabled, .big-btn:disabled { filter: grayscale(.7) brightness(.8); cursor: default; }
 .card-btn .card-name {
   position: absolute; bottom: -2px; left: 0; right: 0;
   font-size: 9px; font-weight: 800; color: #fff;
@@ -166,6 +175,74 @@ html, body {
 
 .screen > * { flex-shrink: 0; max-width: 100%; }
 #level-buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 700px; }
+
+/* ---------- First moves and Coder lessons ---------- */
+.lesson {
+  margin: auto; padding: 20px; width: min(360px, 92vw);
+  color: var(--ink); border: 4px solid white; border-radius: 26px;
+  text-align: center; background: linear-gradient(white, #eaf4ff);
+  box-shadow: 0 10px 30px #1c19464d;
+}
+.lesson::backdrop { background: #241e4580; }
+.lesson p { margin: 8px 0 14px; font-weight: 600; }
+#coder-tip { font-size: 14px; }
+.lesson button { padding: 9px 30px; background: var(--yellow); font-size: 20px; }
+.moves-demo, .coder-demo { font-size: 24px; }
+.moves-demo span, .coder-demo span {
+  display: inline-block; margin: 0 4px; padding: 4px;
+  border-radius: 10px; box-shadow: 0 3px 0 #0002;
+}
+.moves-demo span { width: 26%; }
+.moves-demo small { display: block; font-size: 12px; font-weight: 800; }
+.coder-demo span { background: var(--blue); }
+.coder-demo span:nth-child(2) { background: var(--purple); }
+.coder-demo span:last-of-type { background: var(--green); }
+.demo-track {
+  width: 96px; height: 96px; margin: 10px auto; border-radius: 12px;
+  background: linear-gradient(#cff4dc 50%, transparent 50%),
+              linear-gradient(to right, transparent 50%, #cff4dc 50%);
+  line-height: 48px; position: relative; padding: 48px 0 0 48px;
+}
+.demo-track i { position: absolute; inset: 0 auto auto 0; width: 48px; font-style: normal; transform: scaleX(-1); }
+.moves-demo .demo-track {
+  width: 144px; height: 48px; margin-top: 18px; padding: 0 0 0 96px;
+  background: repeating-linear-gradient(to right, #cff4dc 0 46px, white 46px 48px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .moves-demo span { animation: tap-card 6s infinite; }
+  .moves-demo span:nth-child(2) { animation-delay: 1.6s; }
+  .moves-demo span:nth-child(3) { animation-delay: 3.2s; }
+  .moves-demo i { animation: first-moves 6s infinite; }
+  .coder-demo span { animation: queue-card 5s infinite backwards; }
+  .coder-demo span:nth-child(2) { animation-delay: .45s; }
+  .coder-demo span:nth-child(3) { animation-delay: .9s; }
+  .coder-demo span:nth-child(4) { animation-delay: 1.35s; }
+  .coder-demo i { animation: walk-demo 5s infinite; }
+}
+@keyframes tap-card {
+  0%, 25%, 100% { transform: none; }
+  5%, 20% { transform: translateY(-4px) scale(1.08); box-shadow: 0 0 0 3px var(--ink); }
+}
+@keyframes first-moves {
+  0%, 6%, 100% { translate: 0; }
+  19%, 88% { translate: 48px; }
+  0%, 33%, 72%, 100% { rotate: 0deg; }
+  45%, 60% { rotate: -90deg; }
+  0%, 80%, 100% { opacity: 1; }
+  88%, 99% { opacity: 0; }
+}
+@keyframes queue-card {
+  0%, 80%, 100% { opacity: .35; transform: scale(.85); }
+  8%, 70% { opacity: 1; transform: scale(1); }
+}
+@keyframes walk-demo {
+  0%, 35%, 100% { translate: 0; rotate: 0deg; }
+  48%, 52% { translate: 48px; rotate: 0deg; }
+  62%, 66% { translate: 48px; rotate: 90deg; }
+  80%, 92% { translate: 48px 48px; rotate: 90deg; }
+  86%, 100% { opacity: 1; }
+  92%, 99% { opacity: 0; }
+}
 
 /* ---------- Settings (difficulty + turtle voice) ---------- */
 #settings-row { display: flex; flex-direction: column; align-items: center; gap: 10px; }

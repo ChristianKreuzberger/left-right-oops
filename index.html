@@ -17,6 +17,10 @@
       <button id="btn-reset" class="hud-btn" title="Restart level">↻</button>
       <button id="btn-voice" class="hud-btn" title="Animal voice">🤖</button>
       <button id="btn-mute" class="hud-btn" title="Sound on/off">🔊</button>
+      <select id="play-mode" class="hud-btn hidden" aria-label="Play mode for levels 6 and up">
+        <option value="easy">Easy</option>
+        <option value="coder">Coder</option>
+      </select>
     </div>
     <div id="bottom-bar">
       <div id="program-area">
@@ -39,7 +43,12 @@
   </div>
 
   <!-- Screens -->
-  <div id="screen-levelselect" class="screen">
+  <div id="screen-retry" class="screen hidden">
+    <p class="subtitle" role="alert">Couldn’t load the first level.</p>
+    <button id="btn-retry" class="big-btn">Try again ↻</button>
+  </div>
+
+  <div id="screen-levelselect" class="screen hidden">
     <h1 class="game-title">Left, Right, Oops</h1>
     <p class="subtitle">Line up cards to guide your animal to the jewel!</p>
     <div id="settings-row"></div>
@@ -57,6 +66,30 @@
       <button id="btn-win-home" class="big-btn">🏠 Levels</button>
     </div>
   </div>
+
+  <dialog id="moves-intro" class="lesson" aria-labelledby="moves-title" aria-describedby="moves-how moves-tip">
+    <h2 id="moves-title">Your first moves</h2>
+    <p id="moves-how">Tap a card to help your turtle reach the blue jewel!</p>
+    <div class="moves-demo" aria-hidden="true">
+      <span class="card-forward">⬆️<small>Forward</small></span>
+      <span class="card-left">↩️<small>Left</small></span>
+      <span class="card-right">↪️<small>Right</small></span>
+      <div class="demo-track"><i>🐢</i>💎</div>
+    </div>
+    <p id="moves-tip">Forward moves one square in the direction you face. Left and Right turn you in place.</p>
+    <form method="dialog"><button class="big-btn" autofocus>Let’s play!</button></form>
+  </dialog>
+
+  <dialog id="coder-intro" class="lesson" aria-labelledby="coder-title" aria-describedby="coder-how coder-tip">
+    <h2 id="coder-title">Time to code!</h2>
+    <p id="coder-how">In Coder mode, line up your cards first. Press <b>▶️ Run</b> to play them in order.</p>
+    <div class="coder-demo" aria-hidden="true">
+      <span>⬆️</span><span>↪️</span><span>⬆️</span><span>▶️</span>
+      <div class="demo-track"><i>🐢</i>💎</div>
+    </div>
+    <p id="coder-tip">Move forward, turn right, then move forward again. Prefer one card at a time? Choose Easy at the top right.</p>
+    <form method="dialog"><button class="big-btn" autofocus>Got it!</button></form>
+  </dialog>
 
   <div id="toast" class="hidden"></div>
 

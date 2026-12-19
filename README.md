@@ -5,9 +5,14 @@ which way you face. Forget the next step? That's what Undo is for.
 
 ## How to play
 
-Choose **Easy** to play one card at a time or **Coder** to plan a route
-and run it all at once. Finish a puzzle to unlock the next one. Try it
-again with fewer cards to improve your grade.
+The game opens on **First Steps** in **Easy** mode. Tap a card to play
+it immediately. Finish the first puzzle to unlock the level picker.
+Each win unlocks the next puzzle.
+
+Level 6 introduces **Coder** mode. Plan your route, then press **Run**
+to play all your cards. You can switch back to Easy for level 6 and
+later from the top-right menu or the level picker. Switching modes
+restarts the current puzzle.
 
 [Getting started](rules/) | [Puzzle guide](levels/) | [Card reference](cards/)
 

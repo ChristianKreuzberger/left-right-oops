@@ -1,14 +1,21 @@
 // Headless smoke test: load the game, click through level 1, watch console errors.
 // Run: node test/browser-smoke.mjs  (dev server must be running on :5173)
-import { chromium } from 'playwright-core';
+import assert from 'node:assert/strict';
+import { capture, launchBrowser } from './smoke-utils.mjs';
 
-const exe = process.env.CHROMIUM_PATH ||
-  `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell`;
+const browser = await launchBrowser();
+// Isolate the intentional network error from the normal launch's console checks.
+const retry = await browser.newPage({ viewport: { width: 360, height: 640 } });
+await retry.route('**/maps/level-1-open.json', route => route.abort(), { times: 1 });
+await retry.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded' });
+await retry.waitForSelector('#btn-retry', { timeout: 5000 });
+assert.equal(await retry.isVisible('#screen-levelselect'), false);
+await retry.click('#btn-retry');
+await retry.waitForSelector('#hud');
+assert.match(await retry.textContent('#level-title'), /First Steps/);
+assert.equal(await retry.isVisible('#btn-home'), false);
+await retry.close();
 
-const browser = await chromium.launch({
-  executablePath: exe,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-});
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 
 const errors = [];
@@ -16,26 +23,46 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message));
 
 await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
-await page.waitForTimeout(1200);
-await page.screenshot({ path: '/tmp/rt-levelselect.png' });
+await page.waitForSelector('#hud');
+assert.match(await page.textContent('#level-title'), /First Steps/);
+assert.equal(await page.locator('#screen-levelselect:visible, #btn-home:visible, #btn-run:visible, #btn-help:visible').count(), 0);
+await page.waitForSelector('#moves-intro button:focus');
+await capture(page, 'first-moves');
+await page.click('#moves-intro button');
+await page.waitForSelector('.card-forward:focus');
+await page.reload();
+await page.waitForSelector('#hud');
+assert.equal(await page.isVisible('#moves-intro'), false);
+assert.equal(await page.isVisible('#btn-home'), false);
+await capture(page, 'rt-level1');
 
-// pick level 1
-await page.click('.level-btn');
-await page.waitForTimeout(1000);
-await page.screenshot({ path: '/tmp/rt-level1.png' });
-
-// play: F F R F F → should hit jewel? level1 jewel at (4,4): F×4 then R then F×4
+// Level 1 jewel at (4,4): F×4 then R then F×4
 const fwd = '.card-btn.card-forward';
 const right = '.card-btn.card-right';
 for (let i = 0; i < 4; i++) { await page.click(fwd); await page.waitForTimeout(450); }
 await page.click(right); await page.waitForTimeout(450);
 for (let i = 0; i < 4; i++) { await page.click(fwd); await page.waitForTimeout(450); }
-await page.waitForTimeout(2200);
-await page.screenshot({ path: '/tmp/rt-win.png' });
+await page.waitForSelector('#screen-win');
+await capture(page, 'rt-win');
 
 const winVisible = await page.isVisible('#screen-win');
 const chips = await page.locator('#program-line .chip').count();
 console.log('chips:', chips, '| win screen:', winVisible);
+await page.click('#btn-win-home');
+assert.equal(await page.locator('.level-btn:not(.locked)').count(), 2);
+assert.equal(await page.locator('.seg-btn').count(), 0);
+await capture(page, 'rt-levelselect');
+await page.goto('http://localhost:5173/?unlockAll=1');
+await page.locator('.level-btn').nth(5).click();
+await page.click('#coder-intro button');
+await page.click('#btn-home');
+assert.equal(await page.locator('.seg-btn').count(), 2);
+await page.goto('http://localhost:5173/');
+await page.click('#btn-home');
+assert.equal(await page.locator('.seg-btn').count(), 0, 'Playtesting must not unlock mode settings');
+await page.reload();
+await page.waitForSelector('#btn-home');
+assert.match(await page.textContent('#level-title'), /First Steps/);
 console.log('console errors:', errors.length ? errors : 'none');
 await browser.close();
 process.exit(errors.length ? 1 : 0);

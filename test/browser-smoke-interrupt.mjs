@@ -1,26 +1,19 @@
 // Headless smoke: Bug interrupt — turtle stops in place, taken chips marked.
 // Run: node test/browser-smoke-interrupt.mjs  (dev server must run on :5173)
-import { chromium } from 'playwright-core';
+import { capture, launchBrowser } from './smoke-utils.mjs';
 
-const exe = process.env.CHROMIUM_PATH ||
-  `${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell`;
-
-const browser = await chromium.launch({
-  executablePath: exe,
-  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
-});
+const browser = await launchBrowser();
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message));
 
-await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+await page.goto('http://localhost:5173/?unlockAll=1', { waitUntil: 'networkidle' });
 await page.waitForTimeout(1200);
 
-// switch to Coder difficulty, play level 1
-await page.locator('.seg-btn').nth(1).click();
-await page.click('.level-btn');
+await page.locator('.level-btn').nth(5).click();
+await page.click('#coder-intro button');
 await page.waitForTimeout(800);
 
 // lay a 9-card program
@@ -35,7 +28,7 @@ await page.click('#btn-run');
 await page.waitForTimeout(1400);
 await page.click('#btn-bug');
 await page.waitForTimeout(1200);
-await page.screenshot({ path: '/tmp/rt-interrupt.png' });
+await capture(page, 'rt-interrupt');
 
 const taken = await page.locator('#program-line .chip.taken').count();
 const total = await page.locator('#program-line .chip').count();
@@ -43,11 +36,11 @@ console.log('taken chips after interrupt:', taken, '/', total);
 
 // resume: press ▶️ again — remaining chips run, turtle continues & wins
 await page.click('#btn-run');
-await page.waitForTimeout(9000);
+await page.waitForSelector('#screen-win');
 const winVisible = await page.isVisible('#screen-win');
 console.log('win after resume:', winVisible);
-await page.screenshot({ path: '/tmp/rt-resume-win.png' });
+await capture(page, 'rt-resume-win');
 
 console.log('console errors:', errors.length ? errors : 'none');
 await browser.close();
-process.exit(errors.length ? 1 : 0);
+process.exit(errors.length || !taken || taken >= total ? 1 : 0);
