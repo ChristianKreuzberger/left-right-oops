@@ -322,7 +322,7 @@ export class GameController {
         this.programLine.showLoop(chip, check.count, check.blocked);
         await this.world.showLoopCheck(check.at, check.blocked);
       }
-      await this.world.animateSteps(steps, sfx);
+      await this.world.animateSteps(steps, sfx, this.state);
       if (this.abortRun) break;
     }
   }
