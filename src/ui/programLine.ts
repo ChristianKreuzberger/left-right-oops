@@ -41,7 +41,10 @@ export class ProgramLine {
       this.el.appendChild(chip);
       this.chips.push(chip);
     });
-    if (opts.popLast) this.el.scrollLeft = this.el.scrollWidth;
+    if (opts.popLast) {
+      this.el.scrollLeft = this.el.scrollWidth;
+      this.el.scrollTop = this.el.scrollHeight;
+    }
   }
 
   highlight(i: number | null): void {
