@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { makeFlower } from './board';
 
 /**
- * Cute robot turtle ("Beep", blue) built from primitives.
+ * Blue-shelled turtle built from primitives.
  * Faces +Z locally; rotate group.rotation.y for direction.
  * Direction mapping: dir 0(N)=-z → yaw π, 1(E)=+x → yaw -π/2? — see dirToYaw.
  */
@@ -83,7 +83,7 @@ export function makeTurtle(): THREE.Group {
   tail.position.set(0, 0.16, -0.44);
   g.add(tail);
 
-  // Flower compass — the kid-facing direction aid from the board game.
+  // Match the compass petals to the movement card colors.
   // Moves and rotates WITH the turtle (parented to the group).
   // Local axes: turtle faces +Z → left = +X, right = -X.
   // Blue = forward, yellow = left, purple = right — same colors as the cards.

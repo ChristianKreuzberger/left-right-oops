@@ -1,7 +1,6 @@
 # AGENTS
 
-Repo describing the board game Robot Turtles **plus a playable WebGL
-implementation** (Vite + TypeScript + Three.js).
+Left, Right, Oops is a WebGL puzzle game (Vite + TypeScript + Three.js).
 
 ## Commands
 
@@ -20,16 +19,13 @@ implementation** (Vite + TypeScript + Three.js).
 
 ## Conventions
 
-- Keep docs short and precise; match the official ThinkFun rules.
+- Keep docs short and precise; match the game engine and shipped maps.
 - `rules/` — rulebook text, one file per level (`02-` through `08-`),
   numbered and cross-linked.
-- `levels/` — per-level specs using the format in `levels/README.md`
-  (unlocked by, new elements, setup, card set, turn, win, advance when).
-- `cards/` — one file per card/tile: type, color, count per deck,
-  unlock level, effect, edge cases.
+- `levels/` — puzzle guides with map links, available cards and targets.
+- `cards/` — card effects, controls and edge cases.
 - Cross-link files between the three folders (rules ↔ levels ↔ cards).
-- The deck is 44 cards: 18 Step Forward, 8 Turn Left, 8 Turn Right,
-  5 Laser, 5 Function Frog. Bug is a tile, not a card.
+- Each map lists its available cards. Undo is a control, not a card.
 
 ## Code layout
 

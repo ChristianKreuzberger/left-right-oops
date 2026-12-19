@@ -354,7 +354,7 @@ describe('history', () => {
   });
 });
 
-describe('program expand (Function Frog)', () => {
+describe('program expand (Frog)', () => {
   it('expands frog cards one level', () => {
     const def = ['forward', 'forward', 'left'] as const;
     const out = expand(['frog', 'right', 'frog'], [...def]);

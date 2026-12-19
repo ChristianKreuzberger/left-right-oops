@@ -123,7 +123,7 @@ export const VOICES: TurtleVoice[] = [
   },
 ];
 
-const VOICE_KEY = 'robotTurtles.voice';
+const VOICE_KEY = 'leftRightOops.voice';
 let current = 'robot';
 
 try {

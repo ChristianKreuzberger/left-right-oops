@@ -1,11 +1,10 @@
-# Level 10 — The Snake (WebGL extra)
+# Puzzle 10: The Snake
 
-Web-only level (`public/maps/level-10-snake.json`).
+[Map](../public/maps/level-10-snake.json) | [All puzzles](README.md)
 
 - **Unlocked by:** Level 9 — Special Delivery
 - **Map:** a single boustrophedon corridor across the whole board —
   east, down, west, down, east, down, west to the jewel.
-- **Mode:** Write Program — the full 40-card plan must be laid out before
-  running; counting and sequencing are the challenge.
+- **Mode:** Try Coder to plan all 40 cards before pressing Run.
 - **Cards:** Step Forward, Turn Left, Turn Right.
 - **Minimum:** 40 cards (verified by `tools/solve.ts --max 50`).
