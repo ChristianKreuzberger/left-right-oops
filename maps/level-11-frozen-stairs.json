@@ -1,10 +1,10 @@
 {
-  "name": "Frozen Stairs",
+  "name": "Balloon Stairs",
   "level": 11,
   "mode": "write-program",
-  "cards": ["forward", "left", "right", "laser", "frog"],
+  "cards": ["forward", "left", "right", "pop", "frog"],
   "frogEnabled": true,
-  "legendNote": "🐸+⚡ Every step is frozen! Teach the Frog to melt & step down.",
+  "legendNote": "🐸 A balloon on every step! Teach Frog to pop and step forward.",
   "minMoves": 13,
   "rows": [
     "T>######",
