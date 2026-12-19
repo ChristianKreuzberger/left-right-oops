@@ -31,6 +31,9 @@ function applyLanguage(next: Language): void {
   language = next;
   text = messages[next];
   document.documentElement.lang = next;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a.boards')) {
+    link.href = `./left-right-oops-${next}.pdf`;
+  }
   for (const el of document.querySelectorAll<HTMLElement>('[data-text]')) {
     el.textContent = text[el.dataset.text as keyof typeof text];
   }

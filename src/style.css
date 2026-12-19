@@ -177,6 +177,13 @@ html, body {
 }
 .subtitle { font-size: clamp(16px, 3.5vw, 26px); font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); text-align: center; }
 .hint { font-size: 15px; color: #ffffffd9; }
+.boards {
+  display: inline-block; padding: 8px 14px; border-radius: 20px;
+  background: white; color: var(--ink); font-size: 14px; font-weight: 700;
+  text-underline-offset: 3px;
+}
+.boards:hover, .boards:focus-visible { background: var(--yellow); }
+#characters .boards { margin-top: 8px; }
 
 .screen > * { flex-shrink: 0; max-width: 100%; }
 #level-buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 700px; }
@@ -218,7 +225,7 @@ html, body {
   font: inherit; font-size: clamp(12px, 3vw, 16px); font-weight: 800;
 }
 #character-options img {
-  display: block; width: min(100%, max(48px, 31dvh - 86px)); margin: auto;
+  display: block; width: min(100%, max(48px, 31dvh - 100px)); margin: auto;
   filter: drop-shadow(0 4px 2px #27324e29);
 }
 #character-options button:hover { background: white; }

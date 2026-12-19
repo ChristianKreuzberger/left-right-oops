@@ -1,0 +1,24 @@
+@page { margin: 12mm; }
+body { margin: 0; color: #20364a; font: 12pt/1.4 "DejaVu Sans", sans-serif; }
+section { width: 170mm; margin: auto; break-after: page; }
+header, aside, span { display: flex; align-items: center; justify-content: space-between; }
+header { font-weight: bold; color: #176452; }
+h1 { margin: 1mm 0; font-size: 23pt; }
+aside { margin: 3mm 0; font-weight: bold; font-size: 11pt; }
+span { gap: 1.5mm; }
+svg { width: 8mm; vertical-align: middle; }
+main, article, .pieces { display: grid; margin: auto; width: 160mm; }
+main { grid-template-columns: repeat(8, 20mm); outline: .6mm solid; }
+main div, article div, .pieces div { display: grid; place-items: center; border: .15mm solid #889ca8; }
+main div { height: 20mm; box-sizing: border-box; }
+div svg { width: 17mm; }
+b {
+  display: inline-block; width: 7mm; line-height: 7mm; text-align: center;
+  background: #ffe08a; border-radius: 2mm; border: .3mm solid;
+}
+article { grid-template-columns: repeat(16, 10mm); margin-top: 2mm; }
+article div { height: 9mm; }
+footer { margin: 1mm auto; width: 160mm; line-height: 10mm; border-bottom: .3mm solid; }
+.guide { font-size: 13pt; }
+.pieces { grid-template-columns: repeat(8, 20mm); margin-top: 8mm; }
+.pieces div { height: 19mm; border-style: dashed; }

@@ -1,5 +1,6 @@
 const en = {
   language: 'Language',
+  boards: 'Download all levels (PDF)',
   chooseCharacter: 'Choose your character', close: 'Close',
   turtle: 'Turtle', monster: 'Monster', smiley: 'Smiley', duck: 'Duck', bunny: 'Bunny', rocket: 'Rocket',
   home: 'Level select',
@@ -55,6 +56,7 @@ const en = {
 
 const de: typeof en = {
   language: 'Sprache',
+  boards: 'Alle Level herunterladen (PDF)',
   chooseCharacter: 'Wähle deine Figur', close: 'Schließen',
   turtle: 'Schildkröte', monster: 'Monster', smiley: 'Smiley', duck: 'Ente', bunny: 'Hase', rocket: 'Rakete',
   home: 'Levelauswahl',
@@ -110,6 +112,7 @@ const de: typeof en = {
 
 const it: typeof en = {
   language: 'Lingua',
+  boards: 'Scarica tutti i livelli (PDF)',
   chooseCharacter: 'Scegli il personaggio', close: 'Chiudi',
   turtle: 'Tartaruga', monster: 'Mostro', smiley: 'Faccina', duck: 'Anatra', bunny: 'Coniglio', rocket: 'Razzo',
   home: 'Scegli un livello',

@@ -26,6 +26,11 @@ Left, Right, Oops is a WebGL puzzle game (Vite + TypeScript + Three.js).
 - `cards/` — card effects, controls and edge cases.
 - Cross-link files between the three folders (rules ↔ levels ↔ cards).
 - Each map lists its available cards. Undo is a control, not a card.
+- When adding, removing, reordering or changing levels, or changing printed
+  rules or translations, run `npm run boards` (Playwright Chromium or
+  `CHROMIUM_PATH`). Check that each language has one page per level in menu
+  order plus the rules and pieces page. Include the regenerated
+  `public/left-right-oops-*.pdf` files in the same PR.
 
 ## Code layout
 
