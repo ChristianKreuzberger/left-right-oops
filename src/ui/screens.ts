@@ -27,7 +27,8 @@ export const LEVELS: LevelEntry[] = [
 ];
 
 const PROGRESS_KEY = 'leftRightOops.unlocked';
-const FIRST_CODER = 5;
+const MOVES_KEY = 'leftRightOops.movesSeen';
+export const FIRST_CODER = 5;
 // First written on intro dismissal. Old global preferences don't apply.
 const DIFF_KEY = 'leftRightOops.level6PlusMode';
 const GRADES_KEY = 'leftRightOops.grades';
@@ -91,6 +92,14 @@ export function recordGrade(file: string, grade: Grade, moves: number): LevelSta
 
 /** 'easy' = turtle moves after every card; 'coder' = write all, then ▶️ Run. */
 export type Difficulty = 'easy' | 'coder';
+
+export function needsMovesIntro(): boolean {
+  return !canGoHome() && read(MOVES_KEY) !== '1';
+}
+
+export function markMovesSeen(): void {
+  save(MOVES_KEY, '1');
+}
 
 export function hasSeenCoderIntro(): boolean {
   const mode = read(DIFF_KEY);

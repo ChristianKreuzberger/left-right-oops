@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   canGoHome, getDifficulty, getUnlocked, hasSeenCoderIntro, LEVELS,
-  renderLevelSelect, setDifficulty, setUnlocked,
+  markMovesSeen, needsMovesIntro, renderLevelSelect, setDifficulty, setUnlocked,
 } from '../src/ui/screens';
 
 function renderButtons() {
@@ -30,6 +30,22 @@ describe('playtest level selection', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('shows the first moves once without unlocking Levels or skipping the Coder lesson', () => {
+    expect(needsMovesIntro()).toBe(true);
+    markMovesSeen();
+    expect(needsMovesIntro()).toBe(false);
+    expect(canGoHome()).toBe(false);
+    expect(hasSeenCoderIntro()).toBe(false);
+  });
+
+  it('skips the first moves for playtesting and existing saves', () => {
+    window.location.search = '?unlockAll=1';
+    expect(needsMovesIntro()).toBe(false);
+    window.location.search = '';
+    setUnlocked(1);
+    expect(needsMovesIntro()).toBe(false);
+  });
 
   it('opens Home only after the first win or in explicit playtest mode', () => {
     expect(canGoHome()).toBe(false);

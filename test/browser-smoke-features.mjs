@@ -15,6 +15,7 @@ await page.addInitScript(() => {
   localStorage.setItem('leftRightOops.unlocked', '9');
 });
 await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+assert.equal(await page.isVisible('#play-mode'), false);
 await page.click('#btn-home');
 assert.equal(await page.locator('.seg-btn').count(), 0);
 
@@ -63,6 +64,23 @@ assert.match(await page.textContent('.seg-btn.on'), /Easy/);
 await page.locator('.level-btn').nth(5).click();
 await page.waitForSelector('#hud');
 assert.equal(await page.isVisible('#btn-run'), false);
+
+const mode = page.locator('#play-mode');
+assert.equal(await mode.inputValue(), 'easy');
+await mode.selectOption('coder');
+await page.waitForSelector('#btn-run');
+await page.click(fwd);
+page.once('dialog', dialog => dialog.dismiss());
+await mode.selectOption('easy');
+assert.equal(await mode.inputValue(), 'coder');
+assert.equal(await page.locator('#program-line .chip').count(), 1);
+page.once('dialog', dialog => dialog.accept());
+await mode.selectOption('easy');
+assert.equal(await page.isVisible('#btn-run'), false);
+assert.equal(await page.locator('#program-line .chip').count(), 0);
+await capture(page, 'desktop-easy');
+await page.click('#btn-home');
+assert.match(await page.textContent('.seg-btn.on'), /Easy/);
 
 console.log('console errors:', errors.length ? errors : 'none');
 await browser.close();

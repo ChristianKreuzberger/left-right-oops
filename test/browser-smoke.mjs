@@ -5,9 +5,9 @@ import { capture, launchBrowser } from './smoke-utils.mjs';
 
 const browser = await launchBrowser();
 // Isolate the intentional network error from the normal launch's console checks.
-const retry = await browser.newPage();
+const retry = await browser.newPage({ viewport: { width: 360, height: 640 } });
 await retry.route('**/maps/level-1-open.json', route => route.abort(), { times: 1 });
-await retry.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+await retry.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded' });
 await retry.waitForSelector('#btn-retry', { timeout: 5000 });
 assert.equal(await retry.isVisible('#screen-levelselect'), false);
 await retry.click('#btn-retry');
@@ -26,6 +26,14 @@ await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
 await page.waitForSelector('#hud');
 assert.match(await page.textContent('#level-title'), /First Steps/);
 assert.equal(await page.locator('#screen-levelselect:visible, #btn-home:visible, #btn-run:visible, #btn-help:visible').count(), 0);
+await page.waitForSelector('#moves-intro button:focus');
+await capture(page, 'first-moves');
+await page.click('#moves-intro button');
+await page.waitForSelector('.card-forward:focus');
+await page.reload();
+await page.waitForSelector('#hud');
+assert.equal(await page.isVisible('#moves-intro'), false);
+assert.equal(await page.isVisible('#btn-home'), false);
 await capture(page, 'rt-level1');
 
 // Level 1 jewel at (4,4): F×4 then R then F×4

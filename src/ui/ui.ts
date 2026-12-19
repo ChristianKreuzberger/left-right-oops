@@ -15,10 +15,13 @@ import { Palette } from './palette';
 import { ProgramLine } from './programLine';
 import {
   LEVELS,
+  FIRST_CODER,
   canGoHome,
   getDifficulty,
   hasSeenCoderIntro,
   isPlaytest,
+  markMovesSeen,
+  needsMovesIntro,
   setDifficulty,
   renderLevelSelect,
   renderSettings,
@@ -32,6 +35,7 @@ import {
 const $ = (id: string) => document.getElementById(id)!;
 
 export class GameController {
+  private modePicker = $('play-mode') as HTMLSelectElement;
   private palette: Palette;
   private programLine: ProgramLine;
   private frogLine: ProgramLine;
@@ -69,6 +73,18 @@ export class GameController {
     $('btn-run').addEventListener('click', () => void this.onRun());
     $('btn-reset').addEventListener('click', () => void this.resetLevel());
     $('btn-home').addEventListener('click', () => this.goHome());
+    this.modePicker.addEventListener('change', () => {
+      if (!this.rawDef || this.levelIdx < FIRST_CODER || this.busy || this.won) return;
+      const next = this.modePicker.value === 'easy' ? 'easy' : 'coder';
+      if ((this.program.length || this.program.frogDef.length) &&
+          !window.confirm('Switch modes and restart this puzzle? Your cards will be cleared.')) {
+        this.modePicker.value = this.rawDef.mode === 'basic' ? 'easy' : 'coder';
+        return;
+      }
+      setDifficulty(next);
+      this.rawDef.mode = next === 'easy' ? 'basic' : 'write-program';
+      void this.resetLevel();
+    });
     $('btn-mute').addEventListener('click', () => {
       ensureAudio();
       $('btn-mute').textContent = toggleMuted() ? '🔇' : '🔊';
@@ -95,6 +111,7 @@ export class GameController {
 
   private setBusy(busy: boolean): void {
     this.busy = busy;
+    this.modePicker.disabled = busy;
     ($('btn-home') as HTMLButtonElement).disabled = busy;
   }
 
@@ -144,6 +161,8 @@ export class GameController {
 
     $('level-title').textContent = `${LEVELS[this.levelIdx].icon} ${name}`;
     $('btn-home').classList.toggle('hidden', !canGoHome());
+    this.modePicker.classList.toggle('hidden', this.levelIdx < FIRST_CODER);
+    this.modePicker.value = state.mode === 'basic' ? 'easy' : 'coder';
     $('btn-run').classList.toggle('hidden', state.mode !== 'write-program');
     $('btn-help').classList.toggle('hidden', state.mode !== 'write-program');
     $('btn-run').classList.remove('attention');
@@ -158,10 +177,12 @@ export class GameController {
     const showHint = () => {
       if (note) toast(note, 3000);
     };
-    if (state.mode === 'write-program' && !hasSeenCoderIntro()) {
-      const intro = $('coder-intro') as HTMLDialogElement;
+    const firstMoves = this.levelIdx === 0 && needsMovesIntro();
+    if (firstMoves || (state.mode === 'write-program' && !hasSeenCoderIntro())) {
+      const intro = $(firstMoves ? 'moves-intro' : 'coder-intro') as HTMLDialogElement;
       intro.addEventListener('close', () => {
-        setDifficulty('coder');
+        if (firstMoves) markMovesSeen();
+        else setDifficulty('coder');
         document.querySelector<HTMLButtonElement>('#palette .card-forward')?.focus();
         showHint();
       }, { once: true });
@@ -367,6 +388,7 @@ export class GameController {
   private async onWin(): Promise<void> {
     if (this.won) return;
     this.won = true;
+    this.modePicker.disabled = true;
     this.refreshPreview();
     setUnlocked(this.levelIdx + 1);
     const moves = this.program.length + this.program.frogDef.length;

@@ -47,6 +47,8 @@ try {
       buttons => buttons.map(b => b.getBoundingClientRect().toJSON()),
     );
     assert.equal(controls.length, 7);
+    const picker = await page.locator('#play-mode').boundingBox();
+    assert.ok(picker.x > width / 2 && picker.x + picker.width <= width && picker.y < 20);
     assert.ok(controls.every(b => b.left >= 0 && b.right <= width && b.bottom <= height
       && b.top === controls[0].top), `Undo, cards and Run must fit in one row at ${width}px`);
     await capture(page, `frog-${width}`);

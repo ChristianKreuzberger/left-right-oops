@@ -11,7 +11,8 @@ Each win unlocks the next puzzle.
 
 Level 6 introduces **Coder** mode. Plan your route, then press **Run**
 to play all your cards. You can switch back to Easy for level 6 and
-later in the level picker.
+later from the top-right menu or the level picker. Switching modes
+restarts the current puzzle.
 
 [Getting started](rules/) | [Puzzle guide](levels/) | [Card reference](cards/)
 
