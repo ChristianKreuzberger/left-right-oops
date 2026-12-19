@@ -20,5 +20,6 @@ article { grid-template-columns: repeat(16, 10mm); margin-top: 2mm; }
 article div { height: 9mm; }
 footer { margin: 1mm auto; width: 160mm; line-height: 10mm; border-bottom: .3mm solid; }
 .guide { font-size: 13pt; }
+.guide p { margin: 2.5mm 0; }
 .pieces { grid-template-columns: repeat(8, 20mm); margin-top: 8mm; }
 .pieces div { height: 19mm; border-style: dashed; }

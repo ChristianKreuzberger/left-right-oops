@@ -15,6 +15,7 @@ const boards = await Promise.all(LEVELS.map(async level => {
 const copy = {
   en: {
     start: 'Start', jewel: 'Gold', stone: 'Stone', ice: 'Ice', crate: 'Crate',
+    spikes: 'Spikes', crash: 'Land on spikes and your program crashes. Restart the level!',
     goal: 'Guide the arrow to the gold. Write one card code per box.',
     program: 'My program', pieces: 'How to play & pieces',
     setup: 'Cut out the pieces. Match the arrow to the start and cover each crate and ice square with a matching piece. Use only the cards shown on your board.',
@@ -26,6 +27,7 @@ const copy = {
   },
   de: {
     start: 'Start', jewel: 'Gold', stone: 'Stein', ice: 'Eis', crate: 'Kiste',
+    spikes: 'Stacheln', crash: 'Auf Stacheln stürzt dein Programm ab. Starte das Level neu!',
     goal: 'Führe den Pfeil zum Gold. Schreibe einen Kartencode pro Feld.',
     program: 'Mein Programm', pieces: 'Spielregeln und Figuren',
     setup: 'Schneide die Figuren aus. Richte den Pfeil wie am Start aus und lege auf jedes Kisten- und Eisfeld das passende Teil. Nutze nur die Karten auf deinem Blatt.',
@@ -37,6 +39,7 @@ const copy = {
   },
   it: {
     start: 'Via', jewel: 'Oro', stone: 'Pietra', ice: 'Ghiaccio', crate: 'Cassa',
+    spikes: 'Punte', crash: 'Se tocchi le punte, il programma si blocca. Ricomincia il livello!',
     goal: 'Guida la freccia fino all’oro. Scrivi un codice per casella.',
     program: 'Il mio programma', pieces: 'Regole e pedine',
     setup: 'Ritaglia le pedine. Orienta la freccia come alla partenza e copri ogni cassa e ogni muro di ghiaccio con la pedina corrispondente. Usa solo le carte indicate sul foglio.',
@@ -55,6 +58,7 @@ const symbols = {
   stone: '<rect x="4" y="5" width="40" height="38" rx="4" fill="#c4cbd2"/><path d="M4 18H44M4 30H44M24 5V18M14 18V30M34 18V30M24 30V43"/>',
   ice: '<rect x="5" y="5" width="38" height="38" rx="8" fill="#caf2ff"/><path stroke="#15638e" d="M24 9V39M11 16L37 32M11 32L37 16M19 13L24 17 29 13M19 35L24 31 29 35"/>',
   crate: '<rect x="5" y="5" width="38" height="38" rx="2" fill="#ffd4a1"/><path stroke-width="4" d="M11 11L37 37M11 37L37 11"/>',
+  spikes: '<path fill="#ffb7ab" d="M4 36 10 12 17 36 24 5 31 36 38 12 44 36Z"/><rect x="3" y="36" width="42" height="7" rx="2" fill="#d72c41"/>',
 };
 function icon(kind, dir = 0) {
   return `<svg viewBox="0 0 48 48" stroke="#20364a" stroke-width="2" fill="none" stroke-linejoin="round">
@@ -65,14 +69,16 @@ function sheet(board, i, lang) {
   const { grid, turtle, cards, target } = board;
   const t = copy[lang], m = messages[lang];
   const title = levelText[lang]?.[board.file].label ?? board.label;
+  const hasSpikes = grid.some(row => row.some(cell => cell.kind === 'spikes'));
+  const legend = Object.keys(symbols).filter(k => k !== 'spikes' || hasSpikes);
   const cells = grid.flatMap((row, r) => row.map(({ kind }, c) => {
     const start = r === turtle.row && c === turtle.col;
     return `<div>${start ? icon('start', turtle.dir) : symbols[kind] ? icon(kind) : ''}</div>`;
   }));
   return `<section>
     <header>Left, Right, Oops <span>${i + 1} / ${boards.length}</span></header>
-    <h1>${title}</h1>${t.goal}
-    <aside>${Object.keys(symbols).map(k => `<span>${icon(k)}${t[k]}</span>`).join('')}</aside>
+    <h1>${title}</h1>${hasSpikes ? t.crash : t.goal}
+    <aside>${legend.map(k => `<span>${icon(k)}${t[k]}</span>`).join('')}</aside>
     <main>${cells.join('')}</main>
     <aside>${cards.map(k => `<span><b>${codes[k]}</b>${m[k]}</span>`).join('')}</aside>
     <header>${t.program}<span>${cards.includes('frog') ? m.known : m.best}: ${target}</span></header>
@@ -92,6 +98,7 @@ function guide(lang) {
     <p>${t.setup}</p><p>${t.play}</p>
     <p><b>F</b> <b>L</b> <b>R</b> ${m.movesTip}</p>
     <p>${icon('stone')} ${icon('crate')} ${t.walls}</p>
+    <p>${icon('spikes')} ${t.crash}</p>
     ${['laser', 'frog', 'pull', 'vault'].map(k =>
       `<p><b>${codes[k]}</b> <strong>${m[k]}</strong> &ndash; ${t[k] ?? m[k + 'Hint']}</p>`).join('')}
     <p>${t.cover}</p>
