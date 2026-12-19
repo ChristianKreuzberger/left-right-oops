@@ -144,7 +144,7 @@ export class GameController {
       state.mode = mode;
       this.levelIdx = idx;
       this.rawDef = def;
-      this.startState(state);
+      this.startState(state, true);
     } catch (e) {
       console.error(e);
       if (!this.state && !isPlaytest()) showScreen('screen-retry');
@@ -163,7 +163,7 @@ export class GameController {
     if (note) toast(note, this.state?.cards.includes('loop') ? 5500 : 3000);
   }
 
-  private startState(state: GameState): void {
+  private startState(state: GameState, entering = false): void {
     const launching = !this.state && !isPlaytest();
     this.state = state;
     this.program.clear();
@@ -197,11 +197,19 @@ export class GameController {
     $('btn-frog-edit').textContent = '✏️';
     hideScreens();
     $('hud').classList.remove('hidden');
-    if (launching) showCharacters(() => this.showLevelIntro(state));
-    else this.showLevelIntro(state);
+    const introduce = () => this.showLevelIntro(state, entering);
+    if (launching) showCharacters(introduce);
+    else introduce();
   }
 
-  private showLevelIntro(state: GameState): void {
+  private showLevelIntro(state: GameState, entering: boolean): void {
+    const lesson = () => {
+      if (entering && LEVELS[this.levelIdx].file === 'level-16-keep-going.json') {
+        this.showLoopIntro(state);
+      } else {
+        this.showHint();
+      }
+    };
     const firstMoves = this.levelIdx === 0 && needsMovesIntro();
     if (firstMoves || (state.mode === 'write-program' && !hasSeenCoderIntro())) {
       const intro = $(firstMoves ? 'moves-intro' : 'coder-intro') as HTMLDialogElement;
@@ -209,12 +217,49 @@ export class GameController {
         if (firstMoves) markMovesSeen();
         else setDifficulty('coder');
         document.querySelector<HTMLButtonElement>('#palette .card-forward')?.focus();
-        this.showHint();
+        lesson();
       }, { once: true });
       intro.showModal();
     } else {
-      this.showHint();
+      lesson();
     }
+  }
+
+  private showLoopIntro(state: GameState): void {
+    const dialog = $('loop-intro') as HTMLDialogElement;
+    const track = $('loop-track');
+    const feedback = $('loop-feedback');
+    const { start, end } = previewProgram(state, ['loop'], []);
+    const distance = end.col - start.col;
+    const player = $('btn-character').firstElementChild!.cloneNode();
+    track.replaceChildren(player);
+    feedback.textContent = '';
+    dialog.returnValue = '';
+    for (let step = 1; step <= distance; step++) {
+      const square = document.createElement('button');
+      square.textContent = String(step);
+      square.onclick = () => {
+        const stopped = step === distance;
+        feedback.textContent = stopped ? text.loopStop : text.loopMore;
+        for (const cell of track.querySelectorAll('button')) {
+          cell.classList.toggle('reached', Number(cell.textContent) <= step);
+        }
+        if (stopped) {
+          for (const cell of track.querySelectorAll('button')) cell.disabled = true;
+          $('try-loop').focus();
+        }
+      };
+      track.append(square);
+    }
+    track.append('🧱');
+    dialog.addEventListener('close', async () => {
+      document.querySelector<HTMLButtonElement>('#palette .card-loop')?.focus();
+      if (dialog.returnValue === 'try') {
+        await this.onCard('loop');
+        toast(text.loopNext, 5000);
+      }
+    }, { once: true });
+    dialog.showModal();
   }
 
   async resetLevel(): Promise<void> {
