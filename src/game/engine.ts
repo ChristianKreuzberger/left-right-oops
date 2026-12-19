@@ -77,6 +77,44 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
       }
       break;
     }
+    case 'pull':
+    case 'vault': {
+      const from = { row: t.row, col: t.col };
+      const ahead = { row: t.row + dr, col: t.col + dc };
+      const required = card === 'pull' ? 'crate' : 'ice';
+      if (!inBounds(ahead.row, ahead.col) || state.grid[ahead.row][ahead.col].kind !== required) {
+        steps.push({ type: 'blocked', reason: 'missing-target', at: ahead });
+        break;
+      }
+
+      const distance = card === 'pull' ? -1 : 2;
+      const to = { row: t.row + distance * dr, col: t.col + distance * dc };
+      if (!inBounds(to.row, to.col)) {
+        steps.push({ type: 'blocked', reason: 'edge', at: to });
+        break;
+      }
+      const landing = state.grid[to.row][to.col].kind;
+      if (landing !== 'empty' && landing !== 'puddle' && landing !== 'jewel') {
+        const reason = landing === 'crate' ? 'crate-blocked' : 'wall';
+        steps.push({ type: 'blocked', reason, at: to });
+        break;
+      }
+
+      if (card === 'pull') {
+        state.grid[ahead.row][ahead.col] = { kind: 'empty' };
+        state.grid[from.row][from.col] = { kind: 'crate' };
+        steps.push({ type: 'push', crateFrom: ahead, crateTo: from, from, to });
+      } else {
+        steps.push({ type: 'move', from, to });
+      }
+      t.row = to.row;
+      t.col = to.col;
+      if (landing === 'jewel') {
+        state.won = true;
+        steps.push({ type: 'win' });
+      }
+      break;
+    }
     case 'laser': {
       const nr = t.row + dr;
       const nc = t.col + dc;

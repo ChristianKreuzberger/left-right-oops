@@ -33,6 +33,16 @@ level selectable. Remove `?unlockAll=1` to restore normal level locks. The
 override does not mark levels completed or change saved progress; finishing
 levels still records grades and unlocks levels normally.
 
+After Frozen Stairs, three web-only challenges introduce two new cards.
+They are not part of the tabletop deck:
+
+- **Pull**: Face a crate and step backward, dragging it into your old square.
+- **Vault**: Jump over one adjacent ice wall without melting it.
+
+Both keep you facing the same way. Land on open ground, a puddle, or the
+jewel. If the required obstacle is missing or the landing is blocked, you
+stay put.
+
 Other commands:
 
 ```bash

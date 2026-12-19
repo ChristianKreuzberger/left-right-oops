@@ -1,11 +1,13 @@
 import { CardType } from '../game/types';
 
-export const CARD_INFO: Record<CardType, { icon: string; name: string; cls: string }> = {
+export const CARD_INFO: Record<CardType, { icon: string; name: string; cls: string; hint?: string }> = {
   forward: { icon: '⬆️', name: 'Forward', cls: 'card-forward' },
   left:    { icon: '↩️', name: 'Left',    cls: 'card-left' },
   right:   { icon: '↪️', name: 'Right',   cls: 'card-right' },
   laser:   { icon: '⚡', name: 'Laser',   cls: 'card-laser' },
   frog:    { icon: '🐸', name: 'Frog',    cls: 'card-frog' },
+  pull:    { icon: '🧲', name: 'Pull',    cls: 'card-pull', hint: 'Step back with the crate in front of you.' },
+  vault:   { icon: '🪽', name: 'Vault',   cls: 'card-vault', hint: 'Jump over one ice wall onto a clear square.' },
 };
 
 export class Palette {
@@ -16,13 +18,13 @@ export class Palette {
     onCard: (c: CardType) => void,
   ) {
     // fixed order
-    const order: CardType[] = ['forward', 'left', 'right', 'laser', 'frog'];
+    const order: CardType[] = ['forward', 'left', 'right', 'laser', 'frog', 'pull', 'vault'];
     for (const c of order) {
       const info = CARD_INFO[c];
       const b = document.createElement('button');
       b.className = `card-btn ${info.cls}`;
       b.innerHTML = `${info.icon}<span class="card-name">${info.name}</span>`;
-      b.title = info.name;
+      b.title = info.hint ? `${info.name}: ${info.hint}` : info.name;
       b.style.display = 'none';
       b.addEventListener('click', () => onCard(c));
       container.appendChild(b);

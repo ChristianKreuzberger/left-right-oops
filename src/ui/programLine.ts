@@ -36,9 +36,11 @@ export class ProgramLine {
       this.el.appendChild(chip);
       this.chips.push(chip);
     });
+    if (opts.popLast) this.el.scrollLeft = this.el.scrollWidth;
   }
 
   highlight(i: number | null): void {
+    if (i !== null) this.chips[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     this.chips.forEach((chip, idx) => {
       chip.classList.toggle('active-card', idx === i);
     });

@@ -58,6 +58,12 @@ html, body {
   max-width: 100%;
 }
 #program-line-wrap, #frog-line-wrap { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+#program-line {
+  flex-wrap: nowrap; justify-content: flex-start;
+  overflow-x: auto; pointer-events: auto; padding-block: 7px;
+  scrollbar-width: thin;
+}
+#program-line .chip { flex-shrink: 0; }
 #frog-label { font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
 
 .chip {
@@ -140,6 +146,8 @@ html, body {
 .card-right   { background: linear-gradient(160deg, #d3aaff, var(--purple)); }
 .card-laser   { background: linear-gradient(160deg, #ff8a8a, var(--red)); }
 .card-frog    { background: linear-gradient(160deg, #8aff8a, var(--green)); }
+.card-pull    { background: linear-gradient(160deg, #ffbd64, #ed7019); }
+.card-vault   { background: linear-gradient(160deg, #53e6d7, #008482); }
 
 /* ---------- Screens ---------- */
 .screen {
@@ -157,6 +165,8 @@ html, body {
 .subtitle { font-size: clamp(16px, 3.5vw, 26px); font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); text-align: center; }
 .hint { font-size: 15px; color: #ffffffd9; }
 
+#screen-levelselect { overflow-y: auto; justify-content: safe center; }
+#screen-levelselect > * { flex-shrink: 0; }
 #level-buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 700px; }
 
 /* ---------- Settings (difficulty + turtle voice) ---------- */
@@ -248,7 +258,7 @@ html, body {
   font-size: 22px; font-weight: 800; color: var(--ink);
   box-shadow: 0 6px 20px rgba(0,0,0,.3);
   animation: toast-in .3s ease-out;
-  pointer-events: none; white-space: nowrap;
+  pointer-events: none; width: max-content; max-width: 94vw; text-align: center;
 }
 @keyframes toast-in { 0% { transform: translateX(-50%) scale(.5); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
 

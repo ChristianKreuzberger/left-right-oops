@@ -21,6 +21,9 @@ export const LEVELS: LevelEntry[] = [
   { file: 'level-9-delivery.json',    icon: '🚚', label: 'Delivery' },
   { file: 'level-10-snake.json',      icon: '🐍', label: 'The Snake' },
   { file: 'level-11-frozen-stairs.json', icon: '🥶', label: 'Frozen Stairs' },
+  { file: 'level-12-loading-dock.json', icon: '🧲', label: 'Loading Dock' },
+  { file: 'level-13-ice-crossing.json', icon: '🪽', label: 'Ice Crossing' },
+  { file: 'level-14-double-lock.json', icon: '🔐', label: 'Double Lock' },
 ];
 
 const PROGRESS_KEY = 'robotTurtles.unlocked';

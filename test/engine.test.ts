@@ -3,7 +3,7 @@ import { applyCard } from '../src/game/engine';
 import { levelToState } from '../src/game/mapLoader';
 import { History } from '../src/game/history';
 import { expand } from '../src/game/program';
-import { GameState, LevelDef } from '../src/game/types';
+import { GameState, LevelDef, cloneState } from '../src/game/types';
 
 function makeState(rows: string[], mode: 'basic' | 'write-program' = 'basic'): GameState {
   const def: LevelDef = {
@@ -228,6 +228,65 @@ describe('engine: crates', () => {
     const steps = applyCard(s, 'forward');
     expect(steps[0]).toMatchObject({ type: 'blocked', reason: 'crate-blocked' });
     expect(s.grid[0][3].kind).toBe('crate');
+  });
+});
+
+describe('engine: pull and vault', () => {
+  function withLanding(rows: string[], floor: string) {
+    const board = [...rows, ...OPEN.slice(rows.length)];
+    if (floor === 'J') board[4] = '........';
+    return makeState(board);
+  }
+
+  it('accepts both cards in a map palette', () => {
+    const cards = levelToState({
+      name: 'expedition', level: 1, mode: 'basic', cards: ['pull', 'vault'], rows: OPEN,
+    }).cards;
+    expect(cards).toEqual(['pull', 'vault']);
+  });
+
+  it.each(['.', '~', 'J'])('pulls a crate while backing onto %s', (floor) => {
+    const s = withLanding(['C.......', 'T^......', `${floor}.......`], floor);
+    const steps = applyCard(s, 'pull');
+    expect(steps[0]).toEqual({
+      type: 'push', crateFrom: { row: 0, col: 0 }, crateTo: { row: 1, col: 0 },
+      from: { row: 1, col: 0 }, to: { row: 2, col: 0 },
+    });
+    expect(s.grid[0][0].kind).toBe('empty');
+    expect(s.grid[1][0].kind).toBe('crate');
+    expect(s.turtle).toEqual({ row: 2, col: 0, dir: 0 });
+    expect(steps.slice(1)).toEqual(floor === 'J' ? [{ type: 'win' }] : []);
+    expect(s.won).toBe(floor === 'J');
+  });
+
+  it.each(['.', '~', 'J'])('vaults over intact ice onto %s', (floor) => {
+    const s = withLanding([`${floor}IT<....`], floor);
+    const steps = applyCard(s, 'vault');
+    expect(steps[0]).toEqual({ type: 'move', from: { row: 0, col: 2 }, to: { row: 0, col: 0 } });
+    expect(s.grid[0][1].kind).toBe('ice');
+    expect(s.turtle).toEqual({ row: 0, col: 0, dir: 3 });
+    expect(steps.slice(1)).toEqual(floor === 'J' ? [{ type: 'win' }] : []);
+    expect(s.won).toBe(floor === 'J');
+  });
+
+  it.each([
+    ['pull', ['C.T<....']],
+    ['pull', ['Tv......', 'C.......']],
+    ['pull', ['#.......', 'Tv......', 'C.......']],
+    ['pull', ['I.......', 'Tv......', 'C.......']],
+    ['pull', ['C.......', 'Tv......', 'C.......']],
+    ['vault', ['..T<....']],
+    ['vault', ['.#T<....']],
+    ['vault', ['.CT<....']],
+    ['vault', ['#IT<....']],
+    ['vault', ['IIT<....']],
+    ['vault', ['CIT<....']],
+    ['vault', ['IT<.....']],
+  ] as const)('blocks %s on %j without changing state', (card, rows) => {
+    const s = makeState([...rows, ...OPEN.slice(rows.length)]);
+    const before = cloneState(s);
+    expect(applyCard(s, card)).toMatchObject([{ type: 'blocked' }]);
+    expect(s).toEqual(before);
   });
 });
 

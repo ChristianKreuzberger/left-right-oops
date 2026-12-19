@@ -1,0 +1,19 @@
+{
+  "name": "Loading Dock",
+  "level": 12,
+  "mode": "write-program",
+  "cards": ["forward", "left", "right", "pull"],
+  "frogEnabled": false,
+  "legendNote": "Face a crate and use Pull to step back with it. Then circle around!",
+  "minMoves": 34,
+  "rows": [
+    "####....",
+    "####.##.",
+    "T>..C##.",
+    "##.#.##C",
+    "##...##.",
+    "#####...",
+    "#####.#.",
+    "###J..##"
+  ]
+}

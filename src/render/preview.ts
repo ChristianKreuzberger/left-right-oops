@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { ProgramPreview } from '../game/preview';
-import { DIRS, Pos } from '../game/types';
+import { Pos } from '../game/types';
 import { cellToWorld } from './scene';
 import { dirToYaw, makeTurtle } from './turtle';
 
@@ -120,7 +120,6 @@ export class PreviewLayer {
 
     const stops = new Map<string, { at: Pos; chip: number }>();
     let pos: Pos = preview.start;
-    let dir = preview.start.dir;
 
     for (const { chip, step } of preview.steps) {
       switch (step.type) {
@@ -131,16 +130,12 @@ export class PreviewLayer {
           stops.set(`${step.to.row},${step.to.col}`, { at: step.to, chip });
           pos = step.to;
           break;
-        case 'turn':
-          dir = step.dir;
-          break;
         case 'melt':
           this.addMarker('melt', cellToWorld(step.at.row, step.at.col));
           break;
         case 'blocked': {
-          // on the edge the turtle is facing — `at` may be off the board
-          const { dr, dc } = DIRS[dir];
-          const edge = cellToWorld(pos.row + dr * 0.5, pos.col + dc * 0.5);
+          // A failed pull can be blocked behind the turtle.
+          const edge = cellToWorld((pos.row + step.at.row) / 2, (pos.col + step.at.col) / 2);
           this.addMarker(step.reason === 'fizzle' ? 'fizzle' : 'bump', edge);
           break;
         }
@@ -162,6 +157,7 @@ export class PreviewLayer {
     const a = cellToWorld(from.row, from.col);
     const b = cellToWorld(to.row, to.col);
     const seg = new THREE.Mesh(this.segGeo, this.trailMat);
+    seg.scale.x = a.distanceTo(b);
     seg.position.lerpVectors(a, b, 0.5).setY(0.02);
     // lie flat; the plane is long along X, so spin north–south moves by 90°
     seg.rotation.set(-Math.PI / 2, 0, from.col === to.col ? Math.PI / 2 : 0);

@@ -100,7 +100,8 @@ export class World {
         sfx.chirp();
         const a = cellToWorld(step.from.row, step.from.col);
         const b = cellToWorld(step.to.row, step.to.col);
-        await this.hopTo(a, b, 480);
+        const vault = a.distanceTo(b) > 1;
+        await this.hopTo(a, b, vault ? 760 : 480, vault ? 1.65 : 0.45);
         this.landDust(b);
         break;
       }
@@ -112,9 +113,11 @@ export class World {
         const a = cellToWorld(step.from.row, step.from.col);
         const b = cellToWorld(step.to.row, step.to.col);
         if (crate) {
+          // A crate replaces any puddle at its destination.
+          const puddle = this.objects.get(key(step.crateTo));
+          if (puddle) this.dynamic.remove(puddle);
           this.objects.delete(key(step.crateFrom));
           this.objects.set(key(step.crateTo), crate);
-          // crate slides flat, turtle hops behind it
           await Promise.all([
             tween(520, ease.inOutQuad, (t) => {
               crate.position.lerpVectors(cA, cB, t);
@@ -224,11 +227,11 @@ export class World {
     }
   }
 
-  private async hopTo(a: THREE.Vector3, b: THREE.Vector3, ms: number): Promise<void> {
+  private async hopTo(a: THREE.Vector3, b: THREE.Vector3, ms: number, height = 0.45): Promise<void> {
     // little squash before takeoff happens implicitly; hop arc + land squash
     await tween(ms, ease.inOutQuad, (t) => {
       this.turtle.position.lerpVectors(a, b, t);
-      this.turtle.position.y = Math.sin(t * Math.PI) * 0.45;
+      this.turtle.position.y = Math.sin(t * Math.PI) * height;
       const squash = t < 0.1 ? 1 - (0.1 - t) * 2 : t > 0.9 ? 1 - (t - 0.9) * 2 : 1;
       this.turtle.scale.set(1 + (1 - squash) * 0.5, squash, 1 + (1 - squash) * 0.5);
     });
