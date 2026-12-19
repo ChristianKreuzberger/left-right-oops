@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Left, Right, Oops</title>
-  <script type="module" crossorigin src="./assets/index-DnrJSJp2.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CLLUVQc0.css">
+  <script type="module" crossorigin src="./assets/index-CoH1um_H.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CipSkeGP.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -109,6 +109,18 @@
     </div>
     <p id="coder-tip" data-text="coderTip"></p>
     <form method="dialog"><button class="big-btn" autofocus data-text="ok"></button></form>
+  </dialog>
+
+  <dialog id="loop-intro" class="lesson" aria-labelledby="loop-title" aria-describedby="loop-how loop-question">
+    <h2 id="loop-title" data-text="loopTitle"></h2>
+    <p id="loop-how" data-text="loopHow"></p>
+    <strong id="loop-question" data-text="loopQuestion"></strong>
+    <div id="loop-track"></div>
+    <p id="loop-feedback" role="status"></p>
+    <form method="dialog">
+      <button id="try-loop" class="big-btn" value="try" data-text="loopTry"></button>
+      <button id="skip-loop" value="skip" data-text="loopSkip"></button>
+    </form>
   </dialog>
 
   <div id="toast" class="hidden"></div>
