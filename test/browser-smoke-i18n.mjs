@@ -5,6 +5,7 @@ const browser = await launchBrowser();
 try {
   const page = await browser.newPage({ locale: 'de-AT', viewport: { width: 320, height: 568 } });
   await page.goto('http://localhost:5173/');
+  await page.getByRole('button', { name: 'Ente', exact: true }).click();
   await page.waitForSelector('#moves-intro');
   assert.equal(await page.textContent('#moves-title'), 'Deine ersten Züge');
   assert.equal(await page.inputValue('#intro-language'), 'de');
@@ -19,6 +20,7 @@ try {
   assert.equal(await page.textContent('#palette .card-forward .card-name'), 'Vorwärts');
   await page.selectOption('#hud-language', 'it');
   await page.reload();
+  await page.getByRole('button', { name: 'Anatra', exact: true }).click();
   await page.waitForSelector('#hud');
   assert.match(await page.textContent('#level-title'), /Primi passi/);
   assert.equal(await page.getAttribute('html', 'lang'), 'it');

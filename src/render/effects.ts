@@ -124,6 +124,47 @@ export class ParticleSystem {
   }
 }
 
+export class SmokeTrail extends THREE.Group {
+  private puffs: THREE.Sprite[];
+  private next = 0;
+  private last = -Infinity;
+
+  constructor() {
+    super();
+    const map = makeDotTexture();
+    this.puffs = Array.from({ length: 14 }, () => {
+      const puff = new THREE.Sprite(new THREE.SpriteMaterial({
+        map, color: 0xe3edff, depthWrite: false, toneMapped: false, transparent: true,
+      }));
+      puff.visible = false;
+      this.add(puff);
+      return puff;
+    });
+  }
+
+  clearTrail(): void {
+    for (const puff of this.puffs) puff.visible = false;
+  }
+
+  update(dt: number, time: number, nozzle?: THREE.Object3D): void {
+    if (nozzle && time - this.last >= 0.045) {
+      this.last = time;
+      const puff = this.puffs[this.next];
+      this.next = (this.next + 1) % this.puffs.length;
+      nozzle.localToWorld(puff.position.set(0, 0, -0.23));
+      puff.material.opacity = 0.72;
+      puff.visible = true;
+    }
+    for (const puff of this.puffs) {
+      if (!puff.visible) continue;
+      puff.position.y += dt * 0.38;
+      puff.material.opacity -= dt * 1.25;
+      puff.scale.setScalar(0.47 - puff.material.opacity * 0.42);
+      puff.visible = puff.material.opacity > 0;
+    }
+  }
+}
+
 function makeDotTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 64;

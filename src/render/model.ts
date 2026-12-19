@@ -2,8 +2,9 @@ import * as THREE from 'three';
 
 export interface Model {
   body: THREE.Group;
-  // Seconds on the idle clock; progress runs from 0 to 1 per step, otherwise 0.
-  animate(time: number, progress: number): void;
+  nozzle?: THREE.Object3D;
+  // Seconds on the idle clock; step and victory each run from 0 to 1, otherwise 0.
+  animate(time: number, progress: number, victory: number): void;
 }
 
 const sphere = new THREE.SphereGeometry(1, 18, 12);

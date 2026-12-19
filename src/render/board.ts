@@ -9,32 +9,7 @@ const COLOR_A = 0x9fdd8e; // pastel green
 const COLOR_B = 0x86cf78; // slightly darker pastel green
 const FRAME = 0x7ab5e8;   // pastel blue frame
 
-/** A small stylized flower used for the turtle's direction compass. */
-export function makeFlower(petalColor: number): THREE.Group {
-  const g = new THREE.Group();
-  const petalMat = new THREE.MeshStandardMaterial({ color: petalColor, roughness: 0.6 });
-  const petalGeo = new THREE.SphereGeometry(0.09, 10, 8);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const p = new THREE.Mesh(petalGeo, petalMat);
-    p.position.set(Math.cos(a) * 0.14, 0.1, Math.sin(a) * 0.14);
-    p.scale.set(1, 0.55, 1);
-    p.castShadow = true;
-    g.add(p);
-  }
-  const center = new THREE.Mesh(
-    new THREE.SphereGeometry(0.08, 10, 8),
-    new THREE.MeshStandardMaterial({ color: 0xfff2b0, roughness: 0.5 }),
-  );
-  center.position.y = 0.12;
-  g.add(center);
-  return g;
-}
-
-/**
- * Build the 8x8 checkerboard floor, a rounded frame, grass base, and the
- * three compass flowers (blue = forward, yellow = left, purple = right).
- */
+/** Build the checkerboard, frame and surrounding scenery. */
 export function buildBoard(scene: THREE.Scene): THREE.Group {
   const board = new THREE.Group();
 

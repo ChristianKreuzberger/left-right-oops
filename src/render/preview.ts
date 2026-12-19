@@ -91,6 +91,7 @@ export class PreviewLayer {
   readonly group = new THREE.Group();
   private marks = new THREE.Group(); // rebuilt on every show()
   private ghost = new THREE.Group();
+  private ghostBody = new THREE.Group();
   private ghosts = new Map<THREE.Group, THREE.Group>();
 
   // Geometry and materials are shared and cached: show() runs on every card
@@ -107,14 +108,21 @@ export class PreviewLayer {
   private stopMats = new Map<number, THREE.MeshBasicMaterial>();
   private markerMats = new Map<MarkerKind, THREE.SpriteMaterial>();
 
-  constructor() {
+  constructor(compass: THREE.Group) {
+    const directions = compass.clone();
+    directions.traverse(o => {
+      if (!(o instanceof THREE.Mesh)) return;
+      o.material = o.material.clone();
+      o.material.opacity *= 0.5;
+    });
+    this.ghost.add(this.ghostBody, directions);
     this.ghost.visible = false;
     this.group.add(this.marks, this.ghost);
   }
 
   setPlayer(player: THREE.Group): void {
     if (!this.ghosts.has(player)) this.ghosts.set(player, makeGhost(player));
-    this.ghost.clear().add(this.ghosts.get(player)!);
+    this.ghostBody.clear().add(this.ghosts.get(player)!);
   }
 
   show(preview: ProgramPreview | null, showGhost = true): void {

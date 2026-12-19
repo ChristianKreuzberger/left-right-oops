@@ -10,8 +10,8 @@ import { wait } from '../render/anim';
 import { ensureAudio, toggleMuted } from '../audio/audio';
 import { startMusic } from '../audio/music';
 import { sfx } from '../audio/sfx';
-import { getCurrentVoice, setVoice, VOICES, speakTurtle } from '../audio/voices';
 import { initLanguage, text, translatedLevel } from './i18n';
+import { showCharacters } from './characters';
 import { Palette } from './palette';
 import { ProgramLine } from './programLine';
 import {
@@ -100,17 +100,6 @@ export class GameController {
       ensureAudio();
       $('btn-mute').textContent = toggleMuted() ? '🔇' : '🔊';
     });
-    $('btn-voice').addEventListener('click', () => {
-      ensureAudio();
-      startMusic();
-      const i = VOICES.findIndex((v) => v.id === getCurrentVoice().id);
-      const next = VOICES[(i + 1) % VOICES.length];
-      setVoice(next.id);
-      $('btn-voice').textContent = next.icon;
-      speakTurtle();
-      toast(`${next.icon} ${text.voice}: ${text[next.id]}`);
-    });
-    $('btn-voice').textContent = getCurrentVoice().icon;
     $('btn-frog-edit').addEventListener('click', () => this.toggleFrogEdit());
     $('btn-help').addEventListener('click', () => this.toggleHelp());
     $('btn-next-level').addEventListener('click', () => void this.loadLevel(this.levelIdx + 1));
@@ -164,6 +153,7 @@ export class GameController {
   }
 
   private startState(state: GameState): void {
+    const launching = !this.state && !isPlaytest();
     this.state = state;
     this.program.clear();
     this.history.reset();
@@ -197,6 +187,11 @@ export class GameController {
     $('btn-frog-edit').textContent = '✏️';
     hideScreens();
     $('hud').classList.remove('hidden');
+    if (launching) showCharacters(() => this.showLevelIntro(state));
+    else this.showLevelIntro(state);
+  }
+
+  private showLevelIntro(state: GameState): void {
     const firstMoves = this.levelIdx === 0 && needsMovesIntro();
     if (firstMoves || (state.mode === 'write-program' && !hasSeenCoderIntro())) {
       const intro = $(firstMoves ? 'moves-intro' : 'coder-intro') as HTMLDialogElement;

@@ -49,12 +49,15 @@ export function makeBunny(): Model {
   });
   ball(face, 0xee6178, 0, -0.034, 0.314, 0.035, 0.026, 0.021);
 
-  return { body, animate(time, progress) {
-    const hop = Math.sin(Math.PI * progress);
+  return { body, animate(time, progress, victory) {
+    const skip = Math.sin(2 * Math.PI * victory);
+    const hop = Math.sin(Math.PI * progress) + Math.abs(skip);
+    body.position.set(0.45 * skip, Math.abs(skip) * 0.86, 0);
+    body.rotation.z = -0.42 * skip;
     head.position.y = 0.54 + 0.012 * Math.sin(time * 3) + 0.04 * hop;
     head.rotation.x = -0.16 * Math.sin(2 * Math.PI * progress);
     for (const { s, foot, paw, ear, tilt, eye } of sides) {
-      ear.rotation.x = tilt + 0.055 * Math.sin(time * 4 + s) - 0.46 * hop;
+      ear.rotation.x = tilt + 0.055 * Math.sin(time * 4 + s) - 0.46 * hop + s * skip * 0.62;
       eye.scale.y = 1 - 0.93 * Math.pow(Math.max(0, Math.cos(time * 1.8 + 2)), 150);
       foot.position.z = -0.18 - 0.135 * hop;
       paw.position.z = 0.24 + 0.12 * hop;
@@ -89,13 +92,17 @@ export function makeRobot(): Model {
     const boot = part(body, teal, box(0.21, 0.19, 0.34, 0.06), s * 0.135, 0.1, 0.045);
     return { s, arm, boot, eye };
   });
-  return { body, animate(time, progress) {
-    const stride = Math.sin(2 * Math.PI * progress);
+  return { body, animate(time, progress, victory) {
+    const dance = Math.sin(4 * Math.PI * victory);
+    const stride = Math.sin(2 * Math.PI * progress) + dance;
+    body.position.x = dance * 0.22;
+    head.rotation.z = -dance * 0.38;
     torso.position.y = 0.31 + 0.009 * Math.sin(time * 3) + 0.035 * stride ** 2;
     torso.rotation.z = 0.085 * stride;
     key.rotation.z = 0.46 + 0.18 * Math.sin(time * 2) + Math.PI * progress;
     for (const { s, arm, boot, eye } of sides) {
       arm.rotation.x = s * stride * 0.94;
+      arm.rotation.z = s * Math.max(0, s * dance) * 2.65;
       boot.position.y = 0.1 + 0.09 * Math.max(0, s * stride);
       boot.position.z = 0.045 + s * stride * 0.12;
       eye.scale.y = 0.071 * (1 - 0.9 * Math.pow(Math.max(0, Math.sin(time * 2)), 120));
@@ -124,10 +131,12 @@ export function makeRocket(): Model {
   const jet = pivot(hull, 0, 0, -0.46);
   ball(jet, 0xff7216, 0, 0, -0.075, 0.121, 0.121, 0.15);
   ball(jet, 0xffe63a, 0, 0.046, -0.125, 0.074, 0.083, 0.16);
-  return { body, animate(time, progress) {
-    const thrust = Math.sin(Math.PI * progress);
-    hull.position.y = 0.32 + 0.026 * Math.sin(time * 3.5);
-    hull.rotation.x = -0.09 + 0.13 * thrust;
+  return { body, nozzle: jet, animate(time, progress, victory) {
+    const loop = victory * Math.PI * 2;
+    const thrust = Math.sin(Math.PI * progress) + Math.sin(Math.PI * victory);
+    hull.position.y = 0.32 + 0.026 * Math.sin(time * 3.5) + 0.78 * (1 - Math.cos(loop));
+    hull.position.z = 0.55 * Math.sin(loop);
+    hull.rotation.x = -0.09 + 0.13 * thrust - loop;
     hull.rotation.z = 0.055 * Math.sin(time * 2) + 0.25 * Math.sin(2 * Math.PI * progress);
     jet.scale.z = 0.48 + 0.09 * Math.sin(time * 28) + 0.68 * thrust;
   } };

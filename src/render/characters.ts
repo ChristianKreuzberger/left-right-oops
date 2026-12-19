@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { makeFlower } from './board';
 import { makeBunny, makeRobot, makeRocket } from './friends';
 import { ball, type Model } from './model';
 import { makeTurtle } from './turtle';
@@ -35,8 +34,11 @@ function makeMonster(): Model {
     ball(body, 0xff8642, s * 0.13, 0.606, -0.21, 0.064, 0.034, 0.06);
   }
   ball(body, 0xfff3c9, -0.06, 0.694, 0, 0.067, 0.016, 0.04);
-  return { body, animate(time, p) {
-    const stretch = 0.045 * Math.sin(time * 4) + 0.24 * Math.sin(p * Math.PI) - 0.23 * Math.sin(p * Math.PI * 2) ** 2;
+  return { body, animate(time, p, victory) {
+    const bounce = Math.abs(Math.sin(victory * Math.PI * 3));
+    body.position.y = bounce * (0.9 - 0.55 * victory);
+    const stretch = 0.045 * Math.sin(time * 4) + 0.24 * Math.sin(p * Math.PI)
+      - 0.23 * Math.sin(p * Math.PI * 2) ** 2 + (bounce - 0.54) * Math.sin(victory * Math.PI);
     body.scale.set(1 - stretch / 2, 1 + stretch, 1 - stretch / 2);
   } };
 }
@@ -59,8 +61,11 @@ function makeSmiley(): Model {
   grin.position.z = 0.362;
   grin.rotation.z = Math.PI * 1.5 - 1.26;
   face.add(grin);
-  return { body, animate(time, p) {
-    face.rotation.z = Math.sin(time * 2.6) * 0.1 + p * Math.PI * 2;
+  return { body, animate(time, p, victory) {
+    const cheer = Math.sin(victory * Math.PI);
+    body.position.y = cheer * 0.65;
+    face.scale.setScalar(1 + cheer * 0.46);
+    face.rotation.z = Math.sin(time * 2.6) * 0.1 + p * Math.PI * 2 + Math.sin(victory * Math.PI * 6) * 0.55;
     face.position.y = 0.47 + Math.sin(time * 3) * 0.022;
   } };
 }
@@ -92,8 +97,11 @@ function makeDuck(): Model {
     }
     feet.push(foot);
   }
-  return { body, animate(time, p) {
+  return { body, animate(time, p, victory) {
     const stride = Math.sin(p * Math.PI * 2);
+    const flight = Math.sin(victory * Math.PI);
+    const flap = flight * Math.sin(victory * Math.PI * 8);
+    body.position.y = flight * 0.95 + 0.09 * flap;
     body.rotation.z = stride * 0.15;
     head.rotation.y = Math.sin(time * 2) * 0.18;
     head.rotation.x = Math.sin(time * 3) * 0.038 + Math.abs(stride) * 0.09;
@@ -102,6 +110,10 @@ function makeDuck(): Model {
       foot.position.z = 0.169 + side * stride * 0.172;
       foot.position.y = Math.max(0, side * stride) * 0.091;
       wings[i].rotation.x = 0.22 + side * stride * 0.52;
+      wings[i].position.x = side * (0.295 + flight * 0.13);
+      wings[i].position.y = 0.343 + flap * 0.15;
+      wings[i].rotation.z = side * (flap - flight * Math.PI / 2);
+      wings[i].scale.y = 0.151 + flight * 0.12;
     });
   } };
 }
@@ -117,21 +129,53 @@ export const characters = {
 };
 export type Character = keyof typeof characters;
 
+export function makeCompass() {
+  const compass = new THREE.Group();
+  const plane = new THREE.PlaneGeometry(0.58, 0.58);
+  for (const [card, color, x, z] of [
+    ['forward', '#087ceb', 0, 0.85],
+    ['left', '#ffdb00', 0.76, 0],
+    ['right', '#902bfa', -0.76, 0],
+  ] as const) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    const ctx = canvas.getContext('2d')!;
+    ctx.roundRect(3, 3, 90, 90, 24);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    // Draw the card arrows without the gray backing supplied by emoji fonts.
+    ctx.fillStyle = card === 'left' ? '#322546' : '#ffffff';
+    if (card === 'right') ctx.setTransform(-1, 0, 0, 1, 96, 0);
+    const arrow = card === 'forward'
+      ? 'M48 14 L80 46 H58 V79 H38 V46 H16 Z'
+      : 'M12 58 L41 33 V49 H57 A8 8 0 0 0 57 33 H48 V17 H57 A24 24 0 0 1 57 65 H41 V81 Z';
+    ctx.fill(new Path2D(arrow));
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    // Complementary depth tests blend only the pixels behind a character or wall.
+    for (const covered of [false, true]) {
+      const badge = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({
+        map, transparent: true, depthWrite: false, toneMapped: false,
+        depthFunc: covered ? THREE.GreaterDepth : THREE.LessEqualDepth,
+        opacity: covered ? 0.62 : 1,
+      }));
+      badge.rotation.set(-Math.PI / 2, 0, Math.PI);
+      badge.position.set(x, 0.025, z);
+      badge.renderOrder = 11;
+      compass.add(badge);
+    }
+  }
+  return compass;
+}
+
 export function makePlayer(id: Character) {
   const model = characters[id].make();
-  model.animate(0, 0);
+  model.animate(0, 0, 0);
   model.body.traverse(o => {
     if (o instanceof THREE.Mesh) o.castShadow = true;
   });
-  // Keep the compass level even when the character waddles or stretches.
-  const group = new THREE.Group();
-  const forward = makeFlower(0x4aa8ff);
-  const left = makeFlower(0xffd23f);
-  const right = makeFlower(0xb47aff);
-  forward.position.set(0, 0.02, 0.527);
-  left.position.set(0.527, 0.02, 0);
-  right.position.set(-0.527, 0.02, 0);
-  for (const flower of [forward, left, right]) flower.scale.setScalar(0.85);
-  group.add(model.body, forward, left, right);
-  return { group, model };
+  return model;
 }

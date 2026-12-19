@@ -1,3 +1,4 @@
+import { speak } from '../audio/voices';
 import type { Character } from '../render/characters';
 import { read, save } from './storage';
 
@@ -15,6 +16,9 @@ export function initCharacters(portraits: Map<Character, string>, select: (id: C
     image.src = portraits.get(id)!;
     image.alt = '';
     trigger.replaceChildren(image);
+    for (const demo of document.querySelectorAll<HTMLImageElement>('.demo-track img')) {
+      demo.src = image.src;
+    }
     for (const button of options.querySelectorAll('button')) {
       button.setAttribute('aria-pressed', String(button.value === id));
     }
@@ -33,12 +37,17 @@ export function initCharacters(portraits: Map<Character, string>, select: (id: C
       choose(id);
       save(key, id);
       dialog.close();
+      speak(id);
     });
     options.append(button);
   }
   choose(portraits.has(saved) ? saved : 'turtle');
-  trigger.addEventListener('click', () => {
-    dialog.showModal();
-    options.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
-  });
+  trigger.addEventListener('click', () => showCharacters());
+}
+
+export function showCharacters(onClose?: () => void) {
+  const dialog = document.getElementById('characters') as HTMLDialogElement;
+  if (onClose) dialog.addEventListener('close', onClose, { once: true });
+  dialog.showModal();
+  dialog.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
 }

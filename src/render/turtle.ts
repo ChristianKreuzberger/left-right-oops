@@ -87,14 +87,17 @@ export function makeTurtle(): Model {
 
   return {
     body: g,
-    animate(time, progress) {
-      const stride = Math.sin(progress * Math.PI * 2);
+    animate(time, progress, victory) {
+      const leap = Math.sin(victory * Math.PI);
+      g.position.y = leap * 1.1;
+      g.rotation.y = victory * Math.PI * 2;
+      const stride = Math.sin(progress * Math.PI * 2) + Math.sin(victory * Math.PI * 6);
       for (const leg of legs) {
         leg.rotation.x = Math.sign(leg.position.x * leg.position.z) * stride * 0.95;
       }
       head.rotation.x = Math.sin(time * 2.2) * 0.06 - Math.sin(progress * Math.PI) * 0.15;
       tail.rotation.y = Math.sin(time * 4) * 0.25;
-      bulb.material.emissiveIntensity = 0.6 + Math.sin(time * 4) * 0.35;
+      bulb.material.emissiveIntensity = 0.6 + Math.sin(time * 4) * 0.35 + 3 * leap;
     },
   };
 }

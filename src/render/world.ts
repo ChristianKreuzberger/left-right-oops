@@ -4,15 +4,25 @@ import type { ProgramPreview } from '../game/preview';
 import { cellToWorld } from './scene';
 import { buildBoard } from './board';
 import { dirToYaw } from './turtle';
-import { characters, makePlayer, type Character } from './characters';
+import { characters, makeCompass, makePlayer, type Character } from './characters';
 import { ball } from './model';
 import { makeCrate, makeIceWall, makeJewel, makePuddle, makeStoneWall } from './obstacles';
-import { ParticleSystem, makeLaserBeam } from './effects';
+import { ParticleSystem, SmokeTrail, makeLaserBeam } from './effects';
 import { PreviewLayer } from './preview';
 import { ease, lerpAngle, tween, wait } from './anim';
 import type { Sfx } from '../audio/sfx';
 
 const key = (p: Pos) => `${p.row},${p.col}`;
+
+const portraitFraming: Record<Character, [height: number, degrees: number, zoom: number]> = {
+  turtle: [0.34, 22, 1.16],
+  monster: [0.41, 12, 1.12],
+  smiley: [0.44, 46, 1.15],
+  duck: [0.47, 10, 1.05],
+  bunny: [0.48, 24, 0.96],
+  robot: [0.42, 28, 1.12],
+  rocket: [0.32, 54, 0.96],
+};
 
 /**
  * Owns all meshes that mirror the GameState: turtle, obstacles, jewel, puddles.
@@ -24,8 +34,11 @@ export class World {
   private objects = new Map<string, THREE.Group>();
   private turtle = new THREE.Group();
   private character: Character = 'turtle';
+  private compass = makeCompass();
   private players = new Map((Object.keys(characters) as Character[]).map(id => [id, makePlayer(id)]));
+  private smoke = new SmokeTrail();
   private progress = 0;
+  private victory = 0;
   private slime = Array.from({ length: 6 }, () => {
     const drop = new THREE.Group();
     ball(drop, 0xff964b, 0, 0.016, 0, 0.22, 0.015, 0.156);
@@ -38,7 +51,7 @@ export class World {
   private jewel: THREE.Group | null = null;
   private particles: ParticleSystem;
   private clouds: THREE.Object3D[] = [];
-  private preview = new PreviewLayer();
+  private preview = new PreviewLayer(this.compass);
 
   constructor(private scene: THREE.Scene) {
     this.root = buildBoard(scene);
@@ -46,7 +59,7 @@ export class World {
       if (o.userData.floatPhase !== undefined) this.clouds.push(o);
     });
     scene.add(this.dynamic);
-    scene.add(this.turtle, ...this.slime);
+    scene.add(this.turtle, this.compass, this.smoke, ...this.slime);
     scene.add(this.preview.group);
     this.particles = new ParticleSystem(scene);
   }
@@ -54,8 +67,9 @@ export class World {
   setCharacter(id: Character): void {
     this.character = id;
     const player = this.players.get(id)!;
-    this.turtle.clear().add(player.group);
-    this.preview.setPlayer(player.group);
+    this.turtle.clear().add(player.body);
+    this.preview.setPlayer(player.body);
+    this.smoke.clearTrail();
     for (const drop of this.slime) drop.visible = false;
   }
 
@@ -63,7 +77,7 @@ export class World {
   portraits(renderer: THREE.WebGLRenderer): Map<Character, string> {
     const portraits = new Map<Character, string>();
     const studio = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(-0.62, 0.62, 0.62, -0.62, 0.1, 10);
+    const camera = new THREE.OrthographicCamera(-0.6, 0.6, 0.6, -0.6, 0.1, 10);
     const light = new THREE.DirectionalLight(0xfff6eb, 2.1);
     light.position.set(-2, 5, 4);
     studio.add(light, new THREE.HemisphereLight(0xffffff, 0xffe3da, 1.8));
@@ -73,16 +87,19 @@ export class World {
     const size = canvas.width / renderer.getPixelRatio();
     renderer.setViewport(0, 0, size, size);
     const ctx = canvas.getContext('2d')!;
-    for (const [id, { model, group }] of this.players) {
-      const high = id === 'rocket' || id === 'smiley';
-      camera.position.set(id === 'smiley' ? 0 : -1.35, high ? 4 : 2, 3);
-      camera.lookAt(0, id === 'rocket' ? 0.32 : 0.44, 0);
+    for (const [id, model] of this.players) {
+      // All models face +Z, but their faces tilt up by different amounts.
+      const [height, angle, zoom] = portraitFraming[id];
+      camera.position.set(0, height + 3 * Math.tan(THREE.MathUtils.degToRad(angle)), 3);
+      camera.lookAt(0, height, 0);
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
       studio.add(model.body);
       renderer.render(studio, camera);
       ctx.clearRect(0, 0, 160, 160);
       ctx.drawImage(renderer.domElement, 0, renderer.domElement.height - 160, 160, 160, 0, 0, 160, 160);
       portraits.set(id, canvas.toDataURL());
-      group.add(model.body);
+      studio.remove(model.body);
     }
     renderer.setViewport(viewport);
     return portraits;
@@ -90,6 +107,8 @@ export class World {
 
   /** (Re)build all dynamic objects from a state — used on load, reset, undo, rewind. */
   syncFromState(state: GameState): void {
+    this.smoke.clearTrail();
+    this.compass.visible = true;
     for (const drop of this.slime) drop.visible = false;
     this.dynamic.clear();
     this.objects.clear();
@@ -140,7 +159,7 @@ export class World {
     switch (step.type) {
       case 'move': {
         sfx.hop();
-        sfx.chirp();
+        sfx.chirp(this.character);
         const a = cellToWorld(step.from.row, step.from.col);
         const b = cellToWorld(step.to.row, step.to.col);
         const vault = a.distanceTo(b) > 1;
@@ -150,6 +169,7 @@ export class World {
       }
       case 'push': {
         sfx.push();
+        sfx.chirp(this.character);
         const crate = this.objects.get(key(step.crateFrom));
         const cA = cellToWorld(step.crateFrom.row, step.crateFrom.col);
         const cB = cellToWorld(step.crateTo.row, step.crateTo.col);
@@ -177,7 +197,7 @@ export class World {
       }
       case 'turn': {
         sfx.turn();
-        sfx.chirp();
+        sfx.chirp(this.character);
         const fromYaw = this.turtle.rotation.y;
         const toYaw = dirToYaw(step.dir);
         await tween(420, ease.outBack, (t) => {
@@ -244,13 +264,14 @@ export class World {
       }
       case 'win': {
         sfx.fanfare();
-        const startY = this.turtle.rotation.y;
-        // big happy jump with a full spin
-        await tween(700, ease.outQuad, (t) => {
-          this.turtle.rotation.y = startY + t * Math.PI * 2;
-          this.turtle.position.y = Math.sin(t * Math.PI) * 1.1;
+        this.compass.visible = false;
+        const yaw = this.turtle.rotation.y;
+        await tween(700, ease.linear, (t) => {
+          this.victory = t;
+          // Face the audience for the celebration, regardless of the final move.
+          this.turtle.rotation.y = lerpAngle(yaw, 0, Math.min(1, t * 5));
         });
-        this.turtle.position.y = 0;
+        this.victory = 0;
         // jewel flies to turtle & shrinks away
         if (this.jewel) {
           const gem = this.jewel.userData.gem as THREE.Mesh;
@@ -311,7 +332,11 @@ export class World {
   /** Per-frame idle animation. */
   update(dt: number, now: number): void {
     const t = now / 1000;
-    this.players.get(this.character)?.model.animate(t, this.progress);
+    this.compass.position.copy(this.turtle.position).setY(0);
+    this.compass.rotation.y = this.turtle.rotation.y;
+    const model = this.players.get(this.character)!;
+    model.animate(t, this.progress, this.victory);
+    this.smoke.update(dt, t, this.progress || this.victory ? model.nozzle : undefined);
     for (const drop of this.slime) {
       if (!drop.visible) continue;
       drop.scale.setScalar(drop.scale.x - dt / 3);
