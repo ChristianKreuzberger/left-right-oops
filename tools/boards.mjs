@@ -1,0 +1,113 @@
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'vite';
+import { launchBrowser } from '../test/smoke-utils.mjs';
+
+// Use the game's parser and menu order (there are two maps numbered 6).
+const vite = await createServer({ server: { middlewareMode: true, hmr: false } });
+const [{ LEVELS }, { levelToState }, { messages }, { levelText }] = await Promise.all([
+  '/src/ui/screens.ts', '/src/game/mapLoader.ts', '/src/ui/messages.ts', '/src/ui/levelText.ts',
+].map(path => vite.ssrLoadModule(path))).finally(() => vite.close());
+const boards = await Promise.all(LEVELS.map(async level => {
+  const def = JSON.parse(await readFile(`public/maps/${level.file}`, 'utf8'));
+  return { ...level, ...levelToState(def), target: def.minMoves };
+}));
+
+const copy = {
+  en: {
+    start: 'Start', jewel: 'Gold', stone: 'Stone', ice: 'Ice', crate: 'Crate',
+    goal: 'Guide the arrow to the gold. Write one card code per box.',
+    program: 'My program', pieces: 'How to play & pieces',
+    setup: 'Cut out the pieces. Match the arrow to the start and cover each crate and ice square with a matching piece. Use only the cards shown on your board.',
+    play: 'Try one card at a time or write the whole program first. Read left to right. Stop at the gold. If blocked, fix your program and try again.',
+    walls: 'Stone and ice block your way. Push a crate by walking into it if the next square is free (not gold).',
+    laser: 'Remove the ice one square ahead. The square is now open.',
+    frog: 'Write a sequence without Frog on the Frog line. Replay it for every G. Count the sequence once plus your main program.',
+    cover: 'Cover melted ice and old crate positions with blank tiles.',
+  },
+  de: {
+    start: 'Start', jewel: 'Gold', stone: 'Stein', ice: 'Eis', crate: 'Kiste',
+    goal: 'Führe den Pfeil zum Gold. Schreibe einen Kartencode pro Feld.',
+    program: 'Mein Programm', pieces: 'Spielregeln und Figuren',
+    setup: 'Schneide die Figuren aus. Richte den Pfeil wie am Start aus und lege auf jedes Kisten- und Eisfeld das passende Teil. Nutze nur die Karten auf deinem Blatt.',
+    play: 'Spiele Karte für Karte oder schreibe zuerst das ganze Programm. Lies von links nach rechts. Beim Gold bist du am Ziel. Stecken geblieben? Verbessere dein Programm und versuche es erneut.',
+    walls: 'Stein und Eis blockieren den Weg. Laufe gegen eine Kiste, um sie auf ein freies Feld zu schieben (nicht auf Gold).',
+    laser: 'Entferne das Eis direkt vor dir. Das Feld ist jetzt frei.',
+    frog: 'Schreibe eine Folge ohne Frosch in die Froschzeile. Wiederhole sie bei jedem G. Zähle die Folge einmal zum Hauptprogramm dazu.',
+    cover: 'Decke geschmolzenes Eis und alte Kistenplätze mit leeren Plättchen ab.',
+  },
+  it: {
+    start: 'Via', jewel: 'Oro', stone: 'Pietra', ice: 'Ghiaccio', crate: 'Cassa',
+    goal: 'Guida la freccia fino all’oro. Scrivi un codice per casella.',
+    program: 'Il mio programma', pieces: 'Regole e pedine',
+    setup: 'Ritaglia le pedine. Orienta la freccia come alla partenza e copri ogni cassa e ogni muro di ghiaccio con la pedina corrispondente. Usa solo le carte indicate sul foglio.',
+    play: 'Prova una carta alla volta o scrivi prima tutto il programma. Leggi da sinistra a destra. Fermati quando raggiungi l’oro. Se ti blocchi, correggi il programma e riprova.',
+    walls: 'Pietra e ghiaccio bloccano il passo. Avanza contro una cassa per spingerla su una casella libera (non sull’oro).',
+    laser: 'Togli il ghiaccio subito davanti a te. Ora la casella è libera.',
+    frog: 'Scrivi una sequenza senza Rana sulla riga della Rana. Ripetila per ogni G. Conta la sequenza una sola volta oltre al programma principale.',
+    cover: 'Copri il ghiaccio sciolto e le vecchie posizioni delle casse con tessere bianche.',
+  },
+};
+
+const codes = { forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G', pull: 'P', vault: 'V' };
+const symbols = {
+  start: '<circle cx="24" cy="24" r="21" fill="#dcf6db"/><path fill="#136843" d="M24 8 39 26H30V38H18V26H9Z"/>',
+  jewel: '<path fill="#ffcf45" d="M24 3 30 17 45 18 34 29 37 44 24 36 11 44 14 29 3 18 18 17Z"/>',
+  stone: '<rect x="4" y="5" width="40" height="38" rx="4" fill="#c4cbd2"/><path d="M4 18H44M4 30H44M24 5V18M14 18V30M34 18V30M24 30V43"/>',
+  ice: '<rect x="5" y="5" width="38" height="38" rx="8" fill="#caf2ff"/><path stroke="#15638e" d="M24 9V39M11 16L37 32M11 32L37 16M19 13L24 17 29 13M19 35L24 31 29 35"/>',
+  crate: '<rect x="5" y="5" width="38" height="38" rx="2" fill="#ffd4a1"/><path stroke-width="4" d="M11 11L37 37M11 37L37 11"/>',
+};
+function icon(kind, dir = 0) {
+  return `<svg viewBox="0 0 48 48" stroke="#20364a" stroke-width="2" fill="none" stroke-linejoin="round">
+    <g transform="rotate(${dir * 90} 24 24)">${symbols[kind]}</g></svg>`;
+}
+
+function sheet(board, i, lang) {
+  const { grid, turtle, cards, target } = board;
+  const t = copy[lang], m = messages[lang];
+  const title = levelText[lang]?.[board.file].label ?? board.label;
+  const cells = grid.flatMap((row, r) => row.map(({ kind }, c) => {
+    const start = r === turtle.row && c === turtle.col;
+    return `<div>${start ? icon('start', turtle.dir) : symbols[kind] ? icon(kind) : ''}</div>`;
+  }));
+  return `<section>
+    <header>Left, Right, Oops <span>${i + 1} / ${boards.length}</span></header>
+    <h1>${title}</h1>${t.goal}
+    <aside>${Object.keys(symbols).map(k => `<span>${icon(k)}${t[k]}</span>`).join('')}</aside>
+    <main>${cells.join('')}</main>
+    <aside>${cards.map(k => `<span><b>${codes[k]}</b>${m[k]}</span>`).join('')}</aside>
+    <header>${t.program}<span>${cards.includes('frog') ? m.known : m.best}: ${target}</span></header>
+    ${cards.includes('frog') ? `<footer>${m.frog} =</footer>` : ''}
+    <article>${'<div></div>'.repeat(cards.includes('frog') ? 32 : 48)}</article>
+  </section>`;
+}
+
+function guide(lang) {
+  const t = copy[lang], m = messages[lang];
+  const pieces = ['start'];
+  for (const key of ['crate', 'ice']) {
+    const count = Math.max(...boards.map(b => b.grid.flat().filter(cell => cell.kind === key).length));
+    pieces.push(...Array(count).fill(key));
+  }
+  return `<section class="guide"><header>Left, Right, Oops</header><h1>${t.pieces}</h1>
+    <p>${t.setup}</p><p>${t.play}</p>
+    <p><b>F</b> <b>L</b> <b>R</b> ${m.movesTip}</p>
+    <p>${icon('stone')} ${icon('crate')} ${t.walls}</p>
+    ${['laser', 'frog', 'pull', 'vault'].map(k =>
+      `<p><b>${codes[k]}</b> <strong>${m[k]}</strong> &ndash; ${t[k] ?? m[k + 'Hint']}</p>`).join('')}
+    <p>${t.cover}</p>
+    <div class="pieces">${pieces.map(k => `<div>${icon(k)}</div>`).join('')}
+      ${'<div></div>'.repeat(pieces.length - 1)}</div></section>`;
+}
+
+const css = await readFile('tools/boards.css', 'utf8');
+const browser = await launchBrowser();
+try {
+  const page = await browser.newPage();
+  for (const lang of Object.keys(messages)) {
+    await page.setContent(`<html lang="${lang}"><title>Left, Right, Oops</title><style>${css}</style>
+      ${boards.map((board, i) => sheet(board, i, lang)).join('')}${guide(lang)}</html>`);
+    await page.pdf({ path: `public/left-right-oops-${lang}.pdf`, format: 'A4', printBackground: true });
+  }
+} finally {
+  await browser.close();
+}

@@ -20,6 +20,16 @@ restarts the current puzzle.
 
 [Getting started](rules/) | [Puzzle guide](levels/) | [Card reference](cards/)
 
+## Print and play
+
+Download all levels from the character or level picker, or choose a PDF:
+[English](public/left-right-oops-en.pdf) | [Deutsch](public/left-right-oops-de.pdf) | [Italiano](public/left-right-oops-it.pdf).
+Print single-sided. Each board has its own page; the last page has the rules
+and reusable pieces. Print it at the same scale as the boards.
+
+After changing maps, level order or print text, run `npm run boards` and
+include the updated PDFs. This uses Playwright's Chromium or `CHROMIUM_PATH`.
+
 ## Running the game
 
 The game runs in a WebGL browser using Vite, TypeScript and Three.js.
