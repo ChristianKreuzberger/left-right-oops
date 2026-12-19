@@ -1,0 +1,19 @@
+{
+  "name": "Ice Crossing",
+  "level": 13,
+  "mode": "write-program",
+  "cards": ["forward", "left", "right", "laser", "vault"],
+  "frogEnabled": false,
+  "legendNote": "Vault over ice or melt it with the Laser. Can you find a shortcut by using both?",
+  "minMoves": 24,
+  "rows": [
+    "..I...I.",
+    "I######.",
+    ".##..I..",
+    ".##.####",
+    "I##I.IT<",
+    ".##.I##I",
+    "I##I.C..",
+    "J##.I..#"
+  ]
+}

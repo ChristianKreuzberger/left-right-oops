@@ -1,0 +1,24 @@
+{
+  "name": "Rock Solid",
+  "level": 4,
+  "mode": "basic",
+  "cards": [
+    "forward",
+    "left",
+    "right",
+    "laser"
+  ],
+  "frogEnabled": false,
+  "legendNote": "🪨 Stone walls never move — not even for lasers!",
+  "rows": [
+    "Tv......",
+    "..##....",
+    "......I.",
+    "###.##..",
+    "....J.#.",
+    ".#..#...",
+    ".#.....#",
+    "........"
+  ],
+  "minMoves": 11
+}
