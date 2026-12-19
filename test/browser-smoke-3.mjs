@@ -1,4 +1,5 @@
 // Frog level smoke: teach frog [F,R,F,L], main = 7×frog, run → win at (7,7).
+import assert from 'node:assert/strict';
 import { capture, launchBrowser } from './smoke-utils.mjs';
 
 const browser = await launchBrowser();
@@ -17,6 +18,14 @@ await page.click('#coder-intro button');
 await page.waitForTimeout(600);
 console.log('frog line visible:', await page.isVisible('#frog-line-wrap'));
 
+await page.selectOption('#play-mode', 'easy');
+await page.click('#btn-frog-edit');
+await page.click('.card-btn.card-forward');
+assert.equal(await page.locator('#frog-line .chip').count(), 1);
+assert.equal(await page.locator('#program-line .chip').count(), 0);
+await page.click('#btn-reset');
+await page.selectOption('#play-mode', 'coder');
+
 // teach the frog: edit mode → F R F L
 await page.click('#btn-frog-edit');
 await page.click('.card-btn.card-forward');
@@ -33,6 +42,7 @@ await capture(page, 'rt-l7-program');
 await page.click('#btn-run');
 await page.waitForSelector('#screen-win:not(.hidden)', { timeout: 45000 });
 console.log('L7 win: true');
+assert.match(await page.innerText('#win-stats'), /11.*🐸.*-1.*S/s);
 await capture(page, 'rt-l7-win');
 console.log('console errors:', errors.length ? errors : 'none');
 await browser.close();

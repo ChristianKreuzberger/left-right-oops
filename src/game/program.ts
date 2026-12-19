@@ -7,10 +7,34 @@ import { CardType } from './types';
 export class Program {
   cards: CardType[] = [];
   frogDef: CardType[] = [];
+  private frogSteps: CardType[][] = [];
 
   clear(): void {
     this.cards = [];
     this.frogDef = [];
+    this.frogSteps = [];
+  }
+
+  recordStep(chip: number, card: CardType): void {
+    if (this.cards[chip] === 'frog') (this.frogSteps[chip] ??= []).push(card);
+  }
+
+  rewindFrom(chip: number): void {
+    this.frogSteps.length = chip;
+  }
+
+  get frogBonus(): number {
+    // A win or interrupt can cut a replay short, and Easy allows reteaching
+    // between calls. Only credit steps explained by the current definition.
+    let cost = this.frogDef.length;
+    let played = 0;
+    this.cards.forEach((card, chip) => {
+      if (card !== 'frog') return;
+      cost++;
+      const steps = this.frogSteps[chip];
+      if (steps?.every((step, i) => step === this.frogDef[i])) played += steps.length;
+    });
+    return played > cost ? 1 : 0;
   }
 
   add(card: CardType): void {
@@ -18,11 +42,12 @@ export class Program {
   }
 
   removeAt(index: number): CardType | undefined {
+    this.frogSteps.splice(index, 1);
     return this.cards.splice(index, 1)[0];
   }
 
   removeLast(): CardType | undefined {
-    return this.cards.pop();
+    return this.removeAt(this.cards.length - 1);
   }
 
   get length(): number {

@@ -40,6 +40,13 @@ const MAPS: { file: string; def: LevelDef }[] = [
 ];
 
 describe('shipped maps', () => {
+  it('offers Frog from menu level 8 onward', () => {
+    MAPS.forEach(({ def }, index) => {
+      expect(def.cards.includes('frog'), def.name).toBe(index >= 7);
+      expect(def.frogEnabled, def.name).toBe(index >= 7);
+    });
+  });
+
   for (const { file, def } of MAPS) {
     it(`${file} loads into a valid GameState`, () => {
       const s = levelToState(def);

@@ -2,8 +2,8 @@
   "name": "Ice Crossing",
   "level": 13,
   "mode": "write-program",
-  "cards": ["forward", "left", "right", "laser", "vault"],
-  "frogEnabled": false,
+  "cards": ["forward", "left", "right", "laser", "vault", "frog"],
+  "frogEnabled": true,
   "legendNote": "Vault over ice or melt it with the Laser. Can you find a shortcut by using both?",
   "minMoves": 24,
   "rows": [

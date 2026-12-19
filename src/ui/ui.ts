@@ -236,15 +236,18 @@ export class GameController {
     startMusic();
     sfx.cardPlace();
 
-    if (this.state.mode === 'write-program') {
-      if (this.editingFrog && card !== 'frog') {
+    if (this.editingFrog) {
+      if (card !== 'frog') {
         this.program.frogDef.push(card);
         this.renderFrogLine(true);
-      } else if (!this.editingFrog) {
-        this.program.add(card);
-        this.renderProgram(true);
-        if (!this.needsRewind) $('btn-run').classList.add('attention');
       }
+      return;
+    }
+
+    if (this.state.mode === 'write-program') {
+      this.program.add(card);
+      this.renderProgram(true);
+      if (!this.needsRewind) $('btn-run').classList.add('attention');
       return;
     }
 
@@ -259,6 +262,7 @@ export class GameController {
     this.setBusy(true);
     this.palette.setEnabled(false);
     for (const c of seq) {
+      this.program.recordStep(this.program.length - 1, c);
       const steps = applyCard(this.state, c);
       await this.world.animateSteps(steps, sfx);
       if (this.state.won || this.state.crashed) break;
@@ -311,6 +315,7 @@ export class GameController {
     }
     sfx.bug();
     this.program.cards.length = snap.programIndex;
+    this.program.rewindFrom(snap.programIndex);
     this.state = snap.state;
     this.renderProgram();
     this.setBusy(true);
@@ -362,6 +367,7 @@ export class GameController {
     // from. Chips marked "taken" are skipped — the turtle resumes where it
     // stopped (after a mid-run 🐞 interrupt).
     const flat = expandChips(this.program.cards, this.program.frogDef, this.takenCount);
+    this.program.rewindFrom(this.takenCount);
     if (flat.length === 0) {
       toast(text.done, 3000);
       sfx.boing();
@@ -380,6 +386,7 @@ export class GameController {
     for (const { card, chip } of flat) {
       if (this.abortRun) break;
       this.programLine.highlight(chip);
+      this.program.recordStep(chip, card);
       const steps = applyCard(this.state, card);
       await this.world.animateSteps(steps, sfx);
       this.programLine.markTaken(chip);
@@ -424,7 +431,9 @@ export class GameController {
     setUnlocked(this.levelIdx + 1);
     const moves = this.program.length + this.program.frogDef.length;
     const min = this.rawDef?.minMoves;
-    const grade = recordGrade(LEVELS[this.levelIdx].file, gradeFor(moves, min), moves).grade;
+    const bonus = this.program.frogBonus;
+    const grade = gradeFor(moves - bonus, min);
+    recordGrade(LEVELS[this.levelIdx].file, grade, moves);
     await wait(1600); // let confetti fly
     if (!this.won || $('hud').classList.contains('hidden')) return;
     $('btn-home').classList.remove('hidden');
@@ -433,11 +442,15 @@ export class GameController {
       this.state?.mode === 'write-program'
         ? text.coded
         : text.found;
+    const targetLabel = this.state?.cards.includes('frog') || grade === 'S' ? text.known : text.best;
+    const beatTarget = min !== undefined && moves < min;
+    const trophy = grade === 'A+' || grade === 'S' ? ' 🏆' : '';
     $('win-stats').innerHTML =
       `${text.moves}: <b>${moves}</b>` +
-      (min !== undefined ? ` &nbsp;•&nbsp; ${grade === 'S' ? text.known : text.best}: <b>${min}</b>` : '') +
+      (bonus ? ` 🐸 ${text.frogBonus}: <b>-${bonus}</b>` : '') +
+      (min !== undefined ? ` &nbsp;•&nbsp; ${targetLabel}: <b>${min}</b>` : '') +
       ` &nbsp;•&nbsp; ${text.grade}: <b class="grade-${grade.replace('+', 'plus')}">${grade}</b>` +
-      (grade === 'S' ? ` 🌟 ${text.record}` : grade === 'A+' ? ' 🏆' : '');
+      (beatTarget ? ` 🌟 ${text.record}` : trophy);
     $('btn-next-level').style.display = this.levelIdx + 1 < LEVELS.length ? '' : 'none';
     showScreen('screen-win');
   }
