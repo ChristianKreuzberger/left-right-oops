@@ -11,6 +11,7 @@ import { ensureAudio, toggleMuted } from '../audio/audio';
 import { startMusic } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { getCurrentVoice, setVoice, VOICES, speakTurtle } from '../audio/voices';
+import { initLanguage, text, translatedLevel } from './i18n';
 import { Palette } from './palette';
 import { ProgramLine } from './programLine';
 import {
@@ -63,6 +64,16 @@ export class GameController {
   }
 
   init(): void {
+    initLanguage(() => {
+      this.palette.translate();
+      if (!$('screen-levelselect').classList.contains('hidden')) {
+        this.goHome();
+      } else if (this.rawDef) {
+        this.renderLevelTitle();
+        if (!$('moves-intro').hasAttribute('open')) this.showHint();
+      }
+    });
+    this.palette.translate();
     const retry = $('btn-retry') as HTMLButtonElement;
     retry.addEventListener('click', async () => {
       retry.disabled = true;
@@ -77,7 +88,7 @@ export class GameController {
       if (!this.rawDef || this.levelIdx < FIRST_CODER || this.busy || this.won) return;
       const next = this.modePicker.value === 'easy' ? 'easy' : 'coder';
       if ((this.program.length || this.program.frogDef.length) &&
-          !window.confirm('Switch modes and restart this puzzle? Your cards will be cleared.')) {
+          !window.confirm(text.switchMode)) {
         this.modePicker.value = this.rawDef.mode === 'basic' ? 'easy' : 'coder';
         return;
       }
@@ -97,7 +108,7 @@ export class GameController {
       setVoice(next.id);
       $('btn-voice').textContent = next.icon;
       speakTurtle();
-      toast(`${next.icon} ${next.name} voice!`);
+      toast(`${next.icon} ${text.voice}: ${text[next.id]}`);
     });
     $('btn-voice').textContent = getCurrentVoice().icon;
     $('btn-frog-edit').addEventListener('click', () => this.toggleFrogEdit());
@@ -132,15 +143,26 @@ export class GameController {
       state.mode = mode;
       this.levelIdx = idx;
       this.rawDef = def;
-      this.startState(state, def.name);
+      this.startState(state);
     } catch (e) {
       console.error(e);
       if (!this.state && !isPlaytest()) showScreen('screen-retry');
-      else toast('😵 Level failed to load!');
+      else toast(text.failed);
     }
   }
 
-  private startState(state: GameState, name: string): void {
+  private renderLevelTitle(): void {
+    const level = LEVELS[this.levelIdx];
+    const local = translatedLevel(level);
+    $('level-title').textContent = `${level.icon} ${local?.name ?? local?.label ?? this.rawDef?.name}`;
+  }
+
+  private showHint(): void {
+    const note = translatedLevel(LEVELS[this.levelIdx])?.hint ?? this.rawDef?.legendNote;
+    if (note) toast(note, 3000);
+  }
+
+  private startState(state: GameState): void {
     this.state = state;
     this.program.clear();
     this.history.reset();
@@ -159,8 +181,9 @@ export class GameController {
     this.renderProgram();
     this.renderFrogLine();
 
-    $('level-title').textContent = `${LEVELS[this.levelIdx].icon} ${name}`;
+    this.renderLevelTitle();
     $('btn-home').classList.toggle('hidden', !canGoHome());
+    $('hud-language').classList.toggle('hidden', canGoHome());
     this.modePicker.classList.toggle('hidden', this.levelIdx < FIRST_CODER);
     this.modePicker.value = state.mode === 'basic' ? 'easy' : 'coder';
     $('btn-run').classList.toggle('hidden', state.mode !== 'write-program');
@@ -173,10 +196,6 @@ export class GameController {
     $('btn-frog-edit').textContent = '✏️';
     hideScreens();
     $('hud').classList.remove('hidden');
-    const note = this.rawDef?.legendNote;
-    const showHint = () => {
-      if (note) toast(note, 3000);
-    };
     const firstMoves = this.levelIdx === 0 && needsMovesIntro();
     if (firstMoves || (state.mode === 'write-program' && !hasSeenCoderIntro())) {
       const intro = $(firstMoves ? 'moves-intro' : 'coder-intro') as HTMLDialogElement;
@@ -184,11 +203,11 @@ export class GameController {
         if (firstMoves) markMovesSeen();
         else setDifficulty('coder');
         document.querySelector<HTMLButtonElement>('#palette .card-forward')?.focus();
-        showHint();
+        this.showHint();
       }, { once: true });
       intro.showModal();
     } else {
-      showHint();
+      this.showHint();
     }
   }
 
@@ -197,7 +216,7 @@ export class GameController {
     ensureAudio();
     sfx.cardPlace();
     try {
-      this.startState(levelToState(this.rawDef), this.rawDef.name);
+      this.startState(levelToState(this.rawDef));
     } catch (e) {
       console.error(e);
     }
@@ -267,7 +286,7 @@ export class GameController {
       if (this.needsRewind) {
         await this.rewind();
       } else {
-        toast('Write your program, then press ▶️ !');
+        toast(text.write);
         sfx.boing();
       }
       return;
@@ -276,7 +295,7 @@ export class GameController {
     // basic mode: undo last card
     const snap = this.history.popState();
     if (!snap) {
-      toast('Nothing to undo yet! 🐢');
+      toast(text.empty);
       sfx.boing();
       return;
     }
@@ -303,7 +322,7 @@ export class GameController {
     this.world.syncFromState(this.state);
     this.renderProgram();
     this.setBusy(false);
-    toast('All fixed! Try again 🐞');
+    toast(text.fixed);
   }
 
   // ---------- write-program run ----------
@@ -311,7 +330,7 @@ export class GameController {
   private async onRun(): Promise<void> {
     if (this.busy || !this.state || this.state.mode !== 'write-program' || this.won) return;
     if (this.program.length === 0) {
-      toast('Put some cards down first! 🃏');
+      toast(text.add);
       sfx.boing();
       return;
     }
@@ -334,7 +353,7 @@ export class GameController {
     // stopped (after a mid-run 🐞 interrupt).
     const flat = expandChips(this.program.cards, this.program.frogDef, this.takenCount);
     if (flat.length === 0) {
-      toast('All steps already ran! Add cards or press ↻', 3000);
+      toast(text.done, 3000);
       sfx.boing();
       return;
     }
@@ -371,7 +390,7 @@ export class GameController {
       this.takenCount = lastChip + 1;
       this.needsRewind = false;
       this.renderProgram();
-      toast('Stopped! ✓ steps are done — fix the rest and ▶️ again!', 3200);
+      toast(text.stopped, 3200);
     } else if (this.state.won) {
       void this.onWin();
     } else {
@@ -379,7 +398,7 @@ export class GameController {
       this.needsRewind = true;
       $('btn-bug').classList.add('attention');
       this.renderProgram();
-      toast('Almost! Press 🐞 to fix it!', 3000);
+      toast(text.almost, 3000);
     }
   }
 
@@ -397,15 +416,16 @@ export class GameController {
     await wait(1600); // let confetti fly
     if (!this.won || $('hud').classList.contains('hidden')) return;
     $('btn-home').classList.remove('hidden');
+    $('hud-language').classList.add('hidden');
     $('win-subtitle').textContent =
       this.state?.mode === 'write-program'
-        ? 'Your program worked! Great coding!'
-        : 'Your animal found the jewel!';
+        ? text.coded
+        : text.found;
     $('win-stats').innerHTML =
-      `Moves: <b>${moves}</b>` +
-      (min !== undefined ? ` &nbsp;•&nbsp; ${grade === 'S' ? 'Known best' : 'Best possible'}: <b>${min}</b>` : '') +
-      ` &nbsp;•&nbsp; Grade: <b class="grade-${grade.replace('+', 'plus')}">${grade}</b>` +
-      (grade === 'S' ? ' 🌟 New record!' : grade === 'A+' ? ' 🏆' : '');
+      `${text.moves}: <b>${moves}</b>` +
+      (min !== undefined ? ` &nbsp;•&nbsp; ${grade === 'S' ? text.known : text.best}: <b>${min}</b>` : '') +
+      ` &nbsp;•&nbsp; ${text.grade}: <b class="grade-${grade.replace('+', 'plus')}">${grade}</b>` +
+      (grade === 'S' ? ` 🌟 ${text.record}` : grade === 'A+' ? ' 🏆' : '');
     $('btn-next-level').style.display = this.levelIdx + 1 < LEVELS.length ? '' : 'none';
     showScreen('screen-win');
   }
@@ -447,7 +467,7 @@ export class GameController {
     $('btn-help').classList.toggle('on', this.showHelp);
     $('btn-help').setAttribute('aria-pressed', String(this.showHelp));
     this.refreshPreview();
-    toast(this.showHelp ? '💡 See where your cards go!' : '💡 Help is off', 1500);
+    toast(this.showHelp ? text.helpOn : text.helpOff, 1500);
   }
 
   private refreshPreview(): void {
@@ -491,6 +511,6 @@ export class GameController {
     $('frog-line-wrap').style.borderRadius = '14px';
     $('btn-frog-edit').textContent = this.editingFrog ? '✅' : '✏️';
     this.palette.setCardEnabled('frog', !this.editingFrog); // no frog-in-frog
-    toast(this.editingFrog ? 'Tap cards to teach the Frog! 🐸' : 'Back to main program!', 1500);
+    toast(this.editingFrog ? text.teach : text.back, 1500);
   }
 }

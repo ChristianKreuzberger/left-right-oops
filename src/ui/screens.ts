@@ -1,14 +1,10 @@
 /** DOM screens: level select, win screen, toast. */
 import { VOICES, getVoice, setVoice, speakTurtle } from '../audio/voices';
 import { Grade, betterGrade } from '../game/grades';
+import { read, save } from './storage';
+import { text, translatedLevel } from './i18n';
 
-export interface LevelEntry {
-  file: string;   // maps/<file>
-  icon: string;
-  label: string;
-}
-
-export const LEVELS: LevelEntry[] = [
+export const LEVELS = [
   { file: 'level-1-open.json',        icon: '🐢', label: 'First Steps' },
   { file: 'level-2-ice.json',         icon: '🧊', label: 'Ice Walls' },
   { file: 'level-3-laser.json',       icon: '⚡', label: 'Lasers' },
@@ -24,7 +20,8 @@ export const LEVELS: LevelEntry[] = [
   { file: 'level-12-loading-dock.json', icon: '🧲', label: 'Loading Dock' },
   { file: 'level-13-ice-crossing.json', icon: '🪽', label: 'Ice Crossing' },
   { file: 'level-14-double-lock.json', icon: '🔐', label: 'Double Lock' },
-];
+] as const;
+export type LevelEntry = typeof LEVELS[number];
 
 const PROGRESS_KEY = 'leftRightOops.unlocked';
 const MOVES_KEY = 'leftRightOops.movesSeen';
@@ -32,25 +29,6 @@ export const FIRST_CODER = 5;
 // First written on intro dismissal. Old global preferences don't apply.
 const DIFF_KEY = 'leftRightOops.level6PlusMode';
 const GRADES_KEY = 'leftRightOops.grades';
-
-const unsaved = new Map<string, string>();
-
-function read(key: string): string | null {
-  try {
-    return unsaved.get(key) ?? localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function save(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value);
-    unsaved.delete(key);
-  } catch {
-    unsaved.set(key, value);
-  }
-}
 
 /** Best result ever earned on a level. `moves` may be missing for stats
  *  recorded before move counts were tracked. */
@@ -117,14 +95,14 @@ export function setDifficulty(d: Difficulty): void {
 function renderDifficulty(container: HTMLElement): void {
   const label = document.createElement('strong');
   label.id = 'difficulty-label';
-  label.textContent = 'Play mode for levels 6+ only';
+  label.textContent = text.mode;
   const diff = document.createElement('div');
   diff.className = 'seg';
   diff.setAttribute('role', 'group');
   diff.setAttribute('aria-labelledby', label.id);
   const diffOpts: { d: Difficulty; icon: string; name: string; hint: string }[] = [
-    { d: 'easy', icon: '🐣', name: 'Easy', hint: 'animal moves after each card' },
-    { d: 'coder', icon: '🧠', name: 'Coder', hint: 'write all, then ▶️' },
+    { d: 'easy', icon: '🐣', name: text.easy, hint: text.easyHint },
+    { d: 'coder', icon: '🧠', name: text.coder, hint: text.coderHint },
   ];
   for (const o of diffOpts) {
     const b = document.createElement('button');
@@ -153,13 +131,13 @@ export function renderSettings(container: HTMLElement): void {
   vrow.className = 'voice-row';
   const vlabel = document.createElement('span');
   vlabel.className = 'voice-label';
-  vlabel.textContent = 'Animal voice:';
+  vlabel.textContent = `${text.voice}:`;
   vrow.appendChild(vlabel);
   for (const v of VOICES) {
     const b = document.createElement('button');
     b.className = 'voice-btn' + (getVoice() === v.id ? ' on' : '');
     b.textContent = v.icon;
-    b.title = v.name;
+    b.title = text[v.id];
     b.addEventListener('click', () => {
       setVoice(v.id);
       speakTurtle();
@@ -204,10 +182,10 @@ export function renderLevelSelect(
     b.innerHTML = `
       <span class="lvl-icon">${lvl.icon}</span>
       <span class="lvl-num">${i + 1}</span>
-      <span class="lvl-name">${lvl.label}</span>` +
+      <span class="lvl-name">${translatedLevel(lvl)?.label ?? lvl.label}</span>` +
       (stats
         ? `<span class="lvl-grade grade-${stats.grade.replace('+', 'plus')}">${stats.grade}</span>` +
-          (stats.moves !== undefined ? `<span class="lvl-moves">${stats.moves} cards</span>` : '')
+          (stats.moves !== undefined ? `<span class="lvl-moves">${stats.moves} ${stats.moves === 1 ? text.card : text.cards}</span>` : '')
         : '');
     if (i <= unlocked || unlockAll) {
       b.addEventListener('click', () => onPick(i));

@@ -2,9 +2,8 @@
 import { ensureAudio, getMaster, env, noiseBurst } from './audio';
 
 export interface TurtleVoice {
-  id: string;
+  id: 'robot' | 'kitty' | 'puppy' | 'froggy' | 'ducky';
   icon: string;
-  name: string;
   speak(): void;
 }
 
@@ -55,7 +54,6 @@ export const VOICES: TurtleVoice[] = [
   {
     id: 'robot',
     icon: '🤖',
-    name: 'Robot',
     // beep-beep-BOOP: cheerful ascending square arpeggio + tiny servo whirr
     speak() {
       const p = j();
@@ -68,7 +66,6 @@ export const VOICES: TurtleVoice[] = [
   {
     id: 'kitty',
     icon: '🐱',
-    name: 'Kitty',
     // mee-ooOW: rising sine then long vibrato fall + a soft second meow
     speak() {
       const p = j();
@@ -80,7 +77,6 @@ export const VOICES: TurtleVoice[] = [
   {
     id: 'puppy',
     icon: '🐶',
-    name: 'Puppy',
     // ruff-ruff-ruff: three punchy barks — sawtooth snap + breath noise
     speak() {
       const p = j();
@@ -97,7 +93,6 @@ export const VOICES: TurtleVoice[] = [
   {
     id: 'froggy',
     icon: '🐸',
-    name: 'Froggy',
     // griii-bit: long low croak, then a brighter "bit" — classic ribbit
     speak() {
       const p = j();
@@ -109,7 +104,6 @@ export const VOICES: TurtleVoice[] = [
   {
     id: 'ducky',
     icon: '🦆',
-    name: 'Ducky',
     // quaaack-quack: nasal descending honks with a breathy edge
     speak() {
       const p = j();

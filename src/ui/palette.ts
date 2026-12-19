@@ -1,13 +1,14 @@
 import { CardType } from '../game/types';
+import { text } from './i18n';
 
-export const CARD_INFO: Record<CardType, { icon: string; name: string; cls: string; hint?: string }> = {
-  forward: { icon: '⬆️', name: 'Forward', cls: 'card-forward' },
-  left:    { icon: '↩️', name: 'Left',    cls: 'card-left' },
-  right:   { icon: '↪️', name: 'Right',   cls: 'card-right' },
-  laser:   { icon: '⚡', name: 'Laser',   cls: 'card-laser' },
-  frog:    { icon: '🐸', name: 'Frog',    cls: 'card-frog' },
-  pull:    { icon: '🧲', name: 'Pull',    cls: 'card-pull', hint: 'Step back with the crate in front of you.' },
-  vault:   { icon: '🪽', name: 'Vault',   cls: 'card-vault', hint: 'Jump over one ice wall onto a clear square.' },
+export const CARD_INFO: Record<CardType, { icon: string; cls: string }> = {
+  forward: { icon: '⬆️', cls: 'card-forward' },
+  left:    { icon: '↩️', cls: 'card-left' },
+  right:   { icon: '↪️', cls: 'card-right' },
+  laser:   { icon: '⚡', cls: 'card-laser' },
+  frog:    { icon: '🐸', cls: 'card-frog' },
+  pull:    { icon: '🧲', cls: 'card-pull' },
+  vault:   { icon: '🪽', cls: 'card-vault' },
 };
 
 export class Palette {
@@ -23,12 +24,19 @@ export class Palette {
       const info = CARD_INFO[c];
       const b = document.createElement('button');
       b.className = `card-btn ${info.cls}`;
-      b.innerHTML = `${info.icon}<span class="card-name">${info.name}</span>`;
-      b.title = info.hint ? `${info.name}: ${info.hint}` : info.name;
+      b.innerHTML = `${info.icon}<span class="card-name"></span>`;
       b.style.display = 'none';
       b.addEventListener('click', () => onCard(c));
       container.appendChild(b);
       this.buttons.set(c, b);
+    }
+  }
+
+  translate(): void {
+    for (const [card, button] of this.buttons) {
+      const hint = card === 'pull' ? text.pullHint : card === 'vault' ? text.vaultHint : null;
+      button.querySelector('.card-name')!.textContent = text[card];
+      button.title = hint ? `${text[card]}: ${hint}` : text[card];
     }
   }
 
