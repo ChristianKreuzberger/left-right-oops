@@ -54,6 +54,10 @@ Both keep you facing the same way. Land on open ground, a puddle, or the
 pot of gold. If the required obstacle is missing or the landing is blocked, you
 stay put.
 
+After Fatal Bug, three [loop puzzles](levels/#puzzle-16) introduce
+[Repeat](cards/loop.md). One card repeats Forward until the way is blocked.
+Try the same program on the first two boards, then look for an early turn.
+
 Other commands:
 
 ```bash

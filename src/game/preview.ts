@@ -1,5 +1,4 @@
-import { applyCard } from './engine';
-import { expandChips } from './program';
+import { expandChips, playCard } from './program';
 import { CardType, GameState, StepResult, TurtleState, cloneState } from './types';
 
 /** One step the program would take, tagged with the chip that causes it. */
@@ -30,7 +29,9 @@ export function previewProgram(
   const start = { ...s.turtle };
   const steps: PreviewStep[] = [];
   for (const { card, chip } of expandChips(cards, frogDef, from)) {
-    for (const step of applyCard(s, card)) steps.push({ chip, step });
+    for (const beat of playCard(s, card)) {
+      for (const step of beat.steps) steps.push({ chip, step });
+    }
     if (s.won || s.crashed) break;
   }
   return { start, steps, end: { ...s.turtle }, won: s.won };

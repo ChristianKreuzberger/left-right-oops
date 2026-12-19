@@ -9,7 +9,7 @@ export const DIRS: readonly { dr: number; dc: number }[] = [
   { dr: 0, dc: -1 }, // 3 W
 ];
 
-export type CardType = 'forward' | 'left' | 'right' | 'laser' | 'frog' | 'pull' | 'vault';
+export type CardType = 'forward' | 'left' | 'right' | 'laser' | 'frog' | 'pull' | 'vault' | 'loop';
 
 export type Cell =
   | { kind: 'empty' }

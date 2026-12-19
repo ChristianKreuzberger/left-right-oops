@@ -1,10 +1,31 @@
 import { CardType, DIRS, GameState, StepResult, inBounds } from './types';
 
+/** Look ahead without moving. A loop can stop without playing a bump. */
+export function planForward({ turtle, grid }: GameState) {
+  const { dr, dc } = DIRS[turtle.dir];
+  const from = { row: turtle.row, col: turtle.col };
+  const to = { row: from.row + dr, col: from.col + dc };
+  if (!inBounds(to.row, to.col)) return { type: 'blocked', reason: 'edge', at: to } as const;
+  const cell = grid[to.row][to.col];
+  if (cell.kind === 'stone' || cell.kind === 'ice') {
+    return { type: 'blocked', reason: 'wall', at: to } as const;
+  }
+  if (cell.kind === 'crate') {
+    const crateTo = { row: to.row + dr, col: to.col + dc };
+    const far = grid[crateTo.row]?.[crateTo.col];
+    if (far?.kind !== 'empty' && far?.kind !== 'puddle') {
+      return { type: 'blocked', reason: 'crate-blocked', at: to } as const;
+    }
+    return { type: 'push', crateFrom: to, crateTo, from, to } as const;
+  }
+  return { type: 'move', from, to } as const;
+}
+
 /**
  * Apply one card to the state (mutates `state`) and return the atomic
  * StepResults for the animator. Pure rules — no rendering, no I/O.
  *
- * 'frog' is never handled here; program.ts expands it before execution.
+ * program.ts handles Frog and Loop before execution.
  */
 export function applyCard(state: GameState, card: CardType): StepResult[] {
   if (state.crashed || state.won) return [];
@@ -24,52 +45,15 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
       break;
     }
     case 'forward': {
-      const nr = t.row + dr;
-      const nc = t.col + dc;
-      const from = { row: t.row, col: t.col };
-      const to = { row: nr, col: nc };
-
-      if (!inBounds(nr, nc)) {
-        steps.push({ type: 'blocked', reason: 'edge', at: to });
-        break;
+      const step = planForward(state);
+      steps.push(step);
+      if (step.type === 'blocked') break;
+      if (step.type === 'push') {
+        state.grid[step.crateTo.row][step.crateTo.col] = { kind: 'crate' };
+        state.grid[step.to.row][step.to.col] = { kind: 'empty' };
       }
-      const cell = state.grid[nr][nc];
-      switch (cell.kind) {
-        case 'stone':
-        case 'ice':
-          steps.push({ type: 'blocked', reason: 'wall', at: to });
-          break;
-        case 'crate': {
-          // Push one square if the far cell is in-bounds empty/puddle.
-          const fr = nr + dr;
-          const fc = nc + dc;
-          if (!inBounds(fr, fc)) {
-            steps.push({ type: 'blocked', reason: 'crate-blocked', at: to });
-            break;
-          }
-          const far = state.grid[fr][fc];
-          if (far.kind === 'empty' || far.kind === 'puddle') {
-            state.grid[fr][fc] = { kind: 'crate' };
-            state.grid[nr][nc] = { kind: 'empty' };
-            t.row = nr;
-            t.col = nc;
-            steps.push({ type: 'push', crateFrom: to, crateTo: { row: fr, col: fc }, from, to });
-          } else {
-            // Crates cannot cover the gold or spikes.
-            steps.push({ type: 'blocked', reason: 'crate-blocked', at: to });
-          }
-          break;
-        }
-        case 'jewel':
-        case 'spikes':
-        case 'empty':
-        case 'puddle': {
-          t.row = nr;
-          t.col = nc;
-          steps.push({ type: 'move', from, to });
-          break;
-        }
-      }
+      t.row = step.to.row;
+      t.col = step.to.col;
       break;
     }
     case 'pull':
@@ -119,7 +103,8 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
       break;
     }
     case 'frog':
-      throw new Error('engine.applyCard: "frog" must be expanded by program.ts first.');
+    case 'loop':
+      throw new Error(`engine.applyCard: "${card}" must be expanded by program.ts first.`);
   }
   // Forward, Pull and Vault all resolve the tile under the player after moving.
   const tile = state.grid[t.row][t.col].kind;
