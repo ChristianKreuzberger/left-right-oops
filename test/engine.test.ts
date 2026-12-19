@@ -116,7 +116,7 @@ describe('engine: forward', () => {
     expect(steps[0].type).toBe('move');
     steps = applyCard(s2, 'forward'); // into ice (1,2)
     expect(steps[0]).toMatchObject({ type: 'blocked', reason: 'wall' });
-    steps = applyCard(s2, 'forward'); // still ice
+    applyCard(s2, 'forward'); // still ice
     expect(s2.turtle.col).toBe(1);
     // stone
     const s3 = makeState([
