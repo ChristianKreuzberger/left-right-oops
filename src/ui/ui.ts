@@ -304,9 +304,9 @@ export class GameController {
     const chip = this.program.length - 1;
     this.history.push(this.state, chip);
     this.setBusy(true);
-    if (card === 'loop') this.programLine.highlight(chip);
-    for (const { card: c } of expandChips([card], this.program.frogDef)) {
-      await this.animateCard(c, chip);
+    if (card === 'loop' || card === 'frog') this.programLine.highlight(chip);
+    for (const { card: c, frogIndex } of expandChips([card], this.program.frogDef)) {
+      await this.animateCard(c, chip, frogIndex);
       if (this.state.won || this.state.crashed) break;
     }
     this.programLine.clearHighlight();
@@ -315,8 +315,9 @@ export class GameController {
     else if (this.state.won) void this.onWin();
   }
 
-  private async animateCard(card: CardType, chip: number): Promise<void> {
+  private async animateCard(card: CardType, chip: number, frogIndex?: number): Promise<void> {
     if (!this.state) return;
+    if (frogIndex !== undefined) this.frogLine.highlight(frogIndex);
     this.program.recordStep(chip, card);
     for (const { steps, check } of playCard(this.state, card)) {
       if (check) {
@@ -326,6 +327,7 @@ export class GameController {
       await this.world.animateSteps(steps, sfx, this.state);
       if (this.abortRun) break;
     }
+    if (frogIndex !== undefined) this.frogLine.clearHighlight();
   }
 
   private onCrash(): void {
@@ -437,11 +439,13 @@ export class GameController {
     this.refreshPreview();
 
     let lastChip = this.takenCount - 1;
-    for (const { card, chip } of flat) {
+    for (const [i, { card, chip, frogIndex }] of flat.entries()) {
       if (this.abortRun) break;
       this.programLine.highlight(chip);
-      await this.animateCard(card, chip);
-      this.programLine.markTaken(chip);
+      await this.animateCard(card, chip, frogIndex);
+      if (flat[i + 1]?.chip !== chip || this.state.won || this.state.crashed) {
+        this.programLine.markTaken(chip);
+      }
       lastChip = chip;
       if (this.state.won || this.state.crashed) break;
       if (this.abortRun) break;

@@ -100,6 +100,7 @@ export function expand(cards: CardType[], frogDef: CardType[]): CardType[] {
 export interface ChipCard {
   card: CardType;
   chip: number;
+  frogIndex?: number;
 }
 
 /**
@@ -107,11 +108,16 @@ export interface ChipCard {
  * skips the first `from` chips — those already ran before a 🐞 interrupt.
  */
 export function expandChips(cards: CardType[], frogDef: CardType[], from = 0): ChipCard[] {
-  const cleanDef = frogDef.filter(canTeach);
   const out: ChipCard[] = [];
   cards.forEach((c, chip) => {
     if (chip < from) return;
-    for (const card of c === 'frog' ? cleanDef : [c]) out.push({ card, chip });
+    if (c === 'frog') {
+      frogDef.forEach((card, frogIndex) => {
+        if (canTeach(card)) out.push({ card, chip, frogIndex });
+      });
+    } else {
+      out.push({ card: c, chip });
+    }
   });
   return out;
 }
