@@ -52,18 +52,15 @@ html, body {
 
 #program-area { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 #program-line, #frog-line {
-  display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
-  min-height: 46px; padding: 5px 10px;
+  display: flex; gap: 6px;
+  min-height: 58px; padding: 7px 10px;
   background: rgba(255,255,255,.45); border-radius: 16px;
   max-width: 100%;
-}
-#program-line-wrap, #frog-line-wrap { display: flex; align-items: center; gap: 6px; max-width: 100%; }
-#program-line {
-  flex-wrap: nowrap; justify-content: flex-start;
-  overflow-x: auto; pointer-events: auto; padding-block: 7px;
+  overflow-x: auto; pointer-events: auto;
   scrollbar-width: thin;
 }
-#program-line .chip { flex-shrink: 0; }
+#program-line-wrap, #frog-line-wrap { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+.chip, .small-btn, #frog-label { flex-shrink: 0; }
 #frog-label { font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
 
 .chip {
@@ -102,6 +99,7 @@ html, body {
 
 #palette { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .card-btn {
+  padding-bottom: 11px;
   width: 74px; height: 74px; border: none; border-radius: 20px;
   font-size: 38px; cursor: pointer; position: relative;
   box-shadow: 0 6px 0 rgba(0,0,0,.22);
@@ -152,7 +150,8 @@ html, body {
 /* ---------- Screens ---------- */
 .screen {
   position: fixed; inset: 0; z-index: 10;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  overflow-y: auto;
   gap: 20px; padding: 20px;
   background: linear-gradient(180deg, rgba(120,190,255,.88), rgba(150,230,170,.88));
   backdrop-filter: blur(3px);
@@ -165,8 +164,7 @@ html, body {
 .subtitle { font-size: clamp(16px, 3.5vw, 26px); font-weight: 700; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); text-align: center; }
 .hint { font-size: 15px; color: #ffffffd9; }
 
-#screen-levelselect { overflow-y: auto; justify-content: safe center; }
-#screen-levelselect > * { flex-shrink: 0; }
+.screen > * { flex-shrink: 0; max-width: 100%; }
 #level-buttons { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; max-width: 700px; }
 
 /* ---------- Settings (difficulty + turtle voice) ---------- */
@@ -201,9 +199,9 @@ html, body {
 .voice-btn.on { background: #fff; border-color: var(--blue); }
 
 .level-btn {
-  width: 108px; height: 118px; border: none; border-radius: 24px;
+  width: 108px; min-height: 124px; padding: 5px 0 21px; border-radius: 24px;
   cursor: pointer; position: relative;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.1;
   font-family: inherit;
   background: linear-gradient(160deg, #ffffff, #eaf4ff);
   box-shadow: 0 7px 0 rgba(0,0,0,.2);
@@ -211,8 +209,8 @@ html, body {
   border: 4px solid #fff;
 }
 .level-btn:active { transform: translateY(5px); }
-.level-btn .lvl-num { font-size: 34px; font-weight: 900; color: var(--ink); }
-.level-btn .lvl-icon { font-size: 30px; }
+.level-btn .lvl-num { font-size: 28px; font-weight: 900; color: var(--ink); }
+.level-btn .lvl-icon { font-size: 26px; }
 .level-btn .lvl-name { font-size: 11px; font-weight: 700; color: #777; padding: 0 4px; text-align: center; }
 .level-btn.locked { filter: grayscale(.85) brightness(.85); }
 .level-btn.locked::after { content: '🔒'; position: absolute; top: 4px; right: 8px; font-size: 20px; }
@@ -252,7 +250,7 @@ html, body {
 
 /* ---------- Toast ---------- */
 #toast {
-  position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+  position: fixed; top: calc(var(--hud-top, 76px) + 4px); left: 50%; transform: translateX(-50%);
   z-index: 20; padding: 14px 28px;
   background: #fff; border-radius: 20px;
   font-size: 22px; font-weight: 800; color: var(--ink);
@@ -263,8 +261,35 @@ html, body {
 @keyframes toast-in { 0% { transform: translateX(-50%) scale(.5); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
 
 /* Smaller screens */
-@media (max-width: 560px) {
-  .card-btn, .action-btn { width: 60px; height: 60px; font-size: 30px; }
+@media (max-width: 680px), (max-height: 540px) {
+  #top-bar { padding: 8px; gap: 5px; }
+  .hud-btn { width: 44px; height: 44px; font-size: 23px; border-radius: 14px; }
+  #level-title { font-size: clamp(14px, 4vw, 19px); line-height: 1.2; overflow-wrap: anywhere; }
+  #toast { font-size: 15px; padding: 8px 12px; border-radius: 14px; }
+  #bottom-bar { padding: 6px 6px 12px; gap: 6px; }
+  #controls-row, #palette { gap: 4px; }
+  #palette { min-width: 0; flex-wrap: nowrap; }
+  .card-btn, .action-btn {
+    width: clamp(44px, 15vw, 62px); height: clamp(52px, 15vw, 62px);
+    font-size: clamp(22px, 6vw, 30px); border-width: 2px;
+  }
+  .card-btn { min-width: 0; border-radius: 13px; }
+  .card-btn .card-name { font-size: clamp(8px, 2.3vw, 10px); bottom: 2px; }
+  .action-btn { flex-shrink: 0; width: clamp(40px, 12vw, 60px); }
+  #program-line, #frog-line { min-height: 52px; }
   .chip { width: 38px; height: 38px; font-size: 20px; }
-  .level-btn { width: 88px; height: 100px; }
+  .screen { gap: 16px; padding: 16px 10px; }
+  .game-title { font-size: clamp(28px, 8.6vw, 48px); }
+  .seg-btn { padding: 7px; font-size: 17px; }
+  .voice-label { width: 100%; text-align: center; }
+  .voice-btn { width: 44px; height: 44px; font-size: 24px; }
+  #level-buttons { width: 100%; gap: 14px 8px; }
+  .level-btn { width: min(108px, (100% - 16px) / 3); min-height: 116px; }
+  .level-btn .lvl-num { font-size: 23px; }
+  .level-btn .lvl-icon { font-size: 23px; }
+  .level-btn:is(.locked, .mastered)::after { right: 3px; font-size: 16px; }
+  .level-btn.done::before { left: 3px; font-size: 16px; }
+  .lvl-grade { right: 4px; }
+  .lvl-moves { left: 4px; }
+  .big-btn { font-size: 20px; padding: 12px 24px; }
 }
