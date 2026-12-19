@@ -22,7 +22,7 @@ const copy = {
     play: 'Try one card at a time or write the whole program first. Read left to right. Stop at the gold. If blocked, fix your program and try again.',
     walls: 'Stone and ice block your way. Push a crate by walking into it if the next square is free (not gold).',
     laser: 'Remove the ice one square ahead. The square is now open.',
-    frog: 'Write a sequence without Frog on the Frog line. Replay it for every G. Count the sequence once plus your main program.',
+    frog: 'Write a sequence without Frog. Replay it for every G. Count the sequence once plus your program. If this saves cards, subtract 1 for grading.',
     cover: 'Cover melted ice and old crate positions with blank tiles.',
   },
   de: {
@@ -34,7 +34,7 @@ const copy = {
     play: 'Spiele Karte für Karte oder schreibe zuerst das ganze Programm. Lies von links nach rechts. Beim Gold bist du am Ziel. Stecken geblieben? Verbessere dein Programm und versuche es erneut.',
     walls: 'Stein und Eis blockieren den Weg. Laufe gegen eine Kiste, um sie auf ein freies Feld zu schieben (nicht auf Gold).',
     laser: 'Entferne das Eis direkt vor dir. Das Feld ist jetzt frei.',
-    frog: 'Schreibe eine Folge ohne Frosch in die Froschzeile. Wiederhole sie bei jedem G. Zähle die Folge einmal zum Hauptprogramm dazu.',
+    frog: 'Schreibe eine Folge ohne Frosch. Wiederhole sie bei jedem G. Zähle die Folge einmal zum Programm dazu. Sparst du so Karten, ziehe für die Note 1 ab.',
     cover: 'Decke geschmolzenes Eis und alte Kistenplätze mit leeren Plättchen ab.',
   },
   it: {
@@ -46,7 +46,7 @@ const copy = {
     play: 'Prova una carta alla volta o scrivi prima tutto il programma. Leggi da sinistra a destra. Fermati quando raggiungi l’oro. Se ti blocchi, correggi il programma e riprova.',
     walls: 'Pietra e ghiaccio bloccano il passo. Avanza contro una cassa per spingerla su una casella libera (non sull’oro).',
     laser: 'Togli il ghiaccio subito davanti a te. Ora la casella è libera.',
-    frog: 'Scrivi una sequenza senza Rana sulla riga della Rana. Ripetila per ogni G. Conta la sequenza una sola volta oltre al programma principale.',
+    frog: 'Scrivi una sequenza senza Rana. Ripetila per ogni G. Aggiungila una sola volta al programma. Se risparmi carte, sottrai 1 per il voto.',
     cover: 'Copri il ghiaccio sciolto e le vecchie posizioni delle casse con tessere bianche.',
   },
 };
@@ -83,7 +83,7 @@ function sheet(board, i, lang) {
     <aside>${cards.map(k => `<span><b>${codes[k]}</b>${m[k]}</span>`).join('')}</aside>
     <header>${t.program}<span>${cards.includes('frog') ? m.known : m.best}: ${target}</span></header>
     ${cards.includes('frog') ? `<footer>${m.frog} =</footer>` : ''}
-    <article>${'<div></div>'.repeat(cards.includes('frog') ? 32 : 48)}</article>
+    <article>${'<div></div>'.repeat(48)}</article>
   </section>`;
 }
 

@@ -2,8 +2,8 @@
   "name": "Fatal Bug",
   "level": 15,
   "mode": "write-program",
-  "cards": ["forward", "left", "right", "vault"],
-  "frogEnabled": false,
+  "cards": ["forward", "left", "right", "vault", "frog"],
+  "frogEnabled": true,
   "minMoves": 29,
   "legendNote": "Spikes crash your program! Check where you land after each Vault.",
   "rows": [

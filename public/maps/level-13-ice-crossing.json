@@ -2,8 +2,8 @@
   "name": "Ice Crossing",
   "level": 13,
   "mode": "write-program",
-  "cards": ["forward", "left", "right", "vault"],
-  "frogEnabled": false,
+  "cards": ["forward", "left", "right", "vault", "frog"],
+  "frogEnabled": true,
   "legendNote": "Vault over one ice wall onto a clear square. You can jump the same wall twice!",
   "minMoves": 32,
   "rows": [
