@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { makeBunny, makeRobot, makeRocket } from './friends';
+import { makeBunny, makeRacer, makeRobot, makeRocket, makeTeddy } from './friends';
 import { ball, type Model } from './model';
 import { makeTurtle } from './turtle';
 
@@ -126,6 +126,8 @@ export const characters = {
   bunny: { make: makeBunny, lift: 0.55 },
   robot: { make: makeRobot, lift: 0.035 },
   rocket: { make: makeRocket, lift: 0.13 },
+  racer: { make: makeRacer, lift: 0 },
+  teddy: { make: makeTeddy, lift: 0.055 },
 };
 export type Character = keyof typeof characters;
 

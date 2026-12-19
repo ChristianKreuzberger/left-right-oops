@@ -82,6 +82,16 @@ const voices: Record<Character, (pitch: number) => void> = {
     vox('sawtooth', 85 * p, 240 * p, 0.25, 0.085);
     vox('sine', 350 * p, 1250 * p, 0.32, 0.12, 0.035);
   },
+  racer(p) {
+    vox('sawtooth', 92 * p, 252 * p, 0.21, 0.13, 0, 32, 9);
+    vox('triangle', 210 * p, 112 * p, 0.16, 0.16, 0.16, 23, 11);
+    noiseBurst(0.12, 0.07, 'bandpass', 3100, 1350, 0.17);
+  },
+  teddy(p) {
+    vox('sine', 296 * p, 402 * p, 0.16, 0.21, 0, 8, 18);
+    vox('triangle', 369 * p, 235 * p, 0.23, 0.16, 0.13, 9, 16);
+    vox('sine', 184 * p, 119 * p, 0.21, 0.1, 0.14);
+  },
 };
 
 export function speak(id: Character): void {

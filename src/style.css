@@ -199,7 +199,7 @@ html, body {
   background: var(--yellow); color: var(--ink); border-radius: 8px;
   font: bold 15px/17px sans-serif; width: 20px;
 }
-#characters { width: min(700px, 95vw); padding: clamp(10px, 3vw, 24px); }
+#characters { width: min(565px, 95vw); padding: clamp(10px, 3vw, 24px); }
 #characters::backdrop { background: #1725428c; backdrop-filter: blur(5px); }
 #character-title { padding: 0 36px; font-size: clamp(19px, 4vw, 27px); }
 #characters form button {
@@ -212,12 +212,15 @@ html, body {
   gap: 14px 10px; margin: 18px 0 6px;
 }
 #character-options button {
-  position: relative; width: calc(25% - 8px); padding: 2px 0 9px;
+  position: relative; width: calc(33.33% - 7px); padding: 2px 0 9px;
   border: 3px solid white; border-radius: 19px; background: radial-gradient(ellipse at 50% 35%, white, #cce9ff 80%);
   box-shadow: 0 4px 0 #bdd9ed; color: var(--ink); cursor: pointer;
   font: inherit; font-size: clamp(12px, 3vw, 16px); font-weight: 800;
 }
-#character-options img { display: block; width: 100%; filter: drop-shadow(0 4px 2px #27324e29); }
+#character-options img {
+  display: block; width: min(100%, max(48px, 31dvh - 86px)); margin: auto;
+  filter: drop-shadow(0 4px 2px #27324e29);
+}
 #character-options button:hover { background: white; }
 #character-options button[aria-pressed=true] {
   background: #fff3bd; border-color: var(--yellow); box-shadow: 0 4px 0 #edab28;
@@ -226,11 +229,11 @@ html, body {
   content: '✓' / ''; position: absolute; top: -6px; right: -5px;
   width: 24px; line-height: 24px; border-radius: 50%; background: var(--yellow);
 }
-@media (max-width: 440px) {
-  #character-options button { width: calc(33.33% - 7px); }
-}
-@media (max-height: 440px) {
-  #character-options img { width: min(100%, 21vh); margin: auto; }
+@media (max-height: 510px) and (min-width: 480px) {
+  #characters { width: min(690px, 95vw); padding: 10px; }
+  #character-options { margin-top: 10px; gap: 9px 6px; }
+  #character-options button { width: calc(20% - 5px); font-size: 12px; padding-bottom: 4px; }
+  #character-options img { width: min(100%, 22dvh); }
 }
 .moves-demo, .coder-demo { font-size: 24px; }
 .moves-demo span, .coder-demo span {

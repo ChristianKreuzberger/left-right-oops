@@ -11,7 +11,7 @@ try {
   await page.waitForSelector('#characters[open]');
   assert.equal(await page.isVisible('#moves-intro'), false);
   assert.equal(await selected.getAttribute('value'), 'turtle');
-  assert.equal(await page.locator('#character-options button').count(), 7);
+  assert.equal(await page.locator('#character-options button').count(), 9);
   await capture(page, 'characters');
   await page.click('#character-options [value=monster]');
   await page.waitForSelector('#moves-intro');
@@ -19,7 +19,7 @@ try {
   await page.click('#moves-intro button');
 
   // Switch between moves on the nine-card shortest route, including after turning.
-  const choices = ['monster', 'duck', 'smiley', 'bunny', 'robot', 'rocket', 'turtle', 'duck', 'monster'];
+  const choices = ['monster', 'duck', 'smiley', 'bunny', 'robot', 'rocket', 'turtle', 'racer', 'teddy'];
   for (const [i, id] of choices.entries()) {
     if (i > 0) {
       await page.click('#btn-character');
@@ -33,7 +33,7 @@ try {
   assert.equal(await page.locator('#win-stats b').first().textContent(), '9');
   await page.reload();
   await page.waitForSelector('#characters[open]');
-  assert.equal(await selected.getAttribute('value'), 'monster');
+  assert.equal(await selected.getAttribute('value'), 'teddy');
   await page.keyboard.press('Enter');
   await page.click('#btn-reset');
   assert.equal(await page.isVisible('#characters'), false);

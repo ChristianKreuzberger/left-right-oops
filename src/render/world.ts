@@ -22,6 +22,8 @@ const portraitFraming: Record<Character, [height: number, degrees: number, zoom:
   bunny: [0.48, 24, 0.96],
   robot: [0.42, 28, 1.12],
   rocket: [0.32, 54, 0.96],
+  racer: [0.25, 43, 1.02],
+  teddy: [0.49, 17, 0.99],
 };
 
 /**
@@ -39,6 +41,19 @@ export class World {
   private smoke = new SmokeTrail();
   private progress = 0;
   private victory = 0;
+  private tracks = Array.from({ length: 6 }, () => {
+    const pair = new THREE.Group();
+    const material = new THREE.MeshBasicMaterial({ color: 0x302738, transparent: true, depthWrite: false });
+    const strip = new THREE.PlaneGeometry(0.115, 1);
+    for (const x of [-0.321, 0.321]) {
+      const mark = new THREE.Mesh(strip, material);
+      mark.rotation.x = -Math.PI / 2;
+      mark.position.set(x, 0.015, 0.5);
+      pair.add(mark);
+    }
+    pair.visible = false;
+    return { pair, material };
+  });
   private slime = Array.from({ length: 6 }, () => {
     const drop = new THREE.Group();
     ball(drop, 0xff964b, 0, 0.016, 0, 0.22, 0.015, 0.156);
@@ -60,6 +75,7 @@ export class World {
     });
     scene.add(this.dynamic);
     scene.add(this.turtle, this.compass, this.smoke, ...this.slime);
+    for (const { pair } of this.tracks) scene.add(pair);
     scene.add(this.preview.group);
     this.particles = new ParticleSystem(scene);
   }
@@ -69,8 +85,13 @@ export class World {
     const player = this.players.get(id)!;
     this.turtle.clear().add(player.body);
     this.preview.setPlayer(player.body);
+    this.clearTrails();
+  }
+
+  private clearTrails(): void {
     this.smoke.clearTrail();
     for (const drop of this.slime) drop.visible = false;
+    for (const { pair } of this.tracks) pair.visible = false;
   }
 
   /** Render the picker once, before any models are attached to the board. */
@@ -107,9 +128,8 @@ export class World {
 
   /** (Re)build all dynamic objects from a state — used on load, reset, undo, rewind. */
   syncFromState(state: GameState): void {
-    this.smoke.clearTrail();
+    this.clearTrails();
     this.compass.visible = true;
-    for (const drop of this.slime) drop.visible = false;
     this.dynamic.clear();
     this.objects.clear();
     this.jewel = null;
@@ -290,6 +310,16 @@ export class World {
   }
 
   private async hopTo(a: THREE.Vector3, b: THREE.Vector3, ms: number, height = characters[this.character].lift): Promise<void> {
+    // Anchor the tracks at the trailing axle. Vaulting leaves no marks in midair.
+    const track = this.character === 'racer' && height === 0 ? this.tracks.shift() : undefined;
+    if (track) {
+      this.tracks.push(track);
+      track.pair.position.copy(a).lerp(b, -0.28);
+      track.pair.lookAt(b);
+      track.pair.scale.z = 0;
+      track.pair.visible = true;
+      track.material.opacity = 0.55;
+    }
     if (this.character === 'monster') {
       const drop = this.slime.shift()!;
       this.slime.push(drop);
@@ -300,6 +330,7 @@ export class World {
     }
     await tween(ms, ease.inOutQuad, (t) => {
       this.progress = t;
+      if (track) track.pair.scale.z = t;
       this.turtle.position.lerpVectors(a, b, t);
       this.turtle.position.y = Math.sin(t * Math.PI) * height;
     });
@@ -337,6 +368,11 @@ export class World {
     const model = this.players.get(this.character)!;
     model.animate(t, this.progress, this.victory);
     this.smoke.update(dt, t, this.progress || this.victory ? model.nozzle : undefined);
+    for (const { pair, material } of this.tracks) {
+      if (!pair.visible) continue;
+      material.opacity -= dt * 0.2;
+      pair.visible = material.opacity > 0;
+    }
     for (const drop of this.slime) {
       if (!drop.visible) continue;
       drop.scale.setScalar(drop.scale.x - dt / 3);
