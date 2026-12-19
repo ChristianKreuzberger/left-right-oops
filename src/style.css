@@ -245,6 +245,13 @@ html, body {
 }
 
 /* ---------- Settings (difficulty + turtle voice) ---------- */
+.language {
+  border: 2px solid white; border-radius: 14px; padding: 8px 12px;
+  background: #ffffffd9; color: var(--ink); font: inherit; font-weight: 800;
+  cursor: pointer;
+}
+#hud-language { width: auto; font-size: 15px; padding: 0 4px; }
+#intro-language { margin-bottom: 12px; border-color: var(--blue); }
 #settings-row { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .seg { display: flex; gap: 10px; }
 .seg-btn {
