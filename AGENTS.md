@@ -33,6 +33,8 @@ implementation** (Vite + TypeScript + Three.js).
 - `src/game/` — **pure** game engine. No Three.js or DOM imports allowed
   here; `engine.applyCard(state, card)` returns `StepResult[]` for the
   animator. Map files are validated by `mapLoader.levelToState`.
+  `preview.previewProgram` dry-runs a program on a cloned state for the
+  Coder-mode 💡 help (drawn by `src/render/preview.ts`).
 - `src/render/` — Three.js scene, board/turtle/obstacle meshes
   (procedural primitives + CanvasTextures), tween animation, particles.
 - `src/audio/` — WebAudio only: chiptune loop scheduler + synthesized

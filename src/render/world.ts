@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { GameState, Pos, StepResult } from '../game/types';
+import type { ProgramPreview } from '../game/preview';
 import { cellToWorld } from './scene';
 import { buildBoard } from './board';
 import { makeTurtle, dirToYaw } from './turtle';
 import { makeCrate, makeIceWall, makeJewel, makePuddle, makeStoneWall } from './obstacles';
 import { ParticleSystem, makeLaserBeam } from './effects';
+import { PreviewLayer } from './preview';
 import { ease, lerpAngle, tween, wait } from './anim';
 import type { Sfx } from '../audio/sfx';
 
@@ -22,6 +24,7 @@ export class World {
   private jewel: THREE.Group | null = null;
   private particles: ParticleSystem;
   private clouds: THREE.Object3D[] = [];
+  private preview = new PreviewLayer();
   animating = false;
 
   constructor(private scene: THREE.Scene) {
@@ -32,6 +35,7 @@ export class World {
     scene.add(this.dynamic);
     this.turtle = makeTurtle();
     scene.add(this.turtle);
+    scene.add(this.preview.group);
     this.particles = new ParticleSystem(scene);
   }
 
@@ -70,6 +74,11 @@ export class World {
     this.turtle.rotation.y = dirToYaw(state.turtle.dir);
     this.turtle.scale.setScalar(1);
     this.turtle.visible = true;
+  }
+
+  /** Coder-mode help: draw where the program would take the turtle; null hides it. */
+  showPreview(preview: ProgramPreview | null, showGhost = true): void {
+    this.preview.show(preview, showGhost);
   }
 
   /** Sequentially animate a list of StepResults (the state is already updated). */
