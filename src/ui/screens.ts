@@ -27,25 +27,42 @@ const PROGRESS_KEY = 'robotTurtles.unlocked';
 const DIFF_KEY = 'robotTurtles.difficulty';
 const GRADES_KEY = 'robotTurtles.grades';
 
-function readGrades(): Record<string, Grade> {
+/** Best result ever earned on a level. `moves` may be missing for stats
+ *  recorded before move counts were tracked. */
+export interface LevelStats {
+  grade: Grade;
+  moves?: number;
+}
+
+function readStats(): Record<string, LevelStats> {
   try {
-    return JSON.parse(localStorage.getItem(GRADES_KEY) ?? '{}') as Record<string, Grade>;
+    const raw = JSON.parse(localStorage.getItem(GRADES_KEY) ?? '{}') as Record<string, LevelStats | Grade>;
+    const stats: Record<string, LevelStats> = {};
+    for (const [file, v] of Object.entries(raw)) {
+      stats[file] = typeof v === 'string' ? { grade: v } : v;
+    }
+    return stats;
   } catch {
     return {};
   }
 }
 
-export function getGrade(file: string): Grade | null {
-  return readGrades()[file] ?? null;
+export function getStats(file: string): LevelStats | null {
+  return readStats()[file] ?? null;
 }
 
-/** Record a finished run; keeps the best grade ever earned for the level. */
-export function recordGrade(file: string, grade: Grade): Grade {
-  const grades = readGrades();
-  const best = grades[file] ? betterGrade(grades[file], grade) : grade;
-  grades[file] = best;
+/** Record a finished run; keeps the best grade ever earned for the level.
+ *  On equal grades the lower move count wins. */
+export function recordGrade(file: string, grade: Grade, moves: number): LevelStats {
+  const stats = readStats();
+  const prev = stats[file];
+  const best: LevelStats =
+    prev && betterGrade(prev.grade, grade) === prev.grade
+      ? { grade: prev.grade, moves: Math.min(prev.moves ?? moves, moves) }
+      : { grade, moves };
+  stats[file] = best;
   try {
-    localStorage.setItem(GRADES_KEY, JSON.stringify(grades));
+    localStorage.setItem(GRADES_KEY, JSON.stringify(stats));
   } catch {
     /* private mode — ignore */
   }
@@ -142,12 +159,16 @@ export function renderLevelSelect(
     b.className = 'level-btn';
     if (i > unlocked && !unlockAll) b.classList.add('locked');
     if (i < unlocked) b.classList.add('done');
-    const grade = getGrade(lvl.file);
+    const stats = getStats(lvl.file);
+    if (stats && (stats.grade === 'A+' || stats.grade === 'S')) b.classList.add('mastered');
     b.innerHTML = `
       <span class="lvl-icon">${lvl.icon}</span>
       <span class="lvl-num">${i + 1}</span>
       <span class="lvl-name">${lvl.label}</span>` +
-      (grade ? `<span class="lvl-grade grade-${grade.replace('+', 'plus')}">${grade}</span>` : '');
+      (stats
+        ? `<span class="lvl-grade grade-${stats.grade.replace('+', 'plus')}">${stats.grade}</span>` +
+          (stats.moves !== undefined ? `<span class="lvl-moves">${stats.moves} cards</span>` : '')
+        : '');
     if (i <= unlocked || unlockAll) {
       b.addEventListener('click', () => onPick(i));
     }
