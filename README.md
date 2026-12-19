@@ -1,27 +1,19 @@
-# roboTurtle
+# Left, Right, Oops
 
-Documentation for the board game **Robot Turtles** (Dan Shapiro /
-ThinkFun, 2013) — a game that teaches programming basics to kids.
+Line up cards to guide your animal to the jewel. A turn only changes
+which way you face. Forget the next step? That's what Undo is for.
 
-## Structure
+## How to play
 
-- [`rules/`](rules/) — the rulebook, step by step, level by level
-- [`levels/`](levels/) — per-level specs: unlocks, setup, win conditions
-- [`cards/`](cards/) — reference for every Code Card and tile
+Choose **Easy** to play one card at a time or **Coder** to plan a route
+and run it all at once. Finish a puzzle to unlock the next one. Try it
+again with fewer cards to improve your grade.
 
-## The game in one paragraph
-
-Kids (Turtle Masters) lay down Code Cards — Step Forward, Turn Left,
-Turn Right — to program their turtle to its matching Jewel. A grown-up
-(the Turtle Mover) executes the cards on the board. New elements unlock
-level by level: Ice Walls, Lasers, Stone Walls, Crates, Write Program
-mode, and the Function Frog. Everyone who reaches their Jewel wins.
+[Getting started](rules/) | [Puzzle guide](levels/) | [Card reference](cards/)
 
 ## Running the game
 
-This repo also contains a playable WebGL version of the game
-(Vite + TypeScript + Three.js, all visuals and audio generated in code —
-no assets).
+The game runs in a WebGL browser using Vite, TypeScript and Three.js.
 
 ```bash
 npm install
@@ -33,8 +25,7 @@ level selectable. Remove `?unlockAll=1` to restore normal level locks. The
 override does not mark levels completed or change saved progress; finishing
 levels still records grades and unlocks levels normally.
 
-After Frozen Stairs, three web-only challenges introduce two new cards.
-They are not part of the tabletop deck:
+After Frozen Stairs, three challenges introduce two new cards:
 
 - **Pull**: Face a crate and step backward, dragging it into your old square.
 - **Vault**: Jump over one adjacent ice wall without melting it.

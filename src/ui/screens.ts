@@ -16,7 +16,7 @@ export const LEVELS: LevelEntry[] = [
   { file: 'level-5-crates.json',      icon: '📦', label: 'Crates' },
   { file: 'level-6-write-open.json',  icon: '▶️', label: 'Write Program' },
   { file: 'level-6-write-mixed.json', icon: '🧱', label: 'Program + Stuff' },
-  { file: 'level-7-frog.json',        icon: '🐸', label: 'Function Frog' },
+  { file: 'level-7-frog.json',        icon: '🐸', label: 'Frog Replay' },
   { file: 'level-8-fort.json',        icon: '🏰', label: 'Ice Fort' },
   { file: 'level-9-delivery.json',    icon: '🚚', label: 'Delivery' },
   { file: 'level-10-snake.json',      icon: '🐍', label: 'The Snake' },
@@ -26,9 +26,9 @@ export const LEVELS: LevelEntry[] = [
   { file: 'level-14-double-lock.json', icon: '🔐', label: 'Double Lock' },
 ];
 
-const PROGRESS_KEY = 'robotTurtles.unlocked';
-const DIFF_KEY = 'robotTurtles.difficulty';
-const GRADES_KEY = 'robotTurtles.grades';
+const PROGRESS_KEY = 'leftRightOops.unlocked';
+const DIFF_KEY = 'leftRightOops.difficulty';
+const GRADES_KEY = 'leftRightOops.grades';
 
 /** Best result ever earned on a level. `moves` may be missing for stats
  *  recorded before move counts were tracked. */
@@ -98,7 +98,7 @@ export function renderSettings(container: HTMLElement): void {
   const diff = document.createElement('div');
   diff.className = 'seg';
   const diffOpts: { d: Difficulty; icon: string; name: string; hint: string }[] = [
-    { d: 'easy', icon: '🐣', name: 'Easy', hint: 'turtle moves each card' },
+    { d: 'easy', icon: '🐣', name: 'Easy', hint: 'animal moves after each card' },
     { d: 'coder', icon: '🧠', name: 'Coder', hint: 'write all, then ▶️' },
   ];
   for (const o of diffOpts) {
@@ -116,7 +116,7 @@ export function renderSettings(container: HTMLElement): void {
   vrow.className = 'voice-row';
   const vlabel = document.createElement('span');
   vlabel.className = 'voice-label';
-  vlabel.textContent = 'Turtle voice:';
+  vlabel.textContent = 'Animal voice:';
   vrow.appendChild(vlabel);
   for (const v of VOICES) {
     const b = document.createElement('button');

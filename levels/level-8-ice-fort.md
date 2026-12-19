@@ -1,8 +1,8 @@
-# Level 8 — Ice Fort (WebGL extra)
+# Puzzle 8: Ice Fort
 
-Web-only level (`public/maps/level-8-fort.json`), beyond the board game's 7 levels.
+[Map](../public/maps/level-8-fort.json) | [All puzzles](README.md)
 
-- **Unlocked by:** [Level 7 — Function Frog](level-7-function-frog.md)
+- **Unlocked by:** [Puzzle 7 — Frog Replay](level-7-frog-replay.md)
 - **Map:** `level-8-fort.json` — jewel inside a stone fort behind a double
   layer of Ice Walls, plus a long single-melt side entrance.
 - **Cards:** Step Forward, Turn Left, Turn Right, Laser.

@@ -346,7 +346,7 @@ export class GameController {
     $('win-subtitle').textContent =
       this.state?.mode === 'write-program'
         ? 'Your program worked! Great coding!'
-        : 'Your turtle found the jewel!';
+        : 'Your animal found the jewel!';
     $('win-stats').innerHTML =
       `Moves: <b>${moves}</b>` +
       (min !== undefined ? ` &nbsp;•&nbsp; ${grade === 'S' ? 'Known best' : 'Best possible'}: <b>${min}</b>` : '') +
@@ -440,4 +440,3 @@ export class GameController {
     toast(this.editingFrog ? 'Tap cards to teach the Frog! 🐸' : 'Back to main program!', 1500);
   }
 }
-

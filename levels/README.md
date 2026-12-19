@@ -1,38 +1,61 @@
-# Levels
+# Puzzle guide
 
-Robot Turtles is played in levels. Each level unlocks new elements.
-Introduce them **one at a time**, in the order below, and let Turtle
-Masters play a few games at each level before moving on.
+Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 
-| # | Level | New elements | Programming concept |
-|---|---|---|---|
-| 1 | [Basic Game](level-1-basic-game.md) | Turtles, Jewels | Sequencing — one instruction at a time |
-| 2 | [Ice Walls](level-2-ice-walls.md) | Ice Wall tiles | Obstacles, blocked moves |
-| 3 | [Lasers](level-3-lasers.md) | Laser card | Tools that change the world |
-| 4 | [Stone Walls](level-4-stone-walls.md) | Stone Wall tiles | Permanent constraints |
-| 5 | [Crates](level-5-crates.md) | Crate tiles | Pushable state, planning ahead |
-| 6 | [Write Program](level-6-write-program.md) | Whole-program turns | Writing and running a full program |
-| 7 | [Function Frog](level-7-function-frog.md) | Function Frog card | Functions / reusable sub-programs |
+[How to play](../rules/) | [Card reference](../cards/)
 
-## Tips for introducing levels
+## Puzzle 1
 
-- Add each unlockable one at a time.
-- Allow a few games at each level before introducing the next.
-- Start with just a few obstacle tiles; add more in later games.
-- Any previously unlocked elements may be included in later levels.
-- Place obstacles before the game begins, however you like — as long
-  as no Turtle or Jewel is trapped at the start.
-- Level 6 (Write Program) **resets the board** — play it first with
-  only Turtles and Jewels, then re-unlock obstacles one by one.
+[First Steps](level-1-basic-game.md)
 
-## Level file format
+## Puzzle 2
 
-Each level file describes:
+[Ice walls](level-2-ice-walls.md)
 
-- **Unlocked by** — what must be mastered first
-- **New elements** — what this level adds
-- **Board setup** — what goes on the board
-- **Card set** — which cards are in play
-- **How a turn works** — the play loop at this level
-- **Win condition** — how the level ends
-- **Advance when** — signs the players are ready for the next level
+## Puzzle 3
+
+[Lasers](level-3-lasers.md)
+
+## Puzzle 4
+
+[Stone walls](level-4-stone-walls.md)
+
+## Puzzle 5
+
+[Crates](level-5-crates.md)
+
+## Puzzle 6
+
+[Planning a route](level-6-write-program.md)
+
+## Puzzle 7
+
+[Frog Replay](level-7-frog-replay.md)
+
+## Puzzle 8
+
+[Ice Fort](level-8-ice-fort.md)
+
+## Puzzle 9
+
+[Special Delivery](level-9-delivery.md)
+
+## Puzzle 10
+
+[The Snake](level-10-snake.md)
+
+## Puzzle 11
+
+[Frozen Stairs](level-11-frozen-stairs.md)
+
+## Puzzle 12
+
+[Loading Dock](../public/maps/level-12-loading-dock.json) — Face a crate and use Pull to step back with it. Then circle around! Target: 34 cards.
+
+## Puzzle 13
+
+[Ice Crossing](../public/maps/level-13-ice-crossing.json) — Vault over one ice wall onto a clear square. You can jump the same wall twice! Target: 32 cards.
+
+## Puzzle 14
+
+[Double Lock](../public/maps/level-14-double-lock.json) — Pull each crate, then Vault around it. Can you step backward onto the jewel? Target: 42 cards.

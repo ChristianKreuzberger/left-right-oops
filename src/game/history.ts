@@ -6,7 +6,7 @@ interface Snapshot {
 }
 
 /**
- * Undo stack for the Bug tile.
+ * Undo stack for the Bug button.
  * - Basic mode: pop one snapshot → undo the last played card.
  * - Write-program: restore the beginRun snapshot → rewind the whole program.
  */

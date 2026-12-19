@@ -2,7 +2,7 @@ import { CardType } from './types';
 
 /**
  * The program line: the ordered list of cards the player has laid down,
- * plus the Function Frog sub-program (level 7).
+ * plus the reusable Frog sequence.
  */
 export class Program {
   cards: CardType[] = [];
@@ -31,8 +31,7 @@ export class Program {
 }
 
 /**
- * Expand Function Frog cards into their stored sequences (one level only —
- * a 'frog' inside frogDef is ignored/stripped, per the docs' spirit).
+ * Expand Frog cards once, ignoring nested calls.
  */
 export function expand(cards: CardType[], frogDef: CardType[]): CardType[] {
   const cleanDef = frogDef.filter((c) => c !== 'frog');

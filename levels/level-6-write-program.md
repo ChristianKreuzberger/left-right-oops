@@ -1,43 +1,15 @@
-# Level 6 — Write Program
+# Puzzle 6: Planning a route
 
-Advanced mode: write the whole program, then run it in one turn.
+[Play tips](../rules/07-write-program.md) | [Cards](../cards/) | [All puzzles](README.md)
 
-- **Unlocked by:** [Level 5 — Crates](level-5-crates.md); first warm up
-  with three-cards-per-turn play
-- **Rules:** [../rules/07-write-program.md](../rules/07-write-program.md)
+## [Write Program!](../public/maps/level-6-write-open.json)
 
-## New elements
+Lay down your WHOLE program, then press ▶️ Run Program!
 
-- Full-program turns — the "Run Program!" command
-- **Board resets:** the first Write Program game uses only Turtles and
-  Jewels. Re-unlock obstacles (Ice Walls → Lasers → Stone Walls →
-  Crates) one at a time afterward.
+Cards: Forward, Left, Right. Target: 9 cards.
 
-## Board setup
+## [Write Program: Obstacles](../public/maps/level-6-write-mixed.json)
 
-- First game: Turtles in corners, Jewels in the center — nothing else
-- Later games: re-introduce obstacles in the original unlock order
+All obstacles are back! Write the full program, then ▶️ Run.
 
-## Card set
-
-Same as Level 5 (Step Forward, Turn Left, Turn Right, Laser, Bug tile)
-once obstacles are re-unlocked; start with just the three movement
-cards.
-
-## How a turn works
-
-1. Turtle Master lays out the complete card sequence to reach the Jewel.
-2. They say "Run Program!" and point at each card in order.
-3. Turtle Mover executes every card in sequence.
-4. Success → win. Failure → Bug rewinds the *entire* run (un-melting
-   walls, restoring crates); the player adjusts the program next turn.
-
-## Win condition
-
-Each Turtle Master wins by landing on their matching Jewel at the end
-of a program run. Play continues until everyone has won.
-
-## Advance when
-
-Players plan and debug whole programs confidently. Next:
-[Function Frog](level-7-function-frog.md).
+Cards: Forward, Left, Right, Laser. Target: 11 cards.

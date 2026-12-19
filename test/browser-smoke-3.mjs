@@ -10,7 +10,7 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 const errors = [];
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message));
-await page.addInitScript(() => localStorage.setItem('robotTurtles.unlocked', '7'));
+await page.addInitScript(() => localStorage.setItem('leftRightOops.unlocked', '7'));
 await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
 await page.waitForTimeout(800);
 

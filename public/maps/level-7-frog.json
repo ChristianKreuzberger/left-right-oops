@@ -1,5 +1,5 @@
 {
-  "name": "Function Frog",
+  "name": "Frog Replay",
   "level": 7,
   "mode": "write-program",
   "cards": [
@@ -9,7 +9,7 @@
     "frog"
   ],
   "frogEnabled": true,
-  "legendNote": "🐸 Teach the Frog ⬆️↪️⬆️↩️ — it's the ONLY way down these stairs!",
+  "legendNote": "🐸 Teach the Frog ⬆️↪️⬆️↩️ to repeat one stair at a time!",
   "rows": [
     "T>######",
     "#..#####",
