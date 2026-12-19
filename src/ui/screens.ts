@@ -4,7 +4,7 @@ import { read, save } from './storage';
 import { text, translatedLevel } from './i18n';
 
 export const LEVELS = [
-  { file: 'level-1-open.json',        icon: '🐢', label: 'First Steps' },
+  { file: 'level-1-open.json',        icon: '🤖', label: 'First Steps' },
   { file: 'level-2-ice.json',         icon: '🧊', label: 'Ice Walls' },
   { file: 'level-3-laser.json',       icon: '⚡', label: 'Lasers' },
   { file: 'level-4-stone.json',       icon: '🪨', label: 'Stone Walls' },

@@ -1,5 +1,5 @@
 import { speak } from '../audio/voices';
-import type { Character } from '../render/characters';
+import { DEFAULT_CHARACTER, type Character } from '../render/characters';
 import { read, save } from './storage';
 
 const key = 'leftRightOops.character';
@@ -16,7 +16,7 @@ export function initCharacters(portraits: Map<Character, string>, select: (id: C
     image.src = portraits.get(id)!;
     image.alt = '';
     trigger.replaceChildren(image);
-    for (const demo of document.querySelectorAll<HTMLImageElement>('.demo-track img')) {
+    for (const demo of document.querySelectorAll<HTMLImageElement>('.demo-track img:first-child')) {
       demo.src = image.src;
     }
     for (const button of options.querySelectorAll('button')) {
@@ -41,7 +41,7 @@ export function initCharacters(portraits: Map<Character, string>, select: (id: C
     });
     options.append(button);
   }
-  choose(portraits.has(saved) ? saved : 'turtle');
+  choose(portraits.has(saved) ? saved : DEFAULT_CHARACTER);
   trigger.addEventListener('click', () => showCharacters());
 }
 

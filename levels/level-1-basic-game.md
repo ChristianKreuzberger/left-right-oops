@@ -4,6 +4,6 @@
 
 ## [First Steps](../public/maps/level-1-open.json)
 
-Reach the blue jewel! ⬆️ moves, ↩️ ↪️ only spin.
+Reach the pot of gold! ⬆️ moves, ↩️ ↪️ only spin.
 
 Cards: Forward, Left, Right. Target: 9 cards.

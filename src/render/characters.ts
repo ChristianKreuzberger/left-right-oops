@@ -119,17 +119,18 @@ function makeDuck(): Model {
 }
 
 export const characters = {
+  robot: { make: makeRobot, lift: 0.035 },
   turtle: { make: makeTurtle, lift: 0.27 },
   monster: { make: makeMonster, lift: 0.58 },
   smiley: { make: makeSmiley, lift: 0.36 },
   duck: { make: makeDuck, lift: 0 },
   bunny: { make: makeBunny, lift: 0.55 },
-  robot: { make: makeRobot, lift: 0.035 },
   rocket: { make: makeRocket, lift: 0.13 },
   racer: { make: makeRacer, lift: 0 },
   teddy: { make: makeTeddy, lift: 0.055 },
 };
 export type Character = keyof typeof characters;
+export const DEFAULT_CHARACTER: Character = 'robot';
 
 export function makeCompass() {
   const compass = new THREE.Group();

@@ -10,7 +10,7 @@ try {
   const selected = page.locator('#character-options [aria-pressed=true]');
   await page.waitForSelector('#characters[open]');
   assert.equal(await page.isVisible('#moves-intro'), false);
-  assert.equal(await selected.getAttribute('value'), 'turtle');
+  assert.equal(await selected.getAttribute('value'), 'robot');
   assert.equal(await page.locator('#character-options button').count(), 9);
   await capture(page, 'characters');
   await page.click('#character-options [value=monster]');

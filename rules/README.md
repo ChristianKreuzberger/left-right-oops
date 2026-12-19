@@ -1,6 +1,6 @@
 # Left, Right, Oops: how to play
 
-Reach the jewel to unlock the next puzzle. Pick a topic for a quick example.
+Reach the pot of gold to unlock the next puzzle. Pick a topic for a quick example.
 
 1. [Getting started](01-setup.md)
 2. [First Steps](02-basic-game.md)

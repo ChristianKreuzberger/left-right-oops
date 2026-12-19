@@ -251,7 +251,8 @@ html, body {
               linear-gradient(to right, transparent 50%, #cff4dc 50%);
   line-height: 48px; position: relative; padding: 48px 0 0 48px;
 }
-.demo-track img { position: absolute; inset: 0 auto auto 0; width: 48px; }
+.demo-track img { display: block; width: 48px; }
+.demo-track img:first-child { position: absolute; inset: 0 auto auto 0; }
 .moves-demo .demo-track {
   width: 144px; height: 48px; margin-top: 18px; padding: 0 0 0 96px;
   background: repeating-linear-gradient(to right, #cff4dc 0 46px, white 46px 48px);
@@ -260,12 +261,12 @@ html, body {
   .moves-demo span { animation: tap-card 6s infinite; }
   .moves-demo span:nth-child(2) { animation-delay: 1.6s; }
   .moves-demo span:nth-child(3) { animation-delay: 3.2s; }
-  .moves-demo img { animation: first-moves 6s infinite; }
+  .moves-demo img:first-child { animation: first-moves 6s infinite; }
   .coder-demo span { animation: queue-card 5s infinite backwards; }
   .coder-demo span:nth-child(2) { animation-delay: .45s; }
   .coder-demo span:nth-child(3) { animation-delay: .9s; }
   .coder-demo span:nth-child(4) { animation-delay: 1.35s; }
-  .coder-demo img { animation: walk-demo 5s infinite; }
+  .coder-demo img:first-child { animation: walk-demo 5s infinite; }
 }
 @keyframes tap-card {
   0%, 25%, 100% { transform: none; }

@@ -80,32 +80,62 @@ export function makeCrate(): THREE.Group {
   return g;
 }
 
-/** Sparkling jewel — the goal. */
-export function makeJewel(): THREE.Group {
-  const g = new THREE.Group();
-  const gem = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.38),
-    new THREE.MeshStandardMaterial({
-      color: 0x3f7dff,
-      emissive: 0x1a3fdd,
-      emissiveIntensity: 0.55,
-      roughness: 0.15,
-      metalness: 0.35,
-    }),
-  );
-  gem.position.y = 0.55;
-  gem.castShadow = true;
-  gem.name = 'gem';
-  // small pedestal
-  const ped = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.3, 0.36, 0.14, 16),
-    new THREE.MeshStandardMaterial({ color: 0xfff0c0, roughness: 0.5 }),
-  );
-  ped.position.y = 0.07;
-  ped.receiveShadow = true;
-  g.add(gem, ped);
-  g.userData.gem = gem;
-  return g;
+export function makePotOfGold() {
+  const group = new THREE.Group();
+  const pot = new THREE.Group();
+  const coin = new THREE.Group();
+  group.add(pot, coin);
+  const iron = new THREE.MeshStandardMaterial({ color: 0x31294b, roughness: 0.37 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xf99212, emissive: 0x732400 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffcf27, emissive: 0xf48600, emissiveIntensity: 0.75 });
+  const shine = new THREE.MeshStandardMaterial({ color: 0xffed74, emissive: 0xffc300, emissiveIntensity: 0.65 });
+  const profile = [[0, 0.02], [0.23, 0.02], [0.34, 0.11], [0.39, 0.24], [0.37, 0.36],
+    [0.31, 0.45], [0.31, 0.5]].map(([r, y]) => new THREE.Vector2(r, y));
+  pot.add(new THREE.Mesh(new THREE.LatheGeometry(profile, 28), iron));
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.33, 0.048, 10, 32), brass);
+  lip.rotation.x = Math.PI / 2;
+  lip.position.y = 0.49;
+  pot.add(lip);
+  for (const side of [-1, 1]) {
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.091, 0.028, 8, 16), brass);
+    handle.position.set(side * 0.39, 0.34, 0);
+    handle.rotation.x = -0.5;
+    pot.add(handle);
+  }
+
+  const pile = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 12), gold);
+  pile.scale.y = 0.42;
+  pile.position.y = 0.49;
+  pot.add(pile);
+  const disc = new THREE.CylinderGeometry(0.094, 0.094, 0.04, 16);
+  for (let i = 0; i < 15; i++) {
+    const angle = i * 2.4;
+    const radius = 0.071 * Math.sqrt(i);
+    const piece = new THREE.Mesh(disc, i % 3 ? shine : gold);
+    piece.position.set(Math.cos(angle) * radius, 0.63 - radius * radius * 1.25, Math.sin(angle) * radius);
+    piece.rotation.set(Math.sin(angle) * 0.4, 0, -Math.cos(angle) * 0.4);
+    pot.add(piece);
+  }
+
+  const medallion = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.055, 24), gold);
+  medallion.rotation.x = Math.PI / 2;
+  coin.add(medallion);
+  const star = new THREE.Shape();
+  star.moveTo(0, 0.116);
+  for (let i = 1; i < 10; i++) {
+    const a = i * Math.PI / 5;
+    const r = i % 2 ? 0.054 : 0.116;
+    star.lineTo(Math.sin(a) * r, Math.cos(a) * r);
+  }
+  for (const side of [-1, 1]) {
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.158, 0.013, 6, 24), shine);
+    const stamp = new THREE.Mesh(new THREE.ShapeGeometry(star), brass);
+    rim.position.z = stamp.position.z = side * 0.03;
+    if (side < 0) stamp.rotation.y = Math.PI;
+    coin.add(rim, stamp);
+  }
+  group.traverse(o => { if (o instanceof THREE.Mesh) o.castShadow = true; });
+  return { group, pot, coin };
 }
 
 /** Flat shimmering puddle disc (melted ice). */

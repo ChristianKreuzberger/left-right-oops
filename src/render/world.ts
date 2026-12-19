@@ -4,9 +4,9 @@ import type { ProgramPreview } from '../game/preview';
 import { cellToWorld } from './scene';
 import { buildBoard } from './board';
 import { dirToYaw } from './turtle';
-import { characters, makeCompass, makePlayer, type Character } from './characters';
+import { characters, DEFAULT_CHARACTER, makeCompass, makePlayer, type Character } from './characters';
 import { ball } from './model';
-import { makeCrate, makeIceWall, makeJewel, makePuddle, makeStoneWall } from './obstacles';
+import { makeCrate, makeIceWall, makePotOfGold, makePuddle, makeStoneWall } from './obstacles';
 import { ParticleSystem, SmokeTrail, makeLaserBeam } from './effects';
 import { PreviewLayer } from './preview';
 import { ease, lerpAngle, tween, wait } from './anim';
@@ -27,15 +27,15 @@ const portraitFraming: Record<Character, [height: number, degrees: number, zoom:
 };
 
 /**
- * Owns all meshes that mirror the GameState: turtle, obstacles, jewel, puddles.
+ * Owns all meshes that mirror the GameState: player, obstacles, gold, puddles.
  * The UI layer feeds StepResults into animateSteps().
  */
 export class World {
   private root = new THREE.Group();       // static board decor
-  private dynamic = new THREE.Group();    // obstacles / jewel / puddles
+  private dynamic = new THREE.Group();    // obstacles / gold / puddles
   private objects = new Map<string, THREE.Group>();
   private turtle = new THREE.Group();
-  private character: Character = 'turtle';
+  private character: Character = DEFAULT_CHARACTER;
   private compass = makeCompass();
   private players = new Map((Object.keys(characters) as Character[]).map(id => [id, makePlayer(id)]));
   private smoke = new SmokeTrail();
@@ -63,7 +63,8 @@ export class World {
     drop.visible = false;
     return drop;
   });
-  private jewel: THREE.Group | null = null;
+  private treasure = makePotOfGold();
+  private collecting = false;
   private particles: ParticleSystem;
   private clouds: THREE.Object3D[] = [];
   private preview = new PreviewLayer(this.compass);
@@ -95,7 +96,7 @@ export class World {
   }
 
   /** Render the picker once, before any models are attached to the board. */
-  portraits(renderer: THREE.WebGLRenderer): Map<Character, string> {
+  portraits(renderer: THREE.WebGLRenderer) {
     const portraits = new Map<Character, string>();
     const studio = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-0.6, 0.6, 0.6, -0.6, 0.1, 10);
@@ -108,22 +109,26 @@ export class World {
     const size = canvas.width / renderer.getPixelRatio();
     renderer.setViewport(0, 0, size, size);
     const ctx = canvas.getContext('2d')!;
-    for (const [id, model] of this.players) {
-      // All models face +Z, but their faces tilt up by different amounts.
-      const [height, angle, zoom] = portraitFraming[id];
+    function capture(body: THREE.Group, height: number, angle: number, zoom: number) {
       camera.position.set(0, height + 3 * Math.tan(THREE.MathUtils.degToRad(angle)), 3);
       camera.lookAt(0, height, 0);
       camera.zoom = zoom;
       camera.updateProjectionMatrix();
-      studio.add(model.body);
+      studio.add(body);
       renderer.render(studio, camera);
       ctx.clearRect(0, 0, 160, 160);
       ctx.drawImage(renderer.domElement, 0, renderer.domElement.height - 160, 160, 160, 0, 0, 160, 160);
-      portraits.set(id, canvas.toDataURL());
-      studio.remove(model.body);
+      studio.remove(body);
+      return canvas.toDataURL();
     }
+    for (const [id, model] of this.players) {
+      portraits.set(id, capture(model.body, ...portraitFraming[id]));
+    }
+    this.treasure.coin.position.y = 0.9;
+    this.treasure.coin.rotation.x = -0.52;
+    const goal = capture(this.treasure.group, 0.51, 24, 1);
     renderer.setViewport(viewport);
-    return portraits;
+    return { portraits, goal };
   }
 
   /** (Re)build all dynamic objects from a state — used on load, reset, undo, rewind. */
@@ -132,7 +137,7 @@ export class World {
     this.compass.visible = true;
     this.dynamic.clear();
     this.objects.clear();
-    this.jewel = null;
+    this.collecting = false;
 
     for (let r = 0; r < state.grid.length; r++) {
       for (let c = 0; c < state.grid[r].length; c++) {
@@ -144,8 +149,10 @@ export class World {
           case 'crate': mesh = makeCrate(); break;
           case 'puddle': mesh = makePuddle(); break;
           case 'jewel':
-            mesh = makeJewel();
-            this.jewel = mesh;
+            mesh = this.treasure.group;
+            mesh.visible = true;
+            this.treasure.pot.scale.setScalar(1);
+            this.treasure.coin.scale.setScalar(1);
             break;
           default: break;
         }
@@ -285,24 +292,23 @@ export class World {
       case 'win': {
         sfx.fanfare();
         this.compass.visible = false;
+        this.collecting = true;
+        const { group, pot, coin } = this.treasure;
         const yaw = this.turtle.rotation.y;
         await tween(700, ease.linear, (t) => {
           this.victory = t;
+          pot.scale.setScalar(Math.max(0.001, 1 - 5 * t));
+          coin.position.y = 0.9 + ease.outQuad(t) * 1.1;
+          coin.rotation.y = t * Math.PI * 4;
           // Face the audience for the celebration, regardless of the final move.
           this.turtle.rotation.y = lerpAngle(yaw, 0, Math.min(1, t * 5));
         });
         this.victory = 0;
-        // jewel flies to turtle & shrinks away
-        if (this.jewel) {
-          const gem = this.jewel.userData.gem as THREE.Mesh;
-          const target = this.turtle.position.clone().setY(1.6);
-          const from = gem.getWorldPosition(new THREE.Vector3());
-          await tween(450, ease.inQuad, (t) => {
-            gem.position.lerpVectors(from, target, t);
-            gem.scale.setScalar(Math.max(0.01, 1 - t));
-          });
-          this.jewel.visible = false;
-        }
+        await tween(450, ease.inQuad, (t) => {
+          coin.position.y = 2 - 1.5 * t;
+          coin.scale.setScalar(Math.max(0.001, 1 - t));
+        });
+        group.visible = false;
         this.particles.confetti(this.turtle.position.clone().setY(1));
         break;
       }
@@ -378,15 +384,15 @@ export class World {
       drop.scale.setScalar(drop.scale.x - dt / 3);
       if (drop.scale.x <= 0) drop.visible = false;
     }
-    if (this.jewel && this.jewel.visible) {
-      const gem = this.jewel.userData.gem as THREE.Mesh;
-      gem.rotation.y += dt * 1.4;
-      gem.position.y = 0.55 + Math.sin(t * 2.4) * 0.08;
+    if (this.treasure.group.parent && !this.collecting) {
+      const { group, coin } = this.treasure;
+      coin.rotation.y += dt * 1.4;
+      coin.position.y = 0.9 + Math.sin(t * 2.4) * 0.065;
       if (Math.random() < dt * 1.2) {
         this.particles.burst({
-          at: this.jewel.position.clone().setY(0.7),
+          at: group.position.clone().setY(0.7),
           count: 2,
-          colors: [0x9fc8ff, 0xffffff],
+          colors: [0xffcf27, 0xfff7ac],
           speed: [0.1, 0.5],
           up: 0.8,
           gravity: 1.5,

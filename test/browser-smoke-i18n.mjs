@@ -13,7 +13,7 @@ try {
   assert.equal(await page.textContent('#moves-title'), 'Le tue prime mosse');
   await page.click('#moves-intro button');
   await page.waitForSelector('#toast');
-  assert.match(await page.textContent('#toast'), /gemma blu/);
+  assert.match(await page.textContent('#toast'), /pentola d’oro/);
   await page.click('#palette .card-forward');
   await page.selectOption('#hud-language', 'de');
   assert.equal(await page.locator('#program-line .chip').count(), 1);

@@ -4,7 +4,7 @@
   "mode": "write-program",
   "cards": ["forward", "left", "right", "pull", "vault"],
   "frogEnabled": false,
-  "legendNote": "Pull each crate, then Vault around it. Can you step backward onto the jewel?",
+  "legendNote": "Pull each crate, then Vault around it. Can you step backward onto the pot of gold?",
   "minMoves": 42,
   "rows": [
     "##..I..#",
