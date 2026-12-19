@@ -35,7 +35,8 @@ article strong ~ div:nth-child(-n+8) { background: #edf8ef; }
 .deck .frog { fill: #afdb80; }
 .deck .pull { fill: #e8b78f; }
 .deck .vault { fill: #b6a6ea; }
-.guide { font-size: 13pt; }
+.deck .loop { fill: #ff9784; }
+.guide { font-size: 12pt; }
 .guide p { margin: 2.5mm 0; }
 .pieces { grid-template-columns: repeat(8, 20mm); margin-top: 8mm; }
 .pieces div { height: 19mm; border-style: dashed; }

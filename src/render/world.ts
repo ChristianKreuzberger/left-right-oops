@@ -68,6 +68,10 @@ export class World {
   private particles: ParticleSystem;
   private clouds: THREE.Object3D[] = [];
   private preview = new PreviewLayer(this.compass);
+  private sensor = new THREE.Mesh(
+    new THREE.RingGeometry(0.31, 0.44, 32),
+    new THREE.MeshBasicMaterial({ depthTest: false, depthWrite: false, transparent: true }),
+  );
 
   constructor(private scene: THREE.Scene) {
     this.root = buildBoard(scene);
@@ -78,6 +82,10 @@ export class World {
     scene.add(this.turtle, this.compass, this.smoke, ...this.slime);
     for (const { pair } of this.tracks) scene.add(pair);
     scene.add(this.preview.group);
+    this.sensor.rotation.x = -Math.PI / 2;
+    this.sensor.visible = false;
+    this.sensor.renderOrder = 100;
+    scene.add(this.sensor);
     this.particles = new ParticleSystem(scene);
   }
 
@@ -176,6 +184,18 @@ export class World {
   /** Coder-mode help: draw where the program would take the turtle; null hides it. */
   showPreview(preview: ProgramPreview | null, showGhost = true): void {
     this.preview.show(preview, showGhost);
+  }
+
+  async showLoopCheck(at: Pos, blocked: boolean): Promise<void> {
+    const ring = this.sensor;
+    ring.position.copy(cellToWorld(at.row, at.col)).setY(blocked ? 0.48 : 0.06);
+    ring.material.color.setHex(blocked ? 0xffca34 : 0x00ffac);
+    ring.visible = true;
+    await tween(blocked ? 480 : 180, ease.outQuad, t => {
+      ring.scale.setScalar(0.65 + t * 0.45);
+      ring.material.opacity = 1 - t * t;
+    });
+    ring.visible = false;
   }
 
   /** Sequentially animate a list of StepResults (the state is already updated). */

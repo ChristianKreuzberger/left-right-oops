@@ -1,8 +1,7 @@
 import { CardType, GameState } from '../game/types';
 import { levelToState, loadLevel } from '../game/mapLoader';
-import { applyCard } from '../game/engine';
 import { History } from '../game/history';
-import { Program, expandChips } from '../game/program';
+import { Program, canTeach, expandChips, playCard } from '../game/program';
 import { previewProgram } from '../game/preview';
 import { gradeFor } from '../game/grades';
 import { World } from '../render/world';
@@ -121,6 +120,8 @@ export class GameController {
 
   private setBusy(busy: boolean): void {
     this.busy = busy;
+    this.palette.setEnabled(!busy, this.editingFrog);
+    ($('btn-frog-edit') as HTMLButtonElement).disabled = busy;
     this.modePicker.disabled = busy;
     ($('btn-character') as HTMLButtonElement).disabled = busy;
     ($('btn-home') as HTMLButtonElement).disabled = busy;
@@ -159,7 +160,7 @@ export class GameController {
 
   private showHint(): void {
     const note = translatedLevel(LEVELS[this.levelIdx])?.hint ?? this.rawDef?.legendNote;
-    if (note) toast(note, 3000);
+    if (note) toast(note, this.state?.cards.includes('loop') ? 5500 : 3000);
   }
 
   private startState(state: GameState): void {
@@ -168,17 +169,16 @@ export class GameController {
     this.program.clear();
     this.history.reset();
     this.needsRewind = false;
+    this.editingFrog = false;
     this.setBusy(false);
     this.running = false;
     this.abortRun = false;
     this.won = false;
-    this.editingFrog = false;
     this.takenCount = 0;
     this.preRunTaken = 0;
 
     this.world.syncFromState(state);
     this.palette.configure(state.cards);
-    this.palette.setEnabled(true);
     this.renderProgram();
     this.renderFrogLine();
 
@@ -237,7 +237,7 @@ export class GameController {
     sfx.cardPlace();
 
     if (this.editingFrog) {
-      if (card !== 'frog') {
+      if (canTeach(card)) {
         this.program.frogDef.push(card);
         this.renderFrogLine(true);
       }
@@ -255,22 +255,31 @@ export class GameController {
     // its stored sequence right away (an empty frog does nothing).
     this.program.add(card);
     this.renderProgram(true);
-    this.history.push(this.state, this.program.length - 1);
-    const seq = card === 'frog'
-      ? this.program.frogDef.filter((c) => c !== 'frog')
-      : [card];
+    const chip = this.program.length - 1;
+    this.history.push(this.state, chip);
     this.setBusy(true);
-    this.palette.setEnabled(false);
-    for (const c of seq) {
-      this.program.recordStep(this.program.length - 1, c);
-      const steps = applyCard(this.state, c);
-      await this.world.animateSteps(steps, sfx);
+    if (card === 'loop') this.programLine.highlight(chip);
+    for (const { card: c } of expandChips([card], this.program.frogDef)) {
+      await this.animateCard(c, chip);
       if (this.state.won || this.state.crashed) break;
     }
-    this.palette.setEnabled(true);
+    this.programLine.clearHighlight();
     this.setBusy(false);
     if (this.state.crashed) this.onCrash();
     else if (this.state.won) void this.onWin();
+  }
+
+  private async animateCard(card: CardType, chip: number): Promise<void> {
+    if (!this.state) return;
+    this.program.recordStep(chip, card);
+    for (const { steps, check } of playCard(this.state, card)) {
+      if (check) {
+        this.programLine.showLoop(chip, check.count, check.blocked);
+        await this.world.showLoopCheck(check.at, check.blocked);
+      }
+      await this.world.animateSteps(steps, sfx);
+      if (this.abortRun) break;
+    }
   }
 
   private onCrash(): void {
@@ -287,7 +296,7 @@ export class GameController {
     ensureAudio();
     startMusic();
 
-    // 🐞 during a run = interrupt: stop after the current card, rewind all.
+    // Stop after the current movement, including inside a loop.
     if (this.busy) {
       if (this.running) {
         this.abortRun = true;
@@ -379,16 +388,13 @@ export class GameController {
     this.setBusy(true);
     this.running = true;
     this.abortRun = false;
-    this.palette.setEnabled(false);
     this.refreshPreview();
 
     let lastChip = this.takenCount - 1;
     for (const { card, chip } of flat) {
       if (this.abortRun) break;
       this.programLine.highlight(chip);
-      this.program.recordStep(chip, card);
-      const steps = applyCard(this.state, card);
-      await this.world.animateSteps(steps, sfx);
+      await this.animateCard(card, chip);
       this.programLine.markTaken(chip);
       lastChip = chip;
       if (this.state.won || this.state.crashed) break;
@@ -397,13 +403,12 @@ export class GameController {
     }
 
     this.programLine.clearHighlight();
-    this.palette.setEnabled(true);
     this.setBusy(false);
     this.running = false;
 
     if (this.state.crashed) {
       this.onCrash();
-    } else if (this.abortRun) {
+    } else if (this.abortRun && !this.state.won) {
       // interrupted by 🐞 — turtle STAYS put; executed chips stay marked ✓
       this.abortRun = false;
       this.takenCount = lastChip + 1;
@@ -535,7 +540,7 @@ export class GameController {
     $('frog-line-wrap').style.outline = this.editingFrog ? '3px dashed #fff' : '';
     $('frog-line-wrap').style.borderRadius = '14px';
     $('btn-frog-edit').textContent = this.editingFrog ? '✅' : '✏️';
-    this.palette.setCardEnabled('frog', !this.editingFrog); // no frog-in-frog
+    this.palette.setEnabled(!this.busy, this.editingFrog);
     toast(this.editingFrog ? text.teach : text.back, 1500);
   }
 }

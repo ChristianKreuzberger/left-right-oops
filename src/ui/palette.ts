@@ -1,3 +1,4 @@
+import { canTeach } from '../game/program';
 import { CardType } from '../game/types';
 import { text } from './i18n';
 
@@ -9,6 +10,7 @@ export const CARD_INFO: Record<CardType, { icon: string; cls: string }> = {
   frog:    { icon: '🐸', cls: 'card-frog' },
   pull:    { icon: '🧲', cls: 'card-pull' },
   vault:   { icon: '🪽', cls: 'card-vault' },
+  loop:    { icon: '🔁<span class="loop-body">⬆️🧱</span>', cls: 'card-loop' },
 };
 
 export class Palette {
@@ -19,7 +21,7 @@ export class Palette {
     onCard: (c: CardType) => void,
   ) {
     // fixed order
-    const order: CardType[] = ['forward', 'left', 'right', 'laser', 'frog', 'pull', 'vault'];
+    const order: CardType[] = ['forward', 'left', 'right', 'laser', 'frog', 'pull', 'vault', 'loop'];
     for (const c of order) {
       const info = CARD_INFO[c];
       const b = document.createElement('button');
@@ -34,9 +36,11 @@ export class Palette {
 
   translate(): void {
     for (const [card, button] of this.buttons) {
-      const hint = card === 'pull' ? text.pullHint : card === 'vault' ? text.vaultHint : null;
+      const hint = card === 'pull' ? text.pullHint : card === 'vault' ? text.vaultHint :
+        card === 'loop' ? text.loopHint : null;
       button.querySelector('.card-name')!.textContent = text[card];
       button.title = hint ? `${text[card]}: ${hint}` : text[card];
+      if (hint) button.setAttribute('aria-label', button.title);
     }
   }
 
@@ -47,12 +51,9 @@ export class Palette {
     }
   }
 
-  setEnabled(enabled: boolean): void {
-    for (const b of this.buttons.values()) b.disabled = !enabled;
-  }
-
-  setCardEnabled(card: CardType, enabled: boolean): void {
-    const b = this.buttons.get(card);
-    if (b) b.disabled = !enabled;
+  setEnabled(enabled: boolean, editingFrog = false): void {
+    for (const [card, button] of this.buttons) {
+      button.disabled = !enabled || (editingFrog && !canTeach(card));
+    }
   }
 }

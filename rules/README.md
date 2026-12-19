@@ -12,5 +12,6 @@ Reach the pot of gold to unlock the next puzzle. Pick a topic for a quick exampl
 8. [Frog Replay](08-frog-replay.md)
 9. [Tips and scores](09-tips.md)
 10. [Spikes](10-spikes.md)
+11. [Repeat until blocked](11-loops.md)
 
 [Cards and controls](../cards/) | [Puzzle guide](../levels/)

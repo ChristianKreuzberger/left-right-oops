@@ -10,7 +10,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { levelToState } from '../src/game/mapLoader';
-import { applyCard } from '../src/game/engine';
+import { canTeach, playCard } from '../src/game/program';
 import {
   CardType,
   CellKind,
@@ -20,10 +20,10 @@ import {
 } from '../src/game/types';
 
 const SHORT: Record<string, CardType> = {
-  F: 'forward', L: 'left', R: 'right', Z: 'laser', G: 'frog', P: 'pull', V: 'vault',
+  F: 'forward', L: 'left', R: 'right', Z: 'laser', G: 'frog', P: 'pull', V: 'vault', U: 'loop',
 };
 const LETTER: Record<CardType, string> = {
-  forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G', pull: 'P', vault: 'V',
+  forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G', pull: 'P', vault: 'V', loop: 'U',
 };
 
 function signature(s: GameState): string {
@@ -39,6 +39,7 @@ export function solve(
   maxDepth = 30,
 ): { cards: CardType[] } | null {
   const start = levelToState(def);
+  if (!frogDef.every(canTeach)) throw new Error('Frog cannot repeat Frog or Loop.');
   const actions: CardType[][] = [];
   for (const c of start.cards) {
     if (c === 'frog') {
@@ -57,7 +58,7 @@ export function solve(
       for (const seq of actions) {
         const st = cloneState(node.state);
         for (const c of seq) {
-          applyCard(st, c);
+          for (const _beat of playCard(st, c)) { /* Run without animation. */ }
           if (st.won || st.crashed) break;
         }
         if (st.crashed) continue;

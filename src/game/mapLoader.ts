@@ -7,7 +7,7 @@ import {
   LevelDef,
 } from './types';
 
-const VALID_CARDS: CardType[] = ['forward', 'left', 'right', 'laser', 'frog', 'pull', 'vault'];
+const VALID_CARDS: CardType[] = ['forward', 'left', 'right', 'laser', 'frog', 'pull', 'vault', 'loop'];
 
 const DIR_CHARS = ['^', '>', 'v', '<'] as const;
 const DIR_FROM_CHAR: Record<string, Direction> = {
