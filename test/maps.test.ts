@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { levelToState } from '../src/game/mapLoader';
 import { applyCard } from '../src/game/engine';
-import { LevelDef, CardType } from '../src/game/types';
+import { LevelDef, CardType, GameState } from '../src/game/types';
 
 import l1 from '../public/maps/level-1-open.json';
 import l2 from '../public/maps/level-2-ice.json';
@@ -228,21 +228,32 @@ describe('shipped maps', () => {
   });
 
   const cards: Record<string, CardType> = {
-    F: 'forward', L: 'left', R: 'right', P: 'pull', V: 'vault',
+    F: 'forward', L: 'left', R: 'right', P: 'pull', V: 'vault', Z: 'laser',
   };
   it.each([
     { def: l12, route: 'FFFPRFFLFFLFFFFRFFFRFFFFFRFFLFFRFF' },
-    { def: l13, route: 'FVRVLFRFRVRVVFRFVFLFFLVFFVFLVFVV' },
-    { def: l14, route: 'FLFFRFLFPLFFRVRFFRPPLFVFRFFRFLVFPLVRVRFFRP' },
+    { def: l13, route: 'VZFRFFRFVFLFFLVFFVFLVFVV' },
+    { def: l14, route: 'FLFFRFLFPLFFRVRFFLFFRFZFVRFFRFLVFPLVRVRFFLF' },
     { def: l15, route: 'FLVRFFLVLFVRVRFVFFRVLVRFFRFLV' },
   ])('$def.name wins in $def.minMoves cards', ({ def, route }) => {
     const s = levelToState(def as LevelDef);
     expect(route).toHaveLength(def.minMoves);
+    playRoute(s, route);
+  });
+
+  it.each([
+    { strategy: 'Vault', route: 'VLVLFRFRVRVVFRFVFLFFLVFFVFLVFVV' },
+    { strategy: 'Laser', route: 'ZFFZFRFFRFZFFFLFFLZFFFFZFFFLZFFFZFFZFF' },
+  ])('Ice Crossing also works with $strategy alone for ice', ({ route }) => {
+    playRoute(levelToState(l13 as LevelDef), route);
+  });
+
+  function playRoute(s: GameState, route: string) {
     for (const letter of route) {
       expect(s.cards).toContain(cards[letter]);
       expect(s.won).toBe(false);
       applyCard(s, cards[letter]);
     }
     expect(s.won).toBe(true);
-  });
+  }
 });
