@@ -1,0 +1,18 @@
+{
+  "name": "Zap Zap!",
+  "level": 3,
+  "mode": "basic",
+  "cards": ["forward", "left", "right", "laser"],
+  "frogEnabled": false,
+  "legendNote": "⚡ melts the ice wall right in front of you!",
+  "rows": [
+    "T>..I...",
+    "........",
+    "...I....",
+    "........",
+    "....J..I",
+    "........",
+    "........",
+    "........"
+  ]
+}
