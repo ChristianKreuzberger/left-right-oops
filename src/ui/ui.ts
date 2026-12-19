@@ -159,7 +159,7 @@ export class GameController {
 
   private showHint(): void {
     const note = translatedLevel(LEVELS[this.levelIdx])?.hint ?? this.rawDef?.legendNote;
-    if (note) toast(note, 3000);
+    if (note) toast(note, 5000);
   }
 
   private startState(state: GameState): void {
