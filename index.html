@@ -16,6 +16,7 @@
       <button id="btn-home" class="hud-btn" data-title="home">🏠</button>
       <div id="level-title"></div>
       <button id="btn-reset" class="hud-btn" data-title="reset">↻</button>
+      <button id="btn-character" class="hud-btn" data-title="chooseCharacter" aria-haspopup="dialog"></button>
       <button id="btn-voice" class="hud-btn" data-title="voice">🤖</button>
       <button id="btn-mute" class="hud-btn" data-title="sound">🔊</button>
       <select id="play-mode" class="hud-btn hidden" data-title="mode">
@@ -42,6 +43,12 @@
       </div>
     </div>
   </div>
+
+  <dialog id="characters" class="lesson" aria-labelledby="character-title">
+    <h2 id="character-title" data-text="chooseCharacter"></h2>
+    <form method="dialog"><button data-title="close">&times;</button></form>
+    <div id="character-options"></div>
+  </dialog>
 
   <!-- Screens -->
   <div id="screen-retry" class="screen hidden">

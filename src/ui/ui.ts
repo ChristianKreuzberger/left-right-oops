@@ -123,6 +123,7 @@ export class GameController {
   private setBusy(busy: boolean): void {
     this.busy = busy;
     this.modePicker.disabled = busy;
+    ($('btn-character') as HTMLButtonElement).disabled = busy;
     ($('btn-home') as HTMLButtonElement).disabled = busy;
   }
 

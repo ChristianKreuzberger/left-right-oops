@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { ProgramPreview } from '../game/preview';
 import { Pos } from '../game/types';
 import { cellToWorld } from './scene';
-import { dirToYaw, makeTurtle } from './turtle';
+import { dirToYaw } from './turtle';
 
 type MarkerKind = 'bump' | 'melt' | 'fizzle';
 
@@ -67,13 +67,11 @@ function markerTexture(kind: MarkerKind): THREE.CanvasTexture {
   return toTexture(ctx);
 }
 
-/** A see-through copy of the turtle that is always drawn on top. */
-function makeGhostTurtle(): THREE.Group {
-  const g = makeTurtle();
+function makeGhost(player: THREE.Group): THREE.Group {
+  const g = player.clone();
   g.traverse((o) => {
     if (!(o instanceof THREE.Mesh)) return;
-    // makeTurtle() builds fresh materials per call, so these are ours to change
-    const m = o.material as THREE.Material;
+    const m = o.material = o.material.clone();
     m.transparent = true;
     m.opacity = 0.5;
     m.depthWrite = false;
@@ -92,7 +90,8 @@ function makeGhostTurtle(): THREE.Group {
 export class PreviewLayer {
   readonly group = new THREE.Group();
   private marks = new THREE.Group(); // rebuilt on every show()
-  private ghost = makeGhostTurtle();
+  private ghost = new THREE.Group();
+  private ghosts = new Map<THREE.Group, THREE.Group>();
 
   // Geometry and materials are shared and cached: show() runs on every card
   // the player adds or removes, so it must not allocate GPU resources.
@@ -111,6 +110,11 @@ export class PreviewLayer {
   constructor() {
     this.ghost.visible = false;
     this.group.add(this.marks, this.ghost);
+  }
+
+  setPlayer(player: THREE.Group): void {
+    if (!this.ghosts.has(player)) this.ghosts.set(player, makeGhost(player));
+    this.ghost.clear().add(this.ghosts.get(player)!);
   }
 
   show(preview: ProgramPreview | null, showGhost = true): void {

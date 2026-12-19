@@ -3,7 +3,9 @@ import { GameState, Pos, StepResult } from '../game/types';
 import type { ProgramPreview } from '../game/preview';
 import { cellToWorld } from './scene';
 import { buildBoard } from './board';
-import { makeTurtle, dirToYaw } from './turtle';
+import { dirToYaw } from './turtle';
+import { characters, makePlayer, type Character } from './characters';
+import { ball } from './model';
 import { makeCrate, makeIceWall, makeJewel, makePuddle, makeStoneWall } from './obstacles';
 import { ParticleSystem, makeLaserBeam } from './effects';
 import { PreviewLayer } from './preview';
@@ -20,12 +22,23 @@ export class World {
   private root = new THREE.Group();       // static board decor
   private dynamic = new THREE.Group();    // obstacles / jewel / puddles
   private objects = new Map<string, THREE.Group>();
-  private turtle: THREE.Group;
+  private turtle = new THREE.Group();
+  private character: Character = 'turtle';
+  private players = new Map((Object.keys(characters) as Character[]).map(id => [id, makePlayer(id)]));
+  private progress = 0;
+  private slime = Array.from({ length: 6 }, () => {
+    const drop = new THREE.Group();
+    ball(drop, 0xff964b, 0, 0.016, 0, 0.22, 0.015, 0.156);
+    ball(drop, 0xffaf54, -0.13, 0.015, 0.085, 0.117, 0.012, 0.108);
+    ball(drop, 0xffaf54, 0.23, 0.012, -0.13, 0.057, 0.01, 0.052);
+    ball(drop, 0xfff3bc, 0.072, 0.031, 0.052, 0.06, 0.005, 0.023);
+    drop.visible = false;
+    return drop;
+  });
   private jewel: THREE.Group | null = null;
   private particles: ParticleSystem;
   private clouds: THREE.Object3D[] = [];
   private preview = new PreviewLayer();
-  animating = false;
 
   constructor(private scene: THREE.Scene) {
     this.root = buildBoard(scene);
@@ -33,14 +46,51 @@ export class World {
       if (o.userData.floatPhase !== undefined) this.clouds.push(o);
     });
     scene.add(this.dynamic);
-    this.turtle = makeTurtle();
-    scene.add(this.turtle);
+    scene.add(this.turtle, ...this.slime);
     scene.add(this.preview.group);
     this.particles = new ParticleSystem(scene);
   }
 
+  setCharacter(id: Character): void {
+    this.character = id;
+    const player = this.players.get(id)!;
+    this.turtle.clear().add(player.group);
+    this.preview.setPlayer(player.group);
+    for (const drop of this.slime) drop.visible = false;
+  }
+
+  /** Render the picker once, before any models are attached to the board. */
+  portraits(renderer: THREE.WebGLRenderer): Map<Character, string> {
+    const portraits = new Map<Character, string>();
+    const studio = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-0.62, 0.62, 0.62, -0.62, 0.1, 10);
+    const light = new THREE.DirectionalLight(0xfff6eb, 2.1);
+    light.position.set(-2, 5, 4);
+    studio.add(light, new THREE.HemisphereLight(0xffffff, 0xffe3da, 1.8));
+    const viewport = renderer.getViewport(new THREE.Vector4());
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 160;
+    const size = canvas.width / renderer.getPixelRatio();
+    renderer.setViewport(0, 0, size, size);
+    const ctx = canvas.getContext('2d')!;
+    for (const [id, { model, group }] of this.players) {
+      const high = id === 'rocket' || id === 'smiley';
+      camera.position.set(id === 'smiley' ? 0 : -1.35, high ? 4 : 2, 3);
+      camera.lookAt(0, id === 'rocket' ? 0.32 : 0.44, 0);
+      studio.add(model.body);
+      renderer.render(studio, camera);
+      ctx.clearRect(0, 0, 160, 160);
+      ctx.drawImage(renderer.domElement, 0, renderer.domElement.height - 160, 160, 160, 0, 0, 160, 160);
+      portraits.set(id, canvas.toDataURL());
+      group.add(model.body);
+    }
+    renderer.setViewport(viewport);
+    return portraits;
+  }
+
   /** (Re)build all dynamic objects from a state — used on load, reset, undo, rewind. */
   syncFromState(state: GameState): void {
+    for (const drop of this.slime) drop.visible = false;
     this.dynamic.clear();
     this.objects.clear();
     this.jewel = null;
@@ -83,14 +133,7 @@ export class World {
 
   /** Sequentially animate a list of StepResults (the state is already updated). */
   async animateSteps(steps: StepResult[], sfx: Sfx): Promise<void> {
-    this.animating = true;
-    try {
-      for (const step of steps) {
-        await this.animateStep(step, sfx);
-      }
-    } finally {
-      this.animating = false;
-    }
+    for (const step of steps) await this.animateStep(step, sfx);
   }
 
   private async animateStep(step: StepResult, sfx: Sfx): Promise<void> {
@@ -101,7 +144,7 @@ export class World {
         const a = cellToWorld(step.from.row, step.from.col);
         const b = cellToWorld(step.to.row, step.to.col);
         const vault = a.distanceTo(b) > 1;
-        await this.hopTo(a, b, vault ? 760 : 480, vault ? 1.65 : 0.45);
+        await this.hopTo(a, b, vault ? 760 : 480, vault ? 1.65 : undefined);
         this.landDust(b);
         break;
       }
@@ -148,9 +191,7 @@ export class World {
       case 'melt': {
         sfx.laser();
         const wall = this.objects.get(key(step.at));
-        const head = this.turtle.userData.head as THREE.Group;
-        const headWorld = new THREE.Vector3();
-        (head?.children[0] ?? this.turtle).getWorldPosition(headWorld);
+        const headWorld = this.turtle.localToWorld(new THREE.Vector3(0, 0.46, 0.38));
         const target = cellToWorld(step.at.row, step.at.col);
         target.y = 0.5;
 
@@ -227,16 +268,22 @@ export class World {
     }
   }
 
-  private async hopTo(a: THREE.Vector3, b: THREE.Vector3, ms: number, height = 0.45): Promise<void> {
-    // little squash before takeoff happens implicitly; hop arc + land squash
+  private async hopTo(a: THREE.Vector3, b: THREE.Vector3, ms: number, height = characters[this.character].lift): Promise<void> {
+    if (this.character === 'monster') {
+      const drop = this.slime.shift()!;
+      this.slime.push(drop);
+      drop.position.copy(a);
+      drop.rotation.y = this.turtle.rotation.y;
+      drop.scale.setScalar(1);
+      drop.visible = true;
+    }
     await tween(ms, ease.inOutQuad, (t) => {
+      this.progress = t;
       this.turtle.position.lerpVectors(a, b, t);
       this.turtle.position.y = Math.sin(t * Math.PI) * height;
-      const squash = t < 0.1 ? 1 - (0.1 - t) * 2 : t > 0.9 ? 1 - (t - 0.9) * 2 : 1;
-      this.turtle.scale.set(1 + (1 - squash) * 0.5, squash, 1 + (1 - squash) * 0.5);
     });
+    this.progress = 0;
     this.turtle.position.copy(b);
-    this.turtle.scale.setScalar(1);
   }
 
   private landDust(at: THREE.Vector3): void {
@@ -264,13 +311,11 @@ export class World {
   /** Per-frame idle animation. */
   update(dt: number, now: number): void {
     const t = now / 1000;
-    if (!this.animating) {
-      this.turtle.position.y = Math.sin(t * 2.2) * 0.03;
-    }
-    const bulb = this.turtle.userData.bulb as THREE.Mesh | undefined;
-    if (bulb) {
-      const m = bulb.material as THREE.MeshStandardMaterial;
-      m.emissiveIntensity = 0.6 + Math.sin(t * 4) * 0.35;
+    this.players.get(this.character)?.model.animate(t, this.progress);
+    for (const drop of this.slime) {
+      if (!drop.visible) continue;
+      drop.scale.setScalar(drop.scale.x - dt / 3);
+      if (drop.scale.x <= 0) drop.visible = false;
     }
     if (this.jewel && this.jewel.visible) {
       const gem = this.jewel.userData.gem as THREE.Mesh;
