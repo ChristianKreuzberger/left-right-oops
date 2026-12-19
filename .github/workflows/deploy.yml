@@ -46,6 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     steps:
       # The deploy action pushes from a git checkout; without one it fails with "not in a git directory".
       - name: Checkout
@@ -57,12 +58,23 @@ jobs:
           name: dist
           path: dist
 
-      # Pages serves the gh-pages branch so PR previews can live under pr-preview/.
-      # clean-exclude keeps open PR previews when the root is replaced.
+      # Preserve only open previews so even superseded main builds leave no stale previews.
+      - name: List previews to keep
+        id: previews
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Keep rsync from trying to delete the parent of protected previews.
+          mkdir -p dist/pr-preview
+          echo 'paths<<EOF' >> "$GITHUB_OUTPUT"
+          gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&per_page=100' \
+            --jq '.[].number | "pr-preview/pr-\(.)/"' >> "$GITHUB_OUTPUT"
+          echo 'EOF' >> "$GITHUB_OUTPUT"
+
       - name: Deploy to gh-pages
         uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
         with:
           branch: gh-pages
           folder: dist
-          clean-exclude: pr-preview/
+          clean-exclude: ${{ steps.previews.outputs.paths }}
           force: false

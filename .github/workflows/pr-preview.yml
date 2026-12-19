@@ -57,9 +57,13 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    env:
+      # A merge to main already triggers a production push that cleans up the preview.
+      MERGED_TO_MAIN: ${{ github.event.pull_request.merged && github.event.pull_request.base.ref == 'main' }}
     steps:
       # The deploy action pushes from a git checkout.
       - name: Checkout
+        if: env.MERGED_TO_MAIN != 'true'
         uses: actions/checkout@v7
 
       - name: Download build
@@ -69,8 +73,21 @@ jobs:
           name: preview-dist
           path: preview-dist
 
-      # Publishes to gh-pages/pr-preview/pr-N on open/push, removes it on close, and comments the URL.
       - name: Deploy preview
+        if: env.MERGED_TO_MAIN != 'true'
         uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1
         with:
           source-dir: preview-dist
+
+      - name: Update preview comment on merge
+        if: env.MERGED_TO_MAIN == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.number }}
+        run: |
+          comment=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- Sticky Pull Request Commentpr-preview -->"))) | .id')
+          if [[ -n "$comment" ]]; then
+            gh api --silent --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment" \
+              -f body="PR merged. The next production deployment will remove this preview."
+          fi
