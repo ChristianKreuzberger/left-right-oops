@@ -40,15 +40,22 @@ export function enableTileDrag(
         const rect = row.getBoundingClientRect();
         if (e.clientY < rect.top || e.clientY > rect.bottom ||
             e.clientX < rect.left || e.clientX > rect.right) continue;
-        const dx = e.clientX < rect.left + 18 ? -6 : e.clientX > rect.right - 18 ? 6 : 0;
-        if (dx && row.scrollWidth > row.clientWidth) {
+        const vertical = key === 'cards';
+        const pos = vertical ? e.clientY - rect.top : e.clientX - rect.left;
+        const size = vertical ? rect.height : rect.width;
+        const distance = vertical ? row.scrollHeight - row.clientHeight : row.scrollWidth - row.clientWidth;
+        const delta = pos < 14 ? -6 : pos > size - 14 ? 6 : 0;
+        if (delta && distance > 0) {
           scroll = requestAnimationFrame(() => {
-            row.scrollLeft += dx;
+            row.scrollBy(vertical ? 0 : delta, vertical ? delta : 0);
             locate(e);
           });
         }
         const next = [...row.children].find(child => {
           const box = child.getBoundingClientRect();
+          // Split the six-pixel gap between adjacent rows.
+          if (vertical && e.clientY < box.top - 3) return true;
+          if (vertical && e.clientY >= box.bottom + 3) return false;
           return e.clientX < box.left + box.width / 2;
         });
         marker = (next ?? row.lastElementChild ?? row) as HTMLElement;
@@ -62,20 +69,24 @@ export function enableTileDrag(
       if (e.pointerId !== start.pointerId) return;
       const dx = e.clientX - start.clientX;
       const dy = e.clientY - start.clientY;
+      const vertical = line === 'cards';
+      const axis = vertical ? 'scrollTop' : 'scrollLeft';
+      const movement = vertical ? dy : dx;
       if (panFrom !== undefined) {
-        lines[line].scrollLeft = panFrom - dx;
+        lines[line][axis] = panFrom - movement;
         return;
       }
       if (!ghost) {
         if (Math.hypot(dx, dy) < 7) return;
         // Route the release click to the bar, not the tile's tap-to-delete handler.
         bar.setPointerCapture(e.pointerId);
-        // Keep quick horizontal swipes for scrolling long programs. Hold to reorder.
+        // Keep quick swipes along the scroll axis for panning. Hold to reorder.
         const row = lines[line];
-        if (source && e.pointerType === 'touch' && row.scrollWidth > row.clientWidth &&
-            e.timeStamp - start.timeStamp < 180 && Math.abs(dx) > 2 * Math.abs(dy)) {
-          panFrom = row.scrollLeft;
-          row.scrollLeft = panFrom - dx;
+        const overflow = vertical ? row.scrollHeight > row.clientHeight : row.scrollWidth > row.clientWidth;
+        if (source && e.pointerType === 'touch' && overflow &&
+            e.timeStamp - start.timeStamp < 180 && Math.abs(movement) > 2 * Math.abs(vertical ? dx : dy)) {
+          panFrom = row[axis];
+          row[axis] = panFrom - movement;
           return;
         }
         ghost = tile.cloneNode(true) as HTMLElement;
