@@ -9,7 +9,7 @@ implementation** (Vite + TypeScript + Three.js).
 - `npm run dev` — dev server at http://localhost:5173
 - `npm run build` — type-check (`tsc --noEmit`) + production build to `dist/`
 - `npm run preview` — serve the built app
-- `npm test` / `npx vitest run` — unit tests for the engine and shipped maps
+- `npm test` / `npx vitest run` — unit tests for the engine, shipped maps and music composer
 - `npm run typecheck` — `tsc --noEmit` only
 - `node test/browser-smoke*.mjs` — headless-browser smoke tests
   (needs `npm run dev` running + playwright-core + a chromium
@@ -35,8 +35,9 @@ implementation** (Vite + TypeScript + Three.js).
   animator. Map files are validated by `mapLoader.levelToState`.
 - `src/render/` — Three.js scene, board/turtle/obstacle meshes
   (procedural primitives + CanvasTextures), tween animation, particles.
-- `src/audio/` — WebAudio only: chiptune loop scheduler + synthesized
-  SFX. AudioContext must be created on a user gesture.
+- `src/audio/` — WebAudio only: generative background music (`song.ts`
+  composes bars — pure, unit-tested; `music.ts` schedules + synthesizes
+  them) + synthesized SFX. AudioContext must be created on a user gesture.
 - `src/ui/` — DOM UI: card palette, program-line chips, screens,
   `GameController` orchestration.
 - `public/maps/*.json` — level maps: 8×8 `rows` of ASCII cells
