@@ -9,7 +9,6 @@ export interface SceneSetup {
 export function createScene(canvas: HTMLCanvasElement): SceneSetup {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -43,11 +42,15 @@ export function createScene(canvas: HTMLCanvasElement): SceneSetup {
   sun.shadow.bias = -0.0005;
   scene.add(sun);
 
-  window.addEventListener('resize', () => {
+  function fitBoard(): void {
     camera.aspect = window.innerWidth / window.innerHeight;
+    // Leave room for both outer lanes at the wide end of the board in portrait.
+    camera.zoom = Math.min(1, camera.aspect / 0.8);
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+  }
+  fitBoard();
+  window.addEventListener('resize', fitBoard);
 
   return { renderer, scene, camera };
 }

@@ -20,10 +20,10 @@ import {
 } from '../src/game/types';
 
 const SHORT: Record<string, CardType> = {
-  F: 'forward', L: 'left', R: 'right', Z: 'laser', G: 'frog',
+  F: 'forward', L: 'left', R: 'right', Z: 'laser', G: 'frog', P: 'pull', V: 'vault',
 };
 const LETTER: Record<CardType, string> = {
-  forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G',
+  forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G', pull: 'P', vault: 'V',
 };
 
 function signature(s: GameState): string {

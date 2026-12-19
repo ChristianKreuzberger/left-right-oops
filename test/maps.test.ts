@@ -15,6 +15,9 @@ import l8 from '../public/maps/level-8-fort.json';
 import l9 from '../public/maps/level-9-delivery.json';
 import l10 from '../public/maps/level-10-snake.json';
 import l11 from '../public/maps/level-11-frozen-stairs.json';
+import l12 from '../public/maps/level-12-loading-dock.json';
+import l13 from '../public/maps/level-13-ice-crossing.json';
+import l14 from '../public/maps/level-14-double-lock.json';
 
 const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-1-open.json', def: l1 as LevelDef },
@@ -29,6 +32,9 @@ const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-9-delivery.json', def: l9 as LevelDef },
   { file: 'level-10-snake.json', def: l10 as LevelDef },
   { file: 'level-11-frozen-stairs.json', def: l11 as LevelDef },
+  { file: 'level-12-loading-dock.json', def: l12 as LevelDef },
+  { file: 'level-13-ice-crossing.json', def: l13 as LevelDef },
+  { file: 'level-14-double-lock.json', def: l14 as LevelDef },
 ];
 
 describe('shipped maps', () => {
@@ -210,5 +216,23 @@ describe('shipped maps', () => {
     for (const c of flat) applyCard(s, c);
     expect(s.won).toBe(true);
     expect(main.length + frogDef.length).toBe(l11.minMoves);
+  });
+
+  const cards: Record<string, CardType> = {
+    F: 'forward', L: 'left', R: 'right', P: 'pull', V: 'vault',
+  };
+  it.each([
+    { def: l12, route: 'FFFPRFFLFFLFFFFRFFFRFFFFFRFFLFFRFF' },
+    { def: l13, route: 'FVRVLFRFRVRVVFRFVFLFFLVFFVFLVFVV' },
+    { def: l14, route: 'FLFFRFLFPLFFRVRFFRPPLFVFRFFRFLVFPLVRVRFFRP' },
+  ])('$def.name wins in $def.minMoves cards', ({ def, route }) => {
+    const s = levelToState(def as LevelDef);
+    expect(route).toHaveLength(def.minMoves);
+    for (const letter of route) {
+      expect(s.cards).toContain(cards[letter]);
+      expect(s.won).toBe(false);
+      applyCard(s, cards[letter]);
+    }
+    expect(s.won).toBe(true);
   });
 });

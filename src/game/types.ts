@@ -9,7 +9,7 @@ export const DIRS: readonly { dr: number; dc: number }[] = [
   { dr: 0, dc: -1 }, // 3 W
 ];
 
-export type CardType = 'forward' | 'left' | 'right' | 'laser' | 'frog';
+export type CardType = 'forward' | 'left' | 'right' | 'laser' | 'frog' | 'pull' | 'vault';
 
 export type Cell =
   | { kind: 'empty' }
@@ -59,7 +59,7 @@ export type StepResult =
   | { type: 'turn'; dir: Direction }
   | { type: 'push'; crateFrom: Pos; crateTo: Pos; from: Pos; to: Pos }
   | { type: 'melt'; at: Pos }
-  | { type: 'blocked'; reason: 'wall' | 'edge' | 'crate-blocked' | 'fizzle'; at: Pos }
+  | { type: 'blocked'; reason: 'wall' | 'edge' | 'crate-blocked' | 'fizzle' | 'missing-target'; at: Pos }
   | { type: 'win' };
 
 export const BOARD_SIZE = 8;
