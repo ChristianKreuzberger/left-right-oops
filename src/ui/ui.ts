@@ -341,7 +341,7 @@ export class GameController {
     setUnlocked(this.levelIdx + 1);
     const moves = this.program.length + this.program.frogDef.length;
     const min = this.rawDef?.minMoves;
-    const grade = recordGrade(LEVELS[this.levelIdx].file, gradeFor(moves, min));
+    const grade = recordGrade(LEVELS[this.levelIdx].file, gradeFor(moves, min), moves).grade;
     await wait(1600); // let confetti fly
     $('win-subtitle').textContent =
       this.state?.mode === 'write-program'
@@ -349,9 +349,9 @@ export class GameController {
         : 'Your turtle found the jewel!';
     $('win-stats').innerHTML =
       `Moves: <b>${moves}</b>` +
-      (min !== undefined ? ` &nbsp;•&nbsp; Best possible: <b>${min}</b>` : '') +
+      (min !== undefined ? ` &nbsp;•&nbsp; ${grade === 'S' ? 'Known best' : 'Best possible'}: <b>${min}</b>` : '') +
       ` &nbsp;•&nbsp; Grade: <b class="grade-${grade.replace('+', 'plus')}">${grade}</b>` +
-      (grade === 'A+' ? ' 🏆' : '');
+      (grade === 'S' ? ' 🌟 New record!' : grade === 'A+' ? ' 🏆' : '');
     $('btn-next-level').style.display = this.levelIdx + 1 < LEVELS.length ? '' : 'none';
     showScreen('screen-win');
   }
