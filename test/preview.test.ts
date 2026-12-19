@@ -31,6 +31,16 @@ const OPEN = [
 // same, with an ice wall two squares ahead of the turtle
 const ICE = ['T>I.....', ...OPEN.slice(1)];
 
+it('offers the laser only for adjacent, unmelted ice at the preview destination', () => {
+  const state = makeState(ICE);
+  expect(previewProgram(state, [], []).canLaser).toBe(false);
+  expect(previewProgram(state, ['forward'], []).canLaser).toBe(true);
+  expect(previewProgram(state, ['forward', 'left'], []).canLaser).toBe(false);
+  expect(previewProgram(state, ['forward', 'laser'], []).canLaser).toBe(false);
+  state.cards = ['forward'];
+  expect(previewProgram(state, ['forward'], []).canLaser).toBe(false);
+});
+
 describe('expandChips', () => {
   it('tags each card with the main-line chip it came from', () => {
     const cards: CardType[] = ['forward', 'frog', 'right'];

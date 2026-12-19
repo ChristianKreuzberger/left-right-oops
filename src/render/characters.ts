@@ -137,6 +137,7 @@ export function makeCompass() {
   const plane = new THREE.PlaneGeometry(0.58, 0.58);
   for (const [card, color, x, z] of [
     ['forward', '#087ceb', 0, 0.85],
+    ['laser', '#e73949', -0.31, 0.85],
     ['left', '#ffdb00', 0.76, 0],
     ['right', '#902bfa', -0.76, 0],
   ] as const) {
@@ -152,10 +153,15 @@ export function makeCompass() {
     // Draw the card arrows without the gray backing supplied by emoji fonts.
     ctx.fillStyle = card === 'left' ? '#322546' : '#ffffff';
     if (card === 'right') ctx.setTransform(-1, 0, 0, 1, 96, 0);
-    const arrow = card === 'forward'
-      ? 'M48 14 L80 46 H58 V79 H38 V46 H16 Z'
-      : 'M12 58 L41 33 V49 H57 A8 8 0 0 0 57 33 H48 V17 H57 A24 24 0 0 1 57 65 H41 V81 Z';
-    ctx.fill(new Path2D(arrow));
+    if (card === 'laser') {
+      ctx.fillStyle = '#ffed55';
+      ctx.fill(new Path2D('M44 10 H73 L53 39 H76 L31 87 L41 55 H20 Z'));
+    } else {
+      const arrow = card === 'forward'
+        ? 'M48 14 L80 46 H58 V79 H38 V46 H16 Z'
+        : 'M12 58 L41 33 V49 H57 A8 8 0 0 0 57 33 H48 V17 H57 A24 24 0 0 1 57 65 H41 V81 Z';
+      ctx.fill(new Path2D(arrow));
+    }
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     // Complementary depth tests blend only the pixels behind a character or wall.
@@ -165,6 +171,8 @@ export function makeCompass() {
         depthFunc: covered ? THREE.GreaterDepth : THREE.LessEqualDepth,
         opacity: covered ? 0.62 : 1,
       }));
+      badge.name = card;
+      badge.visible = card !== 'laser';
       badge.rotation.set(-Math.PI / 2, 0, Math.PI);
       badge.position.set(x, 0.025, z);
       badge.renderOrder = 11;
@@ -172,6 +180,13 @@ export function makeCompass() {
     }
   }
   return compass;
+}
+
+export function setCompassLaser(compass: THREE.Group, visible: boolean) {
+  for (const badge of compass.children) {
+    if (badge.name === 'laser') badge.visible = visible;
+    if (badge.name === 'forward') badge.position.x = visible ? 0.31 : 0;
+  }
 }
 
 export function makePlayer(id: Character) {

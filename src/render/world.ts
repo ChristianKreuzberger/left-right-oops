@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import { canLaser } from '../game/engine';
 import { GameState, Pos, StepResult } from '../game/types';
 import type { ProgramPreview } from '../game/preview';
 import { cellToWorld } from './scene';
 import { buildBoard } from './board';
 import { dirToYaw } from './turtle';
-import { characters, DEFAULT_CHARACTER, makeCompass, makePlayer, type Character } from './characters';
+import { characters, DEFAULT_CHARACTER, makeCompass, makePlayer, setCompassLaser, type Character } from './characters';
 import { ball } from './model';
 import { makeCrate, makeIceWall, makePotOfGold, makePuddle, makeSpikes, makeStoneWall } from './obstacles';
 import { ParticleSystem, SmokeTrail, makeLaserBeam } from './effects';
@@ -143,6 +144,7 @@ export class World {
   syncFromState(state: GameState): void {
     this.clearTrails();
     this.compass.visible = true;
+    setCompassLaser(this.compass, canLaser(state));
     this.dynamic.clear();
     this.objects.clear();
     this.collecting = false;
@@ -199,8 +201,9 @@ export class World {
   }
 
   /** Sequentially animate a list of StepResults (the state is already updated). */
-  async animateSteps(steps: StepResult[], sfx: Sfx): Promise<void> {
+  async animateSteps(steps: StepResult[], sfx: Sfx, state: GameState): Promise<void> {
     for (const step of steps) await this.animateStep(step, sfx);
+    setCompassLaser(this.compass, canLaser(state));
   }
 
   private async animateStep(step: StepResult, sfx: Sfx): Promise<void> {

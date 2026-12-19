@@ -1,3 +1,4 @@
+import { canLaser } from './engine';
 import { expandChips, playCard } from './program';
 import { CardType, GameState, StepResult, TurtleState, cloneState } from './types';
 
@@ -11,6 +12,7 @@ export interface ProgramPreview {
   start: TurtleState;
   steps: PreviewStep[];
   end: TurtleState;
+  canLaser: boolean;
   won: boolean;
 }
 
@@ -34,5 +36,5 @@ export function previewProgram(
     }
     if (s.won || s.crashed) break;
   }
-  return { start, steps, end: { ...s.turtle }, won: s.won };
+  return { start, steps, end: { ...s.turtle }, canLaser: canLaser(s), won: s.won };
 }

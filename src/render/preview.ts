@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { ProgramPreview } from '../game/preview';
 import { Pos } from '../game/types';
+import { setCompassLaser } from './characters';
 import { cellToWorld } from './scene';
 import { dirToYaw } from './turtle';
 
@@ -108,14 +109,16 @@ export class PreviewLayer {
   private stopMats = new Map<number, THREE.MeshBasicMaterial>();
   private markerMats = new Map<MarkerKind, THREE.SpriteMaterial>();
 
+  private directions: THREE.Group;
+
   constructor(compass: THREE.Group) {
-    const directions = compass.clone();
-    directions.traverse(o => {
+    this.directions = compass.clone();
+    this.directions.traverse(o => {
       if (!(o instanceof THREE.Mesh)) return;
       o.material = o.material.clone();
       o.material.opacity *= 0.5;
     });
-    this.ghost.add(this.ghostBody, directions);
+    this.ghost.add(this.ghostBody, this.directions);
     this.ghost.visible = false;
     this.group.add(this.marks, this.ghost);
   }
@@ -162,6 +165,7 @@ export class PreviewLayer {
     for (const { at, chip } of stops.values()) this.addStop(at, chip + 1);
 
     if (showGhost) {
+      setCompassLaser(this.directions, preview.canLaser);
       const p = cellToWorld(preview.end.row, preview.end.col);
       this.ghost.position.set(p.x, 0, p.z);
       this.ghost.rotation.y = dirToYaw(preview.end.dir);

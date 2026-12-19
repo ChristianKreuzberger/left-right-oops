@@ -1,5 +1,17 @@
 import { CardType, DIRS, GameState, StepResult, inBounds } from './types';
 
+function planLaser({ turtle, grid }: GameState) {
+  const { dr, dc } = DIRS[turtle.dir];
+  const at = { row: turtle.row + dr, col: turtle.col + dc };
+  return grid[at.row]?.[at.col]?.kind === 'ice'
+    ? { type: 'melt', at } as const
+    : { type: 'blocked', reason: 'fizzle', at } as const;
+}
+
+export function canLaser(state: GameState): boolean {
+  return state.cards.includes('laser') && planLaser(state).type === 'melt';
+}
+
 /** Look ahead without moving. A loop can stop without playing a bump. */
 export function planForward({ turtle, grid }: GameState) {
   const { dr, dc } = DIRS[turtle.dir];
@@ -91,15 +103,9 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
       break;
     }
     case 'laser': {
-      const nr = t.row + dr;
-      const nc = t.col + dc;
-      const at = { row: nr, col: nc };
-      if (inBounds(nr, nc) && state.grid[nr][nc].kind === 'ice') {
-        state.grid[nr][nc] = { kind: 'puddle' };
-        steps.push({ type: 'melt', at });
-      } else {
-        steps.push({ type: 'blocked', reason: 'fizzle', at });
-      }
+      const step = planLaser(state);
+      if (step.type === 'melt') state.grid[step.at.row][step.at.col] = { kind: 'puddle' };
+      steps.push(step);
       break;
     }
     case 'frog':
