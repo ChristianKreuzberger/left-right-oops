@@ -4,8 +4,8 @@ Reach the pot of gold to unlock the next puzzle. Pick a topic for a quick exampl
 
 1. [Getting started](01-setup.md)
 2. [First Steps](02-basic-game.md)
-3. [Ice walls](03-ice-walls.md)
-4. [Lasers](04-lasers.md)
+3. [Balloons](03-balloons.md)
+4. [Pop](04-pop.md)
 5. [Stone walls](05-stone-walls.md)
 6. [Crates](06-crates.md)
 7. [Planning a route](07-write-program.md)

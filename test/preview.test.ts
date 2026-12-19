@@ -9,7 +9,7 @@ function makeState(rows: string[]): GameState {
     name: 'test',
     level: 0,
     mode: 'write-program',
-    cards: ['forward', 'left', 'right', 'laser', 'frog'],
+    cards: ['forward', 'left', 'right', 'pop', 'frog'],
     frogEnabled: true,
     rows,
   };
@@ -28,17 +28,17 @@ const OPEN = [
   '........',
 ];
 
-// same, with an ice wall two squares ahead of the turtle
-const ICE = ['T>I.....', ...OPEN.slice(1)];
+// same, with a balloon two squares ahead of the turtle
+const BALLOON = ['T>I.....', ...OPEN.slice(1)];
 
-it('offers the laser only for adjacent, unmelted ice at the preview destination', () => {
-  const state = makeState(ICE);
-  expect(previewProgram(state, [], []).canLaser).toBe(false);
-  expect(previewProgram(state, ['forward'], []).canLaser).toBe(true);
-  expect(previewProgram(state, ['forward', 'left'], []).canLaser).toBe(false);
-  expect(previewProgram(state, ['forward', 'laser'], []).canLaser).toBe(false);
+it('offers the pop only for adjacent, unpopped balloons at the preview destination', () => {
+  const state = makeState(BALLOON);
+  expect(previewProgram(state, [], []).canPop).toBe(false);
+  expect(previewProgram(state, ['forward'], []).canPop).toBe(true);
+  expect(previewProgram(state, ['forward', 'left'], []).canPop).toBe(false);
+  expect(previewProgram(state, ['forward', 'pop'], []).canPop).toBe(false);
   state.cards = ['forward'];
-  expect(previewProgram(state, ['forward'], []).canLaser).toBe(false);
+  expect(previewProgram(state, ['forward'], []).canPop).toBe(false);
 });
 
 describe('expandChips', () => {
@@ -63,8 +63,8 @@ describe('expandChips', () => {
 });
 
 describe('Repeat until blocked', () => {
-  it('stops before ice, repeats zero times when blocked and continues without a bump', () => {
-    const state = makeState(ICE);
+  it('stops before balloon, repeats zero times when blocked and continues without a bump', () => {
+    const state = makeState(BALLOON);
     const p = previewProgram(state, ['loop', 'loop', 'right'], []);
     expect(p.steps.map(({ chip, step }) => [chip, step.type])).toEqual([[0, 'move'], [2, 'turn']]);
     expect(p.end).toEqual({ row: 0, col: 1, dir: 2 });
@@ -110,15 +110,15 @@ describe('previewProgram', () => {
   });
 
   it('never changes the real game state', () => {
-    const s = makeState(ICE);
+    const s = makeState(BALLOON);
     const before = structuredClone(s);
-    const p = previewProgram(s, ['forward', 'laser', 'forward'], []);
-    // the dry run melted the ice and walked through it...
-    expect(p.steps.map((x) => x.step.type)).toEqual(['move', 'melt', 'move']);
+    const p = previewProgram(s, ['forward', 'pop', 'forward'], []);
+    // the dry run popped the balloon and walked through it...
+    expect(p.steps.map((x) => x.step.type)).toEqual(['move', 'pop', 'move']);
     expect(p.end).toEqual({ row: 0, col: 2, dir: 1 });
     // ...but the real board is untouched
     expect(s).toEqual(before);
-    expect(s.grid[0][2].kind).toBe('ice');
+    expect(s.grid[0][2].kind).toBe('balloon');
   });
 
   it('tags frog steps with the frog chip', () => {

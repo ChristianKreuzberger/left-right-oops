@@ -31,7 +31,7 @@ article strong ~ div:nth-child(-n+8) { background: #edf8ef; }
 .deck svg { width: 11mm; stroke: #20364a; stroke-width: 2.5; stroke-linejoin: round; }
 .deck .left { fill: #8fc5ff; }
 .deck .right { fill: #ffbd75; }
-.deck .laser { fill: #ff8b82; }
+.deck .pop { fill: #ff8b82; }
 .deck .frog { fill: #afdb80; }
 .deck .pull { fill: #e8b78f; }
 .deck .vault { fill: #b6a6ea; }

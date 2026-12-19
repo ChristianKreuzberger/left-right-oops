@@ -9,13 +9,13 @@ export const DIRS: readonly { dr: number; dc: number }[] = [
   { dr: 0, dc: -1 }, // 3 W
 ];
 
-export type CardType = 'forward' | 'left' | 'right' | 'laser' | 'frog' | 'pull' | 'vault' | 'loop';
+export type CardType = 'forward' | 'left' | 'right' | 'pop' | 'frog' | 'pull' | 'vault' | 'loop';
 
 export type Cell =
   | { kind: 'empty' }
   | { kind: 'stone' }
-  | { kind: 'ice' }
-  | { kind: 'puddle' }
+  | { kind: 'balloon' }
+  | { kind: 'confetti' }
   | { kind: 'crate' }
   | { kind: 'spikes' }
   | { kind: 'jewel' };
@@ -60,7 +60,7 @@ export type StepResult =
   | { type: 'move'; from: Pos; to: Pos }
   | { type: 'turn'; dir: Direction }
   | { type: 'push'; crateFrom: Pos; crateTo: Pos; from: Pos; to: Pos }
-  | { type: 'melt'; at: Pos }
+  | { type: 'pop'; at: Pos }
   | { type: 'crash' }
   | { type: 'blocked'; reason: 'wall' | 'edge' | 'crate-blocked' | 'fizzle' | 'missing-target'; at: Pos }
   | { type: 'win' };

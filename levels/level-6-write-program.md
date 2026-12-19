@@ -12,4 +12,4 @@ Cards: Forward, Left, Right. Target: 9 cards.
 
 All obstacles are back! Write the full program, then ▶️ Run.
 
-Cards: Forward, Left, Right, Laser. Target: 11 cards.
+Cards: Forward, Left, Right, Pop. Target: 11 cards.

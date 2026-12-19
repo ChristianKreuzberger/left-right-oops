@@ -26,10 +26,10 @@ try {
   assert.equal(await page.getAttribute('html', 'lang'), 'it');
 
   await page.goto('http://localhost:5173/?unlockAll=1');
-  const ice = page.locator('.level-btn').nth(1);
-  assert.match(await ice.textContent(), /Muri di ghiaccio/);
+  const balloon = page.locator('.level-btn').nth(1);
+  assert.match(await balloon.textContent(), /Palloncini/);
   await page.selectOption('#menu-language', 'de');
-  assert.match(await ice.textContent(), /Eiswände/);
+  assert.match(await balloon.textContent(), /Ballons/);
   await page.locator('.level-btn', { hasText: 'Doppelschloss' }).click();
   await page.click('#coder-intro button');
   assert.match(await page.getAttribute('#palette .card-pull', 'title'), /Ziehen/);
@@ -37,7 +37,7 @@ try {
   assert.match(await page.textContent('#toast'), /Kiste/);
   await page.click('#btn-home');
   await page.selectOption('#menu-language', 'en');
-  assert.match(await ice.textContent(), /Ice Walls/);
+  assert.match(await balloon.textContent(), /Balloons/);
   assert.equal(await page.locator('[data-text]:empty, [data-title]:not([title])').count(), 0);
 } finally {
   await browser.close();

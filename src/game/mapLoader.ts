@@ -7,7 +7,7 @@ import {
   LevelDef,
 } from './types';
 
-const VALID_CARDS: CardType[] = ['forward', 'left', 'right', 'laser', 'frog', 'pull', 'vault', 'loop'];
+const VALID_CARDS: CardType[] = ['forward', 'left', 'right', 'pop', 'frog', 'pull', 'vault', 'loop'];
 
 const DIR_CHARS = ['^', '>', 'v', '<'] as const;
 const DIR_FROM_CHAR: Record<string, Direction> = {
@@ -21,10 +21,10 @@ function cellFromChar(ch: string): Cell {
   switch (ch) {
     case '.': return { kind: 'empty' };
     case '#': return { kind: 'stone' };
-    case 'I': return { kind: 'ice' };
+    case 'I': return { kind: 'balloon' };
     case 'C': return { kind: 'crate' };
     case 'X': return { kind: 'spikes' };
-    case '~': return { kind: 'puddle' };
+    case '~': return { kind: 'confetti' };
     case 'J': return { kind: 'jewel' };
     default:
       throw new Error(
@@ -58,7 +58,7 @@ export function levelToState(def: LevelDef): GameState {
   const grid: Cell[][] = [];
   let turtle: GameState['turtle'] | null = null;
   let jewelCount = 0;
-  let iceCount = 0;
+  let balloonCount = 0;
 
   for (let r = 0; r < BOARD_SIZE; r++) {
     const row = def.rows[r];
@@ -88,7 +88,7 @@ export function levelToState(def: LevelDef): GameState {
           `Map "${def.name}" row ${r} col ${c}: stray facing char "${ch}" — write the turtle as T${ch}.`,
         );
       const cell = cellFromChar(ch);
-      if (cell.kind === 'ice') iceCount++;
+      if (cell.kind === 'balloon') balloonCount++;
       if (cell.kind === 'jewel') jewelCount++;
       cells.push(cell);
     }
@@ -101,8 +101,8 @@ export function levelToState(def: LevelDef): GameState {
     );
   if (jewelCount !== 1)
     throw new Error(`Map "${def.name}": exactly one jewel 'J' required, found ${jewelCount}.`);
-  if (def.cards.includes('laser') && iceCount === 0)
-    console.warn(`Map "${def.name}": laser in palette but no ice walls on the board.`);
+  if (def.cards.includes('pop') && balloonCount === 0)
+    console.warn(`Map "${def.name}": pop in palette but no balloons on the board.`);
 
   return {
     grid,

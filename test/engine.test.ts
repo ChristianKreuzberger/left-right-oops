@@ -11,7 +11,7 @@ function makeState(rows: string[], mode: 'basic' | 'write-program' = 'basic'): G
     name: 'test',
     level: 0,
     mode,
-    cards: ['forward', 'left', 'right', 'laser', 'frog'],
+    cards: ['forward', 'left', 'right', 'pop', 'frog'],
     frogEnabled: true,
     rows,
   };
@@ -111,7 +111,7 @@ describe('engine: forward', () => {
     expect(s.turtle).toMatchObject({ row: 0, col: 0 });
   });
 
-  it('blocked by stone and ice', () => {
+  it('blocked by stone and balloon', () => {
     const s = makeState([
       '........',
       '.I#.....',
@@ -136,15 +136,15 @@ describe('engine: forward', () => {
       '........',
       '........',
     ]);
-    // turtle (1,0) facing S; turn right→W? facing chars: we need E facing to hit ice at (1,2)? (1,1) is 'v'→empty, (1,2)='I'
+    // turtle (1,0) facing S; turn right→W? facing chars: we need E facing to hit balloon at (1,2)? (1,1) is 'v'→empty, (1,2)='I'
     applyCard(s2, 'right'); // S→W? right = +1 → dir 3? wait S=2, right→3=W. turn twice.
     applyCard(s2, 'right'); // →N
     applyCard(s2, 'right'); // →E
     let steps = applyCard(s2, 'forward'); // (1,1) empty
     expect(steps[0].type).toBe('move');
-    steps = applyCard(s2, 'forward'); // into ice (1,2)
+    steps = applyCard(s2, 'forward'); // into balloon (1,2)
     expect(steps[0]).toMatchObject({ type: 'blocked', reason: 'wall' });
-    applyCard(s2, 'forward'); // still ice
+    applyCard(s2, 'forward'); // still balloon
     expect(s2.turtle.col).toBe(1);
     // stone
     const s3 = makeState([
@@ -164,7 +164,7 @@ describe('engine: forward', () => {
     expect(st[0]).toMatchObject({ type: 'blocked', reason: 'wall' });
   });
 
-  it('puddle is crossable', () => {
+  it('confetti is crossable', () => {
     const s = makeState([
       'T>.~....',
       '........',
@@ -176,7 +176,7 @@ describe('engine: forward', () => {
       '........',
     ]);
     applyCard(s, 'forward');
-    applyCard(s, 'forward'); // onto puddle at (0,2)
+    applyCard(s, 'forward'); // onto confetti at (0,2)
     const steps = applyCard(s, 'forward'); // through to (0,3)
     expect(steps[0].type).toBe('move');
     expect(s.turtle.col).toBe(3);
@@ -240,7 +240,7 @@ describe('engine: crates', () => {
     expect(s.won).toBe(false);
   });
 
-  it('can push crate onto a puddle', () => {
+  it('can push crate onto confetti', () => {
     const s = makeState(['T>.C~...', '........', '........', '........', '....J...', '........', '........', '........']);
     applyCard(s, 'forward');
     applyCard(s, 'forward');
@@ -287,11 +287,11 @@ describe('engine: pull and vault', () => {
     expect(s.won).toBe(floor === 'J');
   });
 
-  it.each(['.', '~', 'J'])('vaults over intact ice onto %s', (floor) => {
+  it.each(['.', '~', 'J'])('vaults over intact balloon onto %s', (floor) => {
     const s = withLanding([`${floor}IT<....`], floor);
     const steps = applyCard(s, 'vault');
     expect(steps[0]).toEqual({ type: 'move', from: { row: 0, col: 2 }, to: { row: 0, col: 0 } });
-    expect(s.grid[0][1].kind).toBe('ice');
+    expect(s.grid[0][1].kind).toBe('balloon');
     expect(s.turtle).toEqual({ row: 0, col: 0, dir: 3 });
     expect(steps.slice(1)).toEqual(floor === 'J' ? [{ type: 'win' }] : []);
     expect(s.won).toBe(floor === 'J');
@@ -318,16 +318,16 @@ describe('engine: pull and vault', () => {
   });
 });
 
-describe('engine: laser', () => {
-  it('melts the ice wall directly ahead only', () => {
+describe('engine: pop', () => {
+  it('pops the balloon directly ahead only', () => {
     const s = makeState(['T>.I..I.', '........', '........', '........', '....J...', '........', '........', '........']);
     applyCard(s, 'forward');
-    applyCard(s, 'forward'); // turtle (0,2), ice at (0,3)
-    const steps = applyCard(s, 'laser');
-    expect(steps[0]).toEqual({ type: 'melt', at: { row: 0, col: 3 } });
-    expect(s.grid[0][3].kind).toBe('puddle');
-    expect(s.grid[0][6].kind).toBe('ice'); // second ice untouched
-    // puddle now crossable
+    applyCard(s, 'forward'); // turtle (0,2), balloon at (0,3)
+    const steps = applyCard(s, 'pop');
+    expect(steps[0]).toEqual({ type: 'pop', at: { row: 0, col: 3 } });
+    expect(s.grid[0][3].kind).toBe('confetti');
+    expect(s.grid[0][6].kind).toBe('balloon'); // second balloon untouched
+    // confetti now crossable
     const mv = applyCard(s, 'forward');
     expect(mv[0].type).toBe('move');
     expect(s.turtle.col).toBe(3);
@@ -337,16 +337,16 @@ describe('engine: laser', () => {
     const s = makeState(['T>.#....', '........', '........', '........', '....J...', '........', '........', '........']);
     applyCard(s, 'forward');
     applyCard(s, 'forward'); // (0,2) facing E, stone at (0,3)
-    let steps = applyCard(s, 'laser');
+    let steps = applyCard(s, 'pop');
     expect(steps[0]).toMatchObject({ type: 'blocked', reason: 'fizzle' });
     expect(s.grid[0][3].kind).toBe('stone');
     // empty space fizzle
     applyCard(s, 'left'); applyCard(s, 'left'); // face W → (0,1) empty
-    steps = applyCard(s, 'laser');
+    steps = applyCard(s, 'pop');
     expect(steps[0]).toMatchObject({ type: 'blocked', reason: 'fizzle' });
     // edge fizzle
     const s2 = makeState(['T^......', '........', '........', '........', '....J...', '........', '........', '........']);
-    steps = applyCard(s2, 'laser'); // facing N at (0,0) → off board
+    steps = applyCard(s2, 'pop'); // facing N at (0,0) → off board
     expect(steps[0]).toMatchObject({ type: 'blocked', reason: 'fizzle' });
   });
 });
@@ -363,18 +363,18 @@ describe('history', () => {
     expect(snap.state.turtle.col).toBe(0);
   });
 
-  it('write-program rewind restores whole grid (melted ice, pushed crates)', () => {
+  it('write-program rewind restores whole grid (popped balloons, pushed crates)', () => {
     const s = makeState(['T>.IC...', '........', '........', '........', '....J...', '........', '........', '........']);
     const h = new History();
     h.beginRun(s);
     applyCard(s, 'forward');
     applyCard(s, 'forward'); // (0,2)
-    applyCard(s, 'laser');   // melt (0,3)
-    applyCard(s, 'forward'); // (0,3) puddle
+    applyCard(s, 'pop');   // pop (0,3)
+    applyCard(s, 'forward'); // (0,3) confetti
     const pushed = applyCard(s, 'forward'); // push crate (0,4)→(0,5)
     expect(pushed[0].type).toBe('push');
     const restored = h.rewindRun()!;
-    expect(restored.grid[0][3].kind).toBe('ice');
+    expect(restored.grid[0][3].kind).toBe('balloon');
     expect(restored.grid[0][4].kind).toBe('crate');
     expect(restored.grid[0][5].kind).toBe('empty');
     expect(restored.turtle).toMatchObject({ row: 0, col: 0, dir: 1 });

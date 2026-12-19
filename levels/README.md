@@ -10,11 +10,11 @@ Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 
 ## Puzzle 2
 
-[Ice walls](level-2-ice-walls.md)
+[Balloons](level-2-balloons.md)
 
 ## Puzzle 3
 
-[Lasers](level-3-lasers.md)
+[Pop](level-3-pop.md)
 
 ## Puzzle 4
 
@@ -34,7 +34,7 @@ Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 
 ## Puzzle 8
 
-[Ice Fort](level-8-ice-fort.md)
+[Balloon Fort](level-8-balloon-fort.md)
 
 ## Puzzle 9
 
@@ -46,7 +46,7 @@ Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 
 ## Puzzle 11
 
-[Frozen Stairs](level-11-frozen-stairs.md)
+[Balloon Stairs](level-11-balloon-stairs.md)
 
 ## Puzzle 12
 
@@ -54,11 +54,11 @@ Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 
 ## Puzzle 13
 
-[Ice Crossing](../public/maps/level-13-ice-crossing.json) — Use Forward, Left, Right, [Vault](../cards/vault.md) and [Laser](../cards/laser.md). Jump every wall or melt your way through. Combine both for the shortest route. Target: 24 cards.
+[Balloon Crossing](../public/maps/level-13-ice-crossing.json) — Use Forward, Left, Right, [Vault](../cards/vault.md) and [Pop](../cards/pop.md). Jump over every balloon or pop your way through. Combine both for the shortest route. Target: 24 cards.
 
 ## Puzzle 14
 
-[Double Lock](../public/maps/level-14-double-lock.json) — Use Forward, Left, Right, [Pull](../cards/pull.md), [Vault](../cards/vault.md) and [Laser](../cards/laser.md). When two ice walls touch, melt the first to make room for a jump. Target: 43 cards.
+[Double Lock](../public/maps/level-14-double-lock.json) — Use Forward, Left, Right, [Pull](../cards/pull.md), [Vault](../cards/vault.md) and [Pop](../cards/pop.md). When two balloons touch, pop the first to make room for a jump. Target: 43 cards.
 
 ## Puzzle 15
 
@@ -74,4 +74,4 @@ Finish each map to unlock the next. The two maps in puzzle 6 unlock in sequence.
 
 ## Puzzle 18
 
-[Fatal Bug](../public/maps/level-15-fatal-bug.json) — Use Forward, Left, Right, [Vault](../cards/vault.md) and [Laser](../cards/laser.md). Check the far side of each ice wall: landing on [spikes](../rules/10-spikes.md) ends the run. Target: 29 cards.
+[Fatal Bug](../public/maps/level-15-fatal-bug.json) — Use Forward, Left, Right, [Vault](../cards/vault.md) and [Pop](../cards/pop.md). Check the far side of each balloon: landing on [spikes](../rules/10-spikes.md) ends the run. Target: 29 cards.

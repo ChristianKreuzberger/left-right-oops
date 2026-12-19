@@ -6,10 +6,10 @@
     "forward",
     "left",
     "right",
-    "laser"
+    "pop"
   ],
   "frogEnabled": false,
-  "legendNote": "🪨 Stone walls never move — not even for lasers!",
+  "legendNote": "🪨 You can’t pop stone walls! Find a gap.",
   "rows": [
     "Tv......",
     "..##....",

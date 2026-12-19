@@ -1,15 +1,15 @@
 import { CardType, DIRS, GameState, StepResult, inBounds } from './types';
 
-function planLaser({ turtle, grid }: GameState) {
+function planPop({ turtle, grid }: GameState) {
   const { dr, dc } = DIRS[turtle.dir];
   const at = { row: turtle.row + dr, col: turtle.col + dc };
-  return grid[at.row]?.[at.col]?.kind === 'ice'
-    ? { type: 'melt', at } as const
+  return grid[at.row]?.[at.col]?.kind === 'balloon'
+    ? { type: 'pop', at } as const
     : { type: 'blocked', reason: 'fizzle', at } as const;
 }
 
-export function canLaser(state: GameState): boolean {
-  return state.cards.includes('laser') && planLaser(state).type === 'melt';
+export function canPop(state: GameState): boolean {
+  return state.cards.includes('pop') && planPop(state).type === 'pop';
 }
 
 /** Look ahead without moving. A loop can stop without playing a bump. */
@@ -19,13 +19,13 @@ export function planForward({ turtle, grid }: GameState) {
   const to = { row: from.row + dr, col: from.col + dc };
   if (!inBounds(to.row, to.col)) return { type: 'blocked', reason: 'edge', at: to } as const;
   const cell = grid[to.row][to.col];
-  if (cell.kind === 'stone' || cell.kind === 'ice') {
+  if (cell.kind === 'stone' || cell.kind === 'balloon') {
     return { type: 'blocked', reason: 'wall', at: to } as const;
   }
   if (cell.kind === 'crate') {
     const crateTo = { row: to.row + dr, col: to.col + dc };
     const far = grid[crateTo.row]?.[crateTo.col];
-    if (far?.kind !== 'empty' && far?.kind !== 'puddle') {
+    if (far?.kind !== 'empty' && far?.kind !== 'confetti') {
       return { type: 'blocked', reason: 'crate-blocked', at: to } as const;
     }
     return { type: 'push', crateFrom: to, crateTo, from, to } as const;
@@ -72,7 +72,7 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
     case 'vault': {
       const from = { row: t.row, col: t.col };
       const ahead = { row: t.row + dr, col: t.col + dc };
-      const required = card === 'pull' ? 'crate' : 'ice';
+      const required = card === 'pull' ? 'crate' : 'balloon';
       if (!inBounds(ahead.row, ahead.col) || state.grid[ahead.row][ahead.col].kind !== required) {
         steps.push({ type: 'blocked', reason: 'missing-target', at: ahead });
         break;
@@ -85,7 +85,7 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
         break;
       }
       const landing = state.grid[to.row][to.col].kind;
-      if (landing === 'stone' || landing === 'ice' || landing === 'crate') {
+      if (landing === 'stone' || landing === 'balloon' || landing === 'crate') {
         const reason = landing === 'crate' ? 'crate-blocked' : 'wall';
         steps.push({ type: 'blocked', reason, at: to });
         break;
@@ -102,9 +102,9 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
       t.col = to.col;
       break;
     }
-    case 'laser': {
-      const step = planLaser(state);
-      if (step.type === 'melt') state.grid[step.at.row][step.at.col] = { kind: 'puddle' };
+    case 'pop': {
+      const step = planPop(state);
+      if (step.type === 'pop') state.grid[step.at.row][step.at.col] = { kind: 'confetti' };
       steps.push(step);
       break;
     }

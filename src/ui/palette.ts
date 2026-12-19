@@ -6,7 +6,7 @@ export const CARD_INFO: Record<CardType, { icon: string; cls: string }> = {
   forward: { icon: '⬆️', cls: 'card-forward' },
   left:    { icon: '↩️', cls: 'card-left' },
   right:   { icon: '↪️', cls: 'card-right' },
-  laser:   { icon: '⚡', cls: 'card-laser' },
+  pop:     { icon: '💥', cls: 'card-pop' },
   frog:    { icon: '🐸', cls: 'card-frog' },
   pull:    { icon: '🧲', cls: 'card-pull' },
   vault:   { icon: '🪽', cls: 'card-vault' },
@@ -21,7 +21,7 @@ export class Palette {
     onCard: (c: CardType) => void,
   ) {
     // fixed order
-    const order: CardType[] = ['forward', 'left', 'right', 'laser', 'frog', 'pull', 'vault', 'loop'];
+    const order: CardType[] = ['forward', 'left', 'right', 'pop', 'frog', 'pull', 'vault', 'loop'];
     for (const c of order) {
       const info = CARD_INFO[c];
       const b = document.createElement('button');
@@ -36,7 +36,7 @@ export class Palette {
 
   translate(): void {
     for (const [card, button] of this.buttons) {
-      const hint = card === 'pull' ? text.pullHint : card === 'vault' ? text.vaultHint :
+      const hint = card === 'pop' ? text.popHint : card === 'pull' ? text.pullHint : card === 'vault' ? text.vaultHint :
         card === 'loop' ? text.loopHint : null;
       button.querySelector('.card-name')!.textContent = text[card];
       button.title = hint ? `${text[card]}: ${hint}` : text[card];

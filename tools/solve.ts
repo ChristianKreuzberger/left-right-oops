@@ -20,16 +20,16 @@ import {
 } from '../src/game/types';
 
 const SHORT: Record<string, CardType> = {
-  F: 'forward', L: 'left', R: 'right', Z: 'laser', G: 'frog', P: 'pull', V: 'vault', U: 'loop',
+  F: 'forward', L: 'left', R: 'right', Z: 'pop', G: 'frog', P: 'pull', V: 'vault', U: 'loop',
 };
 const LETTER: Record<CardType, string> = {
-  forward: 'F', left: 'L', right: 'R', laser: 'Z', frog: 'G', pull: 'P', vault: 'V', loop: 'U',
+  forward: 'F', left: 'L', right: 'R', pop: 'Z', frog: 'G', pull: 'P', vault: 'V', loop: 'U',
 };
 
 function signature(s: GameState): string {
-  // Only mutable cells matter: ice/puddle/crate/jewel (stone & empty are static).
+  // Only mutable cells matter: balloon/confetti/crate/jewel (stone & empty are static).
   let g = '';
-  for (const row of s.grid) for (const c of row) g += c.kind[0];
+  for (const row of s.grid) for (const c of row) g += c.kind === 'confetti' ? '.' : c.kind[0];
   return `${s.turtle.row},${s.turtle.col},${s.turtle.dir}|${g}`;
 }
 
