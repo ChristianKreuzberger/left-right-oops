@@ -2,17 +2,23 @@
   "name": "Function Frog",
   "level": 7,
   "mode": "write-program",
-  "cards": ["forward", "left", "right", "frog"],
+  "cards": [
+    "forward",
+    "left",
+    "right",
+    "frog"
+  ],
   "frogEnabled": true,
-  "legendNote": "🐸 Teach the Frog a sequence (try ⬆️↪️⬆️↩️), then use it in your program!",
+  "legendNote": "🐸 Teach the Frog ⬆️↪️⬆️↩️ — it's the ONLY way down these stairs!",
   "rows": [
-    "T>......",
-    "........",
-    "........",
-    "........",
-    "....J...",
-    "........",
-    "........",
-    "........"
-  ]
+    "T>######",
+    "#..#####",
+    "##..####",
+    "###..###",
+    "####..##",
+    "#####..#",
+    "######..",
+    "#######J"
+  ],
+  "minMoves": 11
 }

@@ -48,6 +48,8 @@ export interface LevelDef {
   cards: CardType[];
   frogEnabled?: boolean;
   legendNote?: string;
+  /** Minimum number of cards needed to win (computed by tools/solve.ts). */
+  minMoves?: number;
   rows: string[];
 }
 

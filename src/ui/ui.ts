@@ -4,6 +4,7 @@ import { applyCard } from '../game/engine';
 import { History } from '../game/history';
 import { Program, expandChips } from '../game/program';
 import { previewProgram } from '../game/preview';
+import { gradeFor } from '../game/grades';
 import { World } from '../render/world';
 import { wait } from '../render/anim';
 import { ensureAudio, toggleMuted } from '../audio/audio';
@@ -18,6 +19,7 @@ import {
   renderLevelSelect,
   renderSettings,
   setUnlocked,
+  recordGrade,
   showScreen,
   hideScreens,
   toast,
@@ -337,11 +339,19 @@ export class GameController {
     this.won = true;
     this.refreshPreview();
     setUnlocked(this.levelIdx + 1);
+    const moves = this.program.length + this.program.frogDef.length;
+    const min = this.rawDef?.minMoves;
+    const grade = recordGrade(LEVELS[this.levelIdx].file, gradeFor(moves, min));
     await wait(1600); // let confetti fly
     $('win-subtitle').textContent =
       this.state?.mode === 'write-program'
         ? 'Your program worked! Great coding!'
         : 'Your turtle found the jewel!';
+    $('win-stats').innerHTML =
+      `Moves: <b>${moves}</b>` +
+      (min !== undefined ? ` &nbsp;•&nbsp; Best possible: <b>${min}</b>` : '') +
+      ` &nbsp;•&nbsp; Grade: <b class="grade-${grade.replace('+', 'plus')}">${grade}</b>` +
+      (grade === 'A+' ? ' 🏆' : '');
     $('btn-next-level').style.display = this.levelIdx + 1 < LEVELS.length ? '' : 'none';
     showScreen('screen-win');
   }
