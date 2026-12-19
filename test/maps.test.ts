@@ -18,6 +18,7 @@ import l11 from '../public/maps/level-11-frozen-stairs.json';
 import l12 from '../public/maps/level-12-loading-dock.json';
 import l13 from '../public/maps/level-13-ice-crossing.json';
 import l14 from '../public/maps/level-14-double-lock.json';
+import l15 from '../public/maps/level-15-fatal-bug.json';
 
 const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-1-open.json', def: l1 as LevelDef },
@@ -35,6 +36,7 @@ const MAPS: { file: string; def: LevelDef }[] = [
   { file: 'level-12-loading-dock.json', def: l12 as LevelDef },
   { file: 'level-13-ice-crossing.json', def: l13 as LevelDef },
   { file: 'level-14-double-lock.json', def: l14 as LevelDef },
+  { file: 'level-15-fatal-bug.json', def: l15 as LevelDef },
 ];
 
 describe('shipped maps', () => {
@@ -225,6 +227,7 @@ describe('shipped maps', () => {
     { def: l12, route: 'FFFPRFFLFFLFFFFRFFFRFFFFFRFFLFFRFF' },
     { def: l13, route: 'FVRVLFRFRVRVVFRFVFLFFLVFFVFLVFVV' },
     { def: l14, route: 'FLFFRFLFPLFFRVRFFRPPLFVFRFFRFLVFPLVRVRFFRP' },
+    { def: l15, route: 'FLVRFFLVLFVRVRFVFFRVLVRFFRFLV' },
   ])('$def.name wins in $def.minMoves cards', ({ def, route }) => {
     const s = levelToState(def as LevelDef);
     expect(route).toHaveLength(def.minMoves);

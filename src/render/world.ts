@@ -6,7 +6,7 @@ import { buildBoard } from './board';
 import { dirToYaw } from './turtle';
 import { characters, DEFAULT_CHARACTER, makeCompass, makePlayer, type Character } from './characters';
 import { ball } from './model';
-import { makeCrate, makeIceWall, makePotOfGold, makePuddle, makeStoneWall } from './obstacles';
+import { makeCrate, makeIceWall, makePotOfGold, makePuddle, makeSpikes, makeStoneWall } from './obstacles';
 import { ParticleSystem, SmokeTrail, makeLaserBeam } from './effects';
 import { PreviewLayer } from './preview';
 import { ease, lerpAngle, tween, wait } from './anim';
@@ -147,6 +147,7 @@ export class World {
           case 'stone': mesh = makeStoneWall(); break;
           case 'ice': mesh = makeIceWall(); break;
           case 'crate': mesh = makeCrate(); break;
+          case 'spikes': mesh = makeSpikes(); break;
           case 'puddle': mesh = makePuddle(); break;
           case 'jewel':
             mesh = this.treasure.group;
@@ -287,6 +288,23 @@ export class World {
         });
         this.turtle.rotation.y = baseYaw;
         this.turtle.position.y = 0;
+        break;
+      }
+      case 'crash': {
+        this.compass.visible = false;
+        sfx.crash();
+        this.particles.burst({
+          at: this.turtle.position.clone().setY(0.6),
+          count: 32, colors: [0xff3521, 0xffbf00, 0xffffff],
+          speed: [1, 3], up: 3, gravity: 8,
+        });
+        const yaw = this.turtle.rotation.y;
+        await tween(850, ease.linear, t => {
+          this.turtle.rotation.y = yaw + ease.outQuad(t) * Math.PI * 4;
+          this.turtle.position.y = Math.sin(t * Math.PI) * 1.45 + t * 0.5;
+          const squash = Math.max(0, (t - 0.8) * 5);
+          this.turtle.scale.set(1 + squash * 0.3, 1 - squash * 0.8, 1 + squash * 0.3);
+        });
         break;
       }
       case 'win': {

@@ -11,5 +11,6 @@ Reach the pot of gold to unlock the next puzzle. Pick a topic for a quick exampl
 7. [Planning a route](07-write-program.md)
 8. [Frog Replay](08-frog-replay.md)
 9. [Tips and scores](09-tips.md)
+10. [Spikes](10-spikes.md)
 
 [Cards and controls](../cards/) | [Puzzle guide](../levels/)

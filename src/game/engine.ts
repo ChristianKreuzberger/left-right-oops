@@ -7,6 +7,7 @@ import { CardType, DIRS, GameState, StepResult, inBounds } from './types';
  * 'frog' is never handled here; program.ts expands it before execution.
  */
 export function applyCard(state: GameState, card: CardType): StepResult[] {
+  if (state.crashed || state.won) return [];
   const steps: StepResult[] = [];
   const t = state.turtle;
   const { dr, dc } = DIRS[t.dir];
@@ -54,19 +55,13 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
             t.col = nc;
             steps.push({ type: 'push', crateFrom: to, crateTo: { row: fr, col: fc }, from, to });
           } else {
-            // stone, ice, crate, jewel — cannot push
+            // Crates cannot cover the gold or spikes.
             steps.push({ type: 'blocked', reason: 'crate-blocked', at: to });
           }
           break;
         }
-        case 'jewel': {
-          t.row = nr;
-          t.col = nc;
-          state.won = true;
-          steps.push({ type: 'move', from, to });
-          steps.push({ type: 'win' });
-          break;
-        }
+        case 'jewel':
+        case 'spikes':
         case 'empty':
         case 'puddle': {
           t.row = nr;
@@ -94,7 +89,7 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
         break;
       }
       const landing = state.grid[to.row][to.col].kind;
-      if (landing !== 'empty' && landing !== 'puddle' && landing !== 'jewel') {
+      if (landing === 'stone' || landing === 'ice' || landing === 'crate') {
         const reason = landing === 'crate' ? 'crate-blocked' : 'wall';
         steps.push({ type: 'blocked', reason, at: to });
         break;
@@ -109,10 +104,6 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
       }
       t.row = to.row;
       t.col = to.col;
-      if (landing === 'jewel') {
-        state.won = true;
-        steps.push({ type: 'win' });
-      }
       break;
     }
     case 'laser': {
@@ -129,6 +120,15 @@ export function applyCard(state: GameState, card: CardType): StepResult[] {
     }
     case 'frog':
       throw new Error('engine.applyCard: "frog" must be expanded by program.ts first.');
+  }
+  // Forward, Pull and Vault all resolve the tile under the player after moving.
+  const tile = state.grid[t.row][t.col].kind;
+  if (tile === 'spikes') {
+    state.crashed = true;
+    steps.push({ type: 'crash' });
+  } else if (tile === 'jewel') {
+    state.won = true;
+    steps.push({ type: 'win' });
   }
   return steps;
 }

@@ -17,7 +17,7 @@ export interface ProgramPreview {
 
 /**
  * Dry-run the program on a copy of `state` (which is never mutated): the
- * same steps ▶️ Run would take, stopping at the jewel. Chips before `from`
+ * same steps ▶️ Run would take, stopping at gold or spikes. Chips before `from`
  * are skipped.
  */
 export function previewProgram(
@@ -31,7 +31,7 @@ export function previewProgram(
   const steps: PreviewStep[] = [];
   for (const { card, chip } of expandChips(cards, frogDef, from)) {
     for (const step of applyCard(s, card)) steps.push({ chip, step });
-    if (s.won) break;
+    if (s.won || s.crashed) break;
   }
   return { start, steps, end: { ...s.turtle }, won: s.won };
 }

@@ -20,6 +20,7 @@ export const levelText: Record<Exclude<Language, 'en'>, Record<LevelEntry['file'
     'level-12-loading-dock.json': { label: 'Laderampe', hint: 'Schau eine Kiste an. Mit Ziehen gehst du mit ihr rückwärts. Geh dann um sie herum!' },
     'level-13-ice-crossing.json': { label: 'Über das Eis', hint: 'Spring über eine Eiswand auf ein freies Feld. Du kannst dieselbe Wand zweimal überspringen!' },
     'level-14-double-lock.json': { label: 'Doppelschloss', hint: 'Zieh jede Kiste und spring dann an ihr vorbei. Kommst du rückwärts zum Goldtopf?' },
+    'level-15-fatal-bug.json': { label: 'Fataler Bug', hint: 'Stacheln bringen dein Programm zum Absturz! Schau vor jedem Sprung, wo du landest.' },
   },
   it: {
     'level-1-open.json': { label: 'Primi passi', hint: 'Raggiungi la pentola d’oro! ⬆️ ti fa avanzare, ↩️ ↪️ ti fanno solo girare.' },
@@ -37,5 +38,6 @@ export const levelText: Record<Exclude<Language, 'en'>, Record<LevelEntry['file'
     'level-12-loading-dock.json': { label: 'Zona di carico', hint: 'Guarda una cassa e usa Tira per fare un passo indietro con la cassa. Poi giraci intorno!' },
     'level-13-ice-crossing.json': { label: 'Oltre il ghiaccio', hint: 'Salta oltre un muro di ghiaccio su una casella libera. Puoi saltare lo stesso muro due volte!' },
     'level-14-double-lock.json': { label: 'Doppia serratura', hint: 'Tira ogni cassa e usa Salta per aggirarla. Riesci a raggiungere la pentola d’oro andando indietro?' },
+    'level-15-fatal-bug.json': { label: 'Bug fatale', hint: 'Le punte bloccano il programma! Controlla dove atterri prima di ogni salto.' },
   },
 };

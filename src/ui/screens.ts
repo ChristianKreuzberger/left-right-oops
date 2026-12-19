@@ -19,6 +19,7 @@ export const LEVELS = [
   { file: 'level-12-loading-dock.json', icon: '🧲', label: 'Loading Dock' },
   { file: 'level-13-ice-crossing.json', icon: '🪽', label: 'Ice Crossing' },
   { file: 'level-14-double-lock.json', icon: '🔐', label: 'Double Lock' },
+  { file: 'level-15-fatal-bug.json', icon: '💥', label: 'Fatal Bug' },
 ] as const;
 export type LevelEntry = typeof LEVELS[number];
 
