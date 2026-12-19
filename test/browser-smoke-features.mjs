@@ -1,4 +1,4 @@
-// Headless smoke: new features — flower compass, difficulty toggle, voices, coder mode.
+// Headless smoke: character selection, difficulty toggle and coder mode.
 // Run: node test/browser-smoke-features.mjs  (dev server must run on :5173)
 import assert from 'node:assert/strict';
 import { capture, launchBrowser } from './smoke-utils.mjs';
@@ -15,13 +15,12 @@ await page.addInitScript(() => {
   localStorage.setItem('leftRightOops.unlocked', '9');
 });
 await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+await page.click('#character-options [value=duck]');
 assert.equal(await page.isVisible('#play-mode'), false);
 await page.click('#btn-home');
 assert.equal(await page.locator('.seg-btn').count(), 0);
 
-// pick a voice (puppy) — icon should be previewed & persisted
-await page.locator('.voice-btn').nth(2).click();
-await page.waitForTimeout(200);
+assert.equal(await page.locator('.voice-btn, #btn-voice').count(), 0);
 
 // Level 6 defaults to Coder despite the old Easy preference.
 await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -59,6 +58,7 @@ for (const idx of [8, 9]) {
 }
 await page.locator('.seg-btn').first().click();
 await page.reload();
+await page.click('#character-options [value=duck][aria-pressed=true]');
 await page.click('#btn-home');
 assert.match(await page.textContent('.seg-btn.on'), /Easy/);
 await page.locator('.level-btn').nth(5).click();

@@ -1,11 +1,10 @@
 /** DOM screens: level select, win screen, toast. */
-import { VOICES, getVoice, setVoice, speakTurtle } from '../audio/voices';
 import { Grade, betterGrade } from '../game/grades';
 import { read, save } from './storage';
 import { text, translatedLevel } from './i18n';
 
 export const LEVELS = [
-  { file: 'level-1-open.json',        icon: '🐢', label: 'First Steps' },
+  { file: 'level-1-open.json',        icon: '🤖', label: 'First Steps' },
   { file: 'level-2-ice.json',         icon: '🧊', label: 'Ice Walls' },
   { file: 'level-3-laser.json',       icon: '⚡', label: 'Lasers' },
   { file: 'level-4-stone.json',       icon: '🪨', label: 'Stone Walls' },
@@ -126,27 +125,6 @@ export function renderSettings(container: HTMLElement): void {
   if (hasSeenCoderIntro() && (isPlaytest() || getUnlocked() >= FIRST_CODER)) {
     renderDifficulty(container);
   }
-
-  const vrow = document.createElement('div');
-  vrow.className = 'voice-row';
-  const vlabel = document.createElement('span');
-  vlabel.className = 'voice-label';
-  vlabel.textContent = `${text.voice}:`;
-  vrow.appendChild(vlabel);
-  for (const v of VOICES) {
-    const b = document.createElement('button');
-    b.className = 'voice-btn' + (getVoice() === v.id ? ' on' : '');
-    b.textContent = v.icon;
-    b.title = text[v.id];
-    b.addEventListener('click', () => {
-      setVoice(v.id);
-      speakTurtle();
-      renderSettings(container);
-    });
-    vrow.appendChild(b);
-  }
-
-  container.append(vrow);
 }
 
 export function getUnlocked(): number {

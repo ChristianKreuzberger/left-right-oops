@@ -33,14 +33,19 @@ html, body {
   background-color: var(--yellow); color: var(--ink);
 }
 @media (max-width: 480px) {
-  #top-bar:has(#play-mode:not(.hidden)) { flex-wrap: wrap; }
-  #top-bar:has(#play-mode:not(.hidden)) #level-title { order: 1; flex-basis: 100%; }
+  #top-bar { flex-wrap: wrap; }
+  #top-bar #level-title { order: 1; flex-basis: 100%; }
   #btn-reset { margin-left: auto; }
 }
 
 #top-bar {
   display: flex; align-items: center; gap: 10px;
   padding: 10px 14px;
+}
+@media (max-width: 360px) {
+  #top-bar:has(#play-mode:not(.hidden)) { gap: 4px; padding-inline: 6px; }
+  #top-bar:has(#play-mode:not(.hidden)) button { width: 40px; }
+  #top-bar #play-mode { padding-inline: 4px; font-size: 14px; }
 }
 #level-title {
   flex: 1; text-align: center;
@@ -187,6 +192,49 @@ html, body {
 .lesson p { margin: 8px 0 14px; font-weight: 600; }
 #coder-tip { font-size: 14px; }
 .lesson button { padding: 9px 30px; background: var(--yellow); font-size: 20px; }
+#btn-character { position: relative; }
+#btn-character img { width: 100%; display: block; }
+#btn-character::after {
+  content: '↔'; position: absolute; right: -3px; bottom: -3px;
+  background: var(--yellow); color: var(--ink); border-radius: 8px;
+  font: bold 15px/17px sans-serif; width: 20px;
+}
+#characters { width: min(565px, 95vw); padding: clamp(10px, 3vw, 24px); }
+#characters::backdrop { background: #1725428c; backdrop-filter: blur(5px); }
+#character-title { padding: 0 36px; font-size: clamp(19px, 4vw, 27px); }
+#characters form button {
+  position: absolute; right: 8px; top: 8px; border: none; border-radius: 50%;
+  font: bold 24px/36px sans-serif; width: 36px; padding: 0; cursor: pointer;
+  background: #eaf4ff; color: var(--ink);
+}
+#character-options {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 14px 10px; margin: 18px 0 6px;
+}
+#character-options button {
+  position: relative; width: calc(33.33% - 7px); padding: 2px 0 9px;
+  border: 3px solid white; border-radius: 19px; background: radial-gradient(ellipse at 50% 35%, white, #cce9ff 80%);
+  box-shadow: 0 4px 0 #bdd9ed; color: var(--ink); cursor: pointer;
+  font: inherit; font-size: clamp(12px, 3vw, 16px); font-weight: 800;
+}
+#character-options img {
+  display: block; width: min(100%, max(48px, 31dvh - 86px)); margin: auto;
+  filter: drop-shadow(0 4px 2px #27324e29);
+}
+#character-options button:hover { background: white; }
+#character-options button[aria-pressed=true] {
+  background: #fff3bd; border-color: var(--yellow); box-shadow: 0 4px 0 #edab28;
+}
+#character-options button[aria-pressed=true]::after {
+  content: '✓' / ''; position: absolute; top: -6px; right: -5px;
+  width: 24px; line-height: 24px; border-radius: 50%; background: var(--yellow);
+}
+@media (max-height: 510px) and (min-width: 480px) {
+  #characters { width: min(690px, 95vw); padding: 10px; }
+  #character-options { margin-top: 10px; gap: 9px 6px; }
+  #character-options button { width: calc(20% - 5px); font-size: 12px; padding-bottom: 4px; }
+  #character-options img { width: min(100%, 22dvh); }
+}
 .moves-demo, .coder-demo { font-size: 24px; }
 .moves-demo span, .coder-demo span {
   display: inline-block; margin: 0 4px; padding: 4px;
@@ -203,7 +251,8 @@ html, body {
               linear-gradient(to right, transparent 50%, #cff4dc 50%);
   line-height: 48px; position: relative; padding: 48px 0 0 48px;
 }
-.demo-track i { position: absolute; inset: 0 auto auto 0; width: 48px; font-style: normal; transform: scaleX(-1); }
+.demo-track img { display: block; width: 48px; }
+.demo-track img:first-child { position: absolute; inset: 0 auto auto 0; }
 .moves-demo .demo-track {
   width: 144px; height: 48px; margin-top: 18px; padding: 0 0 0 96px;
   background: repeating-linear-gradient(to right, #cff4dc 0 46px, white 46px 48px);
@@ -212,12 +261,12 @@ html, body {
   .moves-demo span { animation: tap-card 6s infinite; }
   .moves-demo span:nth-child(2) { animation-delay: 1.6s; }
   .moves-demo span:nth-child(3) { animation-delay: 3.2s; }
-  .moves-demo i { animation: first-moves 6s infinite; }
+  .moves-demo img:first-child { animation: first-moves 6s infinite; }
   .coder-demo span { animation: queue-card 5s infinite backwards; }
   .coder-demo span:nth-child(2) { animation-delay: .45s; }
   .coder-demo span:nth-child(3) { animation-delay: .9s; }
   .coder-demo span:nth-child(4) { animation-delay: 1.35s; }
-  .coder-demo i { animation: walk-demo 5s infinite; }
+  .coder-demo img:first-child { animation: walk-demo 5s infinite; }
 }
 @keyframes tap-card {
   0%, 25%, 100% { transform: none; }
@@ -244,7 +293,7 @@ html, body {
   92%, 99% { opacity: 0; }
 }
 
-/* ---------- Settings (difficulty + turtle voice) ---------- */
+/* ---------- Settings ---------- */
 .language {
   border: 2px solid white; border-radius: 14px; padding: 8px 12px;
   background: #ffffffd9; color: var(--ink); font: inherit; font-weight: 800;
@@ -269,18 +318,7 @@ html, body {
 .seg-btn.on { background: #fff; border-color: var(--yellow); }
 .seg-btn.on .seg-hint { color: var(--ink); }
 
-.voice-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.voice-label { font-size: 16px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.2); }
-.voice-btn {
-  width: 52px; height: 52px; border: none; border-radius: 16px;
-  font-size: 28px; cursor: pointer;
-  background: #ffffff88;
-  box-shadow: 0 4px 0 rgba(0,0,0,.18);
-  border: 3px solid transparent;
-  transition: transform .08s;
-}
-.voice-btn:active { transform: translateY(3px); }
-.voice-btn.on { background: #fff; border-color: var(--blue); }
+#settings-row:empty { display: none; }
 
 .level-btn {
   width: 108px; min-height: 124px; padding: 5px 0 21px; border-radius: 24px;
@@ -365,8 +403,6 @@ html, body {
   .screen { gap: 16px; padding: 16px 10px; }
   .game-title { font-size: clamp(28px, 8.6vw, 48px); }
   .seg-btn { padding: 7px; font-size: 17px; }
-  .voice-label { width: 100%; text-align: center; }
-  .voice-btn { width: 44px; height: 44px; font-size: 24px; }
   #level-buttons { width: 100%; gap: 14px 8px; }
   .level-btn { width: min(108px, (100% - 16px) / 3); min-height: 116px; }
   .level-btn .lvl-num { font-size: 23px; }

@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { makeFlower } from './board';
+import type { Model } from './model';
 
 /**
  * Blue-shelled turtle built from primitives.
  * Faces +Z locally; rotate group.rotation.y for direction.
  * Direction mapping: dir 0(N)=-z → yaw π, 1(E)=+x → yaw -π/2? — see dirToYaw.
  */
-export function makeTurtle(): THREE.Group {
+export function makeTurtle(): Model {
   const g = new THREE.Group();
 
   const shellMat = new THREE.MeshStandardMaterial({ color: 0x3f8cff, roughness: 0.45 });
@@ -71,9 +71,11 @@ export function makeTurtle(): THREE.Group {
 
   // Legs — stubby capsules
   const legGeo = new THREE.CapsuleGeometry(0.07, 0.12, 4, 8);
+  const legs: THREE.Mesh[] = [];
   for (const [dx, dz] of [[0.26, 0.24], [-0.26, 0.24], [0.26, -0.24], [-0.26, -0.24]] as const) {
     const leg = new THREE.Mesh(legGeo, bodyMat);
     leg.position.set(dx, 0.1, dz);
+    legs.push(leg);
     g.add(leg);
   }
 
@@ -83,30 +85,21 @@ export function makeTurtle(): THREE.Group {
   tail.position.set(0, 0.16, -0.44);
   g.add(tail);
 
-  // Match the compass petals to the movement card colors.
-  // Moves and rotates WITH the turtle (parented to the group).
-  // Local axes: turtle faces +Z → left = +X, right = -X.
-  // Blue = forward, yellow = left, purple = right — same colors as the cards.
-  const compass = new THREE.Group();
-  const blue = makeFlower(0x4aa8ff);
-  blue.position.set(0, 0.02, 0.62);
-  const yellow = makeFlower(0xffd23f);
-  yellow.position.set(0.62, 0.02, 0);
-  const purple = makeFlower(0xb47aff);
-  purple.position.set(-0.62, 0.02, 0);
-  compass.add(blue, yellow, purple);
-  compass.scale.setScalar(0.85);
-  g.add(compass);
-
-  g.traverse((o) => {
-    if (o instanceof THREE.Mesh) {
-      o.castShadow = true;
-      o.receiveShadow = false;
-    }
-  });
-  g.userData.head = head;
-  g.userData.bulb = bulb;
-  return g;
+  return {
+    body: g,
+    animate(time, progress, victory) {
+      const leap = Math.sin(victory * Math.PI);
+      g.position.y = leap * 1.1;
+      g.rotation.y = victory * Math.PI * 2;
+      const stride = Math.sin(progress * Math.PI * 2) + Math.sin(victory * Math.PI * 6);
+      for (const leg of legs) {
+        leg.rotation.x = Math.sign(leg.position.x * leg.position.z) * stride * 0.95;
+      }
+      head.rotation.x = Math.sin(time * 2.2) * 0.06 - Math.sin(progress * Math.PI) * 0.15;
+      tail.rotation.y = Math.sin(time * 4) * 0.25;
+      bulb.material.emissiveIntensity = 0.6 + Math.sin(time * 4) * 0.35 + 3 * leap;
+    },
+  };
 }
 
 /** Game direction (0=N,1=E,2=S,3=W) → yaw so the turtle's +Z head points that way. */

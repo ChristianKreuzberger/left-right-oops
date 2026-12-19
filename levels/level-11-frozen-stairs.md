@@ -4,7 +4,7 @@
 
 - **Unlocked by:** Level 10 — The Snake
 - **Map:** a diagonal staircase where every step cell is Ice, surrounded
-  by Stone; jewel at the bottom corner.
+  by Stone; pot of gold at the bottom corner.
 - **Cards:** Step Forward, Turn Left, Turn Right, Laser, Frog.
 - **Lesson:** Teach Frog the moves for one frozen stair
   (Laser, Forward, Right, Laser, Forward, Left) and call it seven times.

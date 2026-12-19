@@ -1,5 +1,6 @@
 import { ensureAudio, getMaster, env, noiseBurst } from './audio';
-import { speakTurtle } from './voices';
+import type { Character } from '../render/characters';
+import { speak } from './voices';
 
 export interface Sfx {
   cardPlace(): void;
@@ -11,7 +12,7 @@ export interface Sfx {
   bug(): void;
   push(): void;
   fanfare(): void;
-  chirp(): void;
+  chirp(id: Character): void;
 }
 
 const NOTE = (n: number) => 440 * Math.pow(2, (n - 69) / 12); // midi → Hz
@@ -202,8 +203,5 @@ export const sfx: Sfx = {
     });
   },
 
-  /** turtle voice — plays whichever voice the kid picked (see voices.ts) */
-  chirp() {
-    speakTurtle();
-  },
+  chirp: speak,
 };

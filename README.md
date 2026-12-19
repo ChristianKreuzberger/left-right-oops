@@ -1,11 +1,15 @@
 # Left, Right, Oops
 
-Line up cards to guide your animal to the jewel. A turn only changes
+Line up cards to guide your character to the pot of gold. A turn only changes
 which way you face. Forget the next step? That's what Undo is for.
 
 ## How to play
 
-The game opens on **First Steps** in **Easy** mode. Tap a card to play
+Pick a character at launch. The robot is selected by default, and the
+game remembers your last choice. Tap the portrait to switch during play.
+All characters follow the same rules.
+
+You start on **First Steps** in **Easy** mode. Tap a card to play
 it immediately. Finish the first puzzle to unlock the level picker.
 Each win unlocks the next puzzle.
 
@@ -36,7 +40,7 @@ After Frozen Stairs, three challenges introduce two new cards:
 - **Vault**: Jump over one adjacent ice wall without melting it.
 
 Both keep you facing the same way. Land on open ground, a puddle, or the
-jewel. If the required obstacle is missing or the landing is blocked, you
+pot of gold. If the required obstacle is missing or the landing is blocked, you
 stay put.
 
 Other commands:

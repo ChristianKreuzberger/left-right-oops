@@ -8,6 +8,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', (e) => errors.push('PAGEERROR: ' + e.message));
 await page.addInitScript(() => localStorage.setItem('leftRightOops.unlocked', '7'));
 await page.goto('http://localhost:5173/', { waitUntil: 'networkidle' });
+await page.click('#character-options [value=robot]');
 await page.waitForTimeout(800);
 
 const fwd = '.card-btn.card-forward';
