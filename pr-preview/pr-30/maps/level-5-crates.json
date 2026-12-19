@@ -1,0 +1,23 @@
+{
+  "name": "Push It!",
+  "level": 5,
+  "mode": "basic",
+  "cards": [
+    "forward",
+    "left",
+    "right"
+  ],
+  "frogEnabled": false,
+  "legendNote": "📦 Walk into a crate to push it — if the way behind is free!",
+  "rows": [
+    "T>......",
+    ".##.##..",
+    ".#.C.#..",
+    ".#..J#..",
+    ".#...#..",
+    ".#####..",
+    "........",
+    "........"
+  ],
+  "minMoves": 9
+}
