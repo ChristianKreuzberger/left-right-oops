@@ -10,8 +10,8 @@ const canvas = document.getElementById('game-canvas') as HTMLCanvasElement;
 const { renderer, scene, camera } = createScene(canvas);
 
 const world = new World(scene);
-const { portraits, goal } = world.portraits(renderer);
-initCharacters(portraits, id => world.setCharacter(id));
+const { portrait, goal } = world.portraits(renderer);
+initCharacters(portrait, (id, outfit) => world.setCharacter(id, outfit));
 for (const demo of document.querySelectorAll<HTMLImageElement>('.demo-goal')) demo.src = goal;
 const controller = new GameController(world);
 controller.init();

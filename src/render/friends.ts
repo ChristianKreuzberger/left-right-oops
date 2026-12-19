@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { ball, type Model } from './model';
+import { wardrobe } from './outfit';
 
 const ink = 0x16203d, cream = 0xfff4df, gold = 0xffb822, pink = 0xff8199;
 
@@ -54,7 +55,7 @@ export function makeRacer(): Model {
       wheels.push(wheel);
     }
   }
-  return { body, animate(time, progress, victory) {
+  return { body, dress: wardrobe(body, [red], chassis, 0.4, -0.1, 0.73), animate(time, progress, victory) {
     const lap = victory * 2 * Math.PI;
     const speed = Math.sin(progress * Math.PI);
     body.rotation.y = lap;
@@ -94,7 +95,7 @@ export function makeTeddy(): Model {
     return { s, arm, foot };
   });
   ball(body, gold, 0, 0.419, 0.231, 0.044);
-  return { body, animate(time, progress, victory) {
+  return { body, dress: wardrobe(body, [honey], head, 0.27, 0, 0.83), animate(time, progress, victory) {
     const stride = Math.sin(progress * Math.PI * 2);
     const cheer = Math.sin(victory * Math.PI);
     const wave = Math.sin(victory * Math.PI * 6);
@@ -140,7 +141,7 @@ export function makeBunny(): Model {
   });
   ball(face, 0xee6178, 0, -0.034, 0.314, 0.035, 0.026, 0.021);
 
-  return { body, animate(time, progress, victory) {
+  return { body, dress: wardrobe(body, [coat, cream], head, 0.26, 0, 0.73), animate(time, progress, victory) {
     const skip = Math.sin(2 * Math.PI * victory);
     const hop = Math.sin(Math.PI * progress) + Math.abs(skip);
     body.position.set(0.45 * skip, Math.abs(skip) * 0.86, 0);
@@ -183,7 +184,7 @@ export function makeRobot(): Model {
     const boot = part(body, teal, box(0.21, 0.19, 0.34, 0.06), s * 0.135, 0.1, 0.045);
     return { s, arm, boot, eye };
   });
-  return { body, animate(time, progress, victory) {
+  return { body, dress: wardrobe(body, [teal], head, 0.225, 0, 0.93), animate(time, progress, victory) {
     const dance = Math.sin(4 * Math.PI * victory);
     const stride = Math.sin(2 * Math.PI * progress) + dance;
     body.position.x = dance * 0.22;
@@ -222,7 +223,7 @@ export function makeRocket(): Model {
   const jet = pivot(hull, 0, 0, -0.46);
   ball(jet, 0xff7216, 0, 0, -0.075, 0.121, 0.121, 0.15);
   ball(jet, 0xffe63a, 0, 0.046, -0.125, 0.074, 0.083, 0.16);
-  return { body, nozzle: jet, animate(time, progress, victory) {
+  return { body, nozzle: jet, dress: wardrobe(body, [red], hull, 0.29, -0.22, 0.75), animate(time, progress, victory) {
     const loop = victory * Math.PI * 2;
     const thrust = Math.sin(Math.PI * progress) + Math.sin(Math.PI * victory);
     hull.position.y = 0.32 + 0.026 * Math.sin(time * 3.5) + 0.78 * (1 - Math.cos(loop));

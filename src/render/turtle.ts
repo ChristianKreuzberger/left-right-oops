@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Model } from './model';
+import { wardrobe } from './outfit';
 
 /**
  * Blue-shelled turtle built from primitives.
@@ -87,6 +88,7 @@ export function makeTurtle(): Model {
 
   return {
     body: g,
+    dress: wardrobe(g, [shellMat.color.getHex()], head, 0.6, 0.49, 0.72, [antenna, bulb]),
     animate(time, progress, victory) {
       const leap = Math.sin(victory * Math.PI);
       g.position.y = leap * 1.1;

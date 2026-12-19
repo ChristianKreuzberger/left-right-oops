@@ -93,7 +93,6 @@ export class PreviewLayer {
   private marks = new THREE.Group(); // rebuilt on every show()
   private ghost = new THREE.Group();
   private ghostBody = new THREE.Group();
-  private ghosts = new Map<THREE.Group, THREE.Group>();
 
   // Geometry and materials are shared and cached: show() runs on every card
   // the player adds or removes, so it must not allocate GPU resources.
@@ -124,8 +123,9 @@ export class PreviewLayer {
   }
 
   setPlayer(player: THREE.Group): void {
-    if (!this.ghosts.has(player)) this.ghosts.set(player, makeGhost(player));
-    this.ghostBody.clear().add(this.ghosts.get(player)!);
+    // Rebuild after outfit changes; only the translucent materials are private.
+    this.ghostBody.traverse(o => { if (o instanceof THREE.Mesh) o.material.dispose(); });
+    this.ghostBody.clear().add(makeGhost(player));
   }
 
   show(preview: ProgramPreview | null, showGhost = true): void {

@@ -17,6 +17,7 @@ import {
   LEVELS,
   FIRST_CODER,
   canGoHome,
+  earnedItems,
   getDifficulty,
   hasSeenCoderIntro,
   isPlaytest,
@@ -483,7 +484,9 @@ export class GameController {
     const min = this.rawDef?.minMoves;
     const bonus = this.program.frogBonus;
     const grade = gradeFor(moves - bonus, min);
+    const previous = earnedItems();
     recordGrade(LEVELS[this.levelIdx].file, grade, moves);
+    $('btn-reward').classList.toggle('hidden', earnedItems() === previous);
     await wait(1600); // let confetti fly
     if (!this.won || $('hud').classList.contains('hidden')) return;
     $('btn-home').classList.remove('hidden');

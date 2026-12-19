@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  canGoHome, getDifficulty, getUnlocked, hasSeenCoderIntro, LEVELS,
+  canGoHome, earnedItems, getDifficulty, getUnlocked, hasSeenCoderIntro, LEVELS, recordGrade,
   markMovesSeen, needsMovesIntro, renderLevelSelect, setDifficulty, setUnlocked,
 } from '../src/ui/screens';
 
@@ -30,6 +30,18 @@ describe('playtest level selection', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('awards one item per distinct A-or-better level, including older saves', () => {
+    saved.set('leftRightOops.grades', JSON.stringify({ [LEVELS[0].file]: 'A', obsolete: 'A+' }));
+    expect(earnedItems()).toBe(1);
+    recordGrade(LEVELS[0].file, 'A+', 9);
+    recordGrade(LEVELS[1].file, 'B', 12);
+    expect(earnedItems()).toBe(1);
+    recordGrade(LEVELS[1].file, 'A+', 8);
+    recordGrade(LEVELS[2].file, 'S', 5);
+    recordGrade(LEVELS[2].file, 'C', 20);
+    expect(earnedItems()).toBe(3);
+  });
 
   it('shows the first moves once without unlocking Levels or skipping the Coder lesson', () => {
     expect(needsMovesIntro()).toBe(true);

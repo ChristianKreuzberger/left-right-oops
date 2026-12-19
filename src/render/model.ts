@@ -1,7 +1,9 @@
 import * as THREE from 'three';
+import type { Outfit } from './outfit';
 
 export interface Model {
   body: THREE.Group;
+  dress(outfit: Outfit): void;
   nozzle?: THREE.Object3D;
   // Seconds on the idle clock; step and victory each run from 0 to 1, otherwise 0.
   animate(time: number, progress: number, victory: number): void;

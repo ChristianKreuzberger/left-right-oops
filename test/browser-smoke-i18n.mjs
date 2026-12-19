@@ -33,6 +33,7 @@ try {
   await page.locator('.level-btn', { hasText: 'Doppelschloss' }).click();
   await page.click('#coder-intro button');
   assert.match(await page.getAttribute('#palette .card-pull', 'title'), /Ziehen/);
+  await page.waitForSelector('#toast');
   assert.match(await page.textContent('#toast'), /Kiste/);
   await page.click('#btn-home');
   await page.selectOption('#menu-language', 'en');
