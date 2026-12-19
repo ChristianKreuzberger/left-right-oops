@@ -67,6 +67,7 @@ html, body {
 #program-area { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 #program-line, #frog-line {
   display: flex; gap: 6px;
+  min-width: 110px;
   min-height: 58px; padding: 7px 10px;
   background: rgba(255,255,255,.45); border-radius: 16px;
   max-width: 100%;
@@ -86,6 +87,17 @@ html, body {
   transition: transform .08s, opacity .3s;
 }
 .chip:active { transform: scale(.92); }
+.coder #program-line .chip, #frog-line .chip, .card-btn { touch-action: none; }
+.drag-source { opacity: .3; }
+.drag-ghost {
+  position: fixed !important; pointer-events: none; z-index: 100;
+  transform: translate(-50%, -65%) rotate(-6deg);
+  filter: drop-shadow(0 7px 5px #30254955);
+}
+.drop-row { outline: 2px dashed white; }
+.drop-before { box-shadow: -5px 0 var(--ink); }
+.drop-end { box-shadow: 5px 0 var(--ink); }
+.drop-row:empty.drop-end { background: white !important; }
 .chip .idx {
   position: absolute; top: -5px; left: -5px;
   width: 17px; height: 17px; border-radius: 50%;

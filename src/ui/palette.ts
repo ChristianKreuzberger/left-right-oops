@@ -26,6 +26,7 @@ export class Palette {
       const info = CARD_INFO[c];
       const b = document.createElement('button');
       b.className = `card-btn ${info.cls}`;
+      b.dataset.card = c;
       b.innerHTML = `${info.icon}<span class="card-name"></span>`;
       b.style.display = 'none';
       b.addEventListener('click', () => onCard(c));

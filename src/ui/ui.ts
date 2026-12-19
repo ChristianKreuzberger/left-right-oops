@@ -13,6 +13,7 @@ import { initLanguage, text, translatedLevel } from './i18n';
 import { showCharacters } from './characters';
 import { Palette } from './palette';
 import { ProgramLine } from './programLine';
+import { enableTileDrag, Slot } from './tileDrag';
 import {
   LEVELS,
   FIRST_CODER,
@@ -61,6 +62,8 @@ export class GameController {
     this.palette = new Palette($('palette'), (c) => void this.onCard(c));
     this.programLine = new ProgramLine($('program-line'));
     this.frogLine = new ProgramLine($('frog-line'));
+    enableTileDrag($('bottom-bar'), this.program, (card, source, target) =>
+      this.editTiles(source, { ...target, card }));
   }
 
   init(): void {
@@ -121,6 +124,7 @@ export class GameController {
 
   private setBusy(busy: boolean): void {
     this.busy = busy;
+    $('bottom-bar').classList.toggle('busy', busy);
     this.palette.setEnabled(!busy, this.editingFrog);
     ($('btn-frog-edit') as HTMLButtonElement).disabled = busy;
     this.modePicker.disabled = busy;
@@ -167,6 +171,7 @@ export class GameController {
   private startState(state: GameState, entering = false): void {
     const launching = !this.state && !isPlaytest();
     this.state = state;
+    $('bottom-bar').classList.toggle('coder', state.mode === 'write-program');
     this.program.clear();
     this.history.reset();
     this.needsRewind = false;
@@ -278,27 +283,22 @@ export class GameController {
 
   private async onCard(card: CardType): Promise<void> {
     if (this.busy || !this.state || this.won || this.state.crashed) return;
-    ensureAudio();
-    startMusic();
-    sfx.cardPlace();
-
     if (this.editingFrog) {
       if (canTeach(card)) {
-        this.program.frogDef.push(card);
-        this.renderFrogLine(true);
+        this.editTiles(null, { line: 'frogDef', index: this.program.frogDef.length, card }, true);
       }
       return;
     }
 
     if (this.state.mode === 'write-program') {
-      this.program.add(card);
-      this.renderProgram(true);
-      if (!this.needsRewind) $('btn-run').classList.add('attention');
+      this.editTiles(null, { line: 'cards', index: this.program.length, card }, true);
       return;
     }
 
     // basic mode: append + execute immediately. A frog card expands into
     // its stored sequence right away (an empty frog does nothing).
+    startMusic();
+    sfx.cardPlace();
     this.program.add(card);
     this.renderProgram(true);
     const chip = this.program.length - 1;
@@ -510,14 +510,45 @@ export class GameController {
 
   // ---------- program line rendering ----------
 
+  private editTiles(source: Slot | null, target: (Slot & { card: CardType }) | null, popLast = false): void {
+    if (this.busy || this.won || !this.state || this.state.crashed || !this.rawDef) return;
+    if (target && source?.line === target.line) {
+      if (source.index < target.index) target.index--;
+      if (source.index === target.index) return;
+    }
+    const changesFrog = source?.line === 'frogDef' || target?.line === 'frogDef';
+    const changesProgram = source?.line === 'cards' || target?.line === 'cards';
+    // Only edits affecting executed steps invalidate the paused board.
+    const rewind = [source, target].some(slot => slot?.line === 'cards' && slot.index < this.takenCount)
+      || (changesFrog && this.program.cards.slice(0, this.takenCount).includes('frog'));
+    if (rewind) {
+      this.state = levelToState(this.rawDef);
+      this.history.reset();
+      this.program.rewindFrom(0);
+      this.takenCount = this.preRunTaken = 0;
+      this.needsRewind = false;
+      $('btn-bug').classList.remove('attention');
+      this.world.syncFromState(this.state);
+    }
+    if (source?.line === 'cards') this.program.removeAt(source.index);
+    else if (source) this.program.frogDef.splice(source.index, 1);
+    if (target) this.program[target.line].splice(target.index, 0, target.card);
+    startMusic();
+    sfx.cardPlace();
+    if (changesProgram || rewind) {
+      this.renderProgram(popLast && changesProgram);
+      $('btn-run').classList.toggle('attention', !this.needsRewind && this.program.length > 0);
+    }
+    if (changesFrog) this.renderFrogLine(popLast);
+  }
+
   private renderProgram(popLast = false): void {
     const isBasic = this.state?.mode === 'basic';
     this.programLine.render(this.program.cards, {
       popLast,
       taken: (i) => i < this.takenCount,
-      onRemove: (i) => void this.onChipRemove(i),
-      removable: (i) =>
-        !this.busy && !this.won && (isBasic ? i === this.program.length - 1 : true),
+      onRemove: index => isBasic ? void this.onBug() : this.editTiles({ line: 'cards', index }, null),
+      removable: (i) => !isBasic || i === this.program.length - 1,
     });
     this.refreshPreview();
   }
@@ -525,13 +556,7 @@ export class GameController {
   private renderFrogLine(popLast = false): void {
     this.frogLine.render(this.program.frogDef, {
       popLast,
-      onRemove: (i) => {
-        if (this.busy) return;
-        this.program.frogDef.splice(i, 1);
-        sfx.cardPlace();
-        this.renderFrogLine();
-      },
-      removable: () => !this.busy && !this.won,
+      onRemove: index => this.editTiles({ line: 'frogDef', index }, null),
     });
     this.refreshPreview();
   }
@@ -566,20 +591,6 @@ export class GameController {
     const t = s.turtle;
     const moved = p.end.row !== t.row || p.end.col !== t.col || p.end.dir !== t.dir;
     this.world.showPreview(p, !this.running && moved);
-  }
-
-  private async onChipRemove(i: number): Promise<void> {
-    if (this.busy || !this.state) return;
-    ensureAudio();
-    if (this.state.mode === 'basic') {
-      // removing the last chip == Bug
-      await this.onBug();
-    } else {
-      this.program.removeAt(i);
-      if (i < this.takenCount) this.takenCount--;
-      sfx.cardPlace();
-      this.renderProgram();
-    }
   }
 
   private toggleFrogEdit(): void {
