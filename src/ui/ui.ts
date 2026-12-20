@@ -10,7 +10,7 @@ import { ensureAudio, toggleMuted } from '../audio/audio';
 import { startMusic } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { initLanguage, text, translatedLevel } from './i18n';
-import { showCharacters } from './characters';
+import { customizationEnabled, showCharacters } from './characters';
 import { Palette } from './palette';
 import { setupPlayback } from './playback';
 import { ProgramLine } from './programLine';
@@ -566,7 +566,7 @@ export class GameController {
     const previous = earnedItems();
     recordGrade(LEVELS[this.levelIdx].file, score, moves);
     this.refreshScore();
-    $('btn-reward').classList.toggle('hidden', earnedItems() === previous);
+    $('btn-reward').classList.toggle('hidden', !customizationEnabled || earnedItems() === previous);
     await wait(1600); // let confetti fly
     if (!this.won || $('hud').classList.contains('hidden')) return;
     $('btn-home').classList.remove('hidden');

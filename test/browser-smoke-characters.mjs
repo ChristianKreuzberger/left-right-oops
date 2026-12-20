@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { capture, launchBrowser } from './smoke-utils.mjs';
 
 const browser = await launchBrowser();
+const customization = process.env.VITE_CHARACTER_CUSTOMIZATION === 'true';
 try {
   const page = await browser.newPage();
   const errors = [];
@@ -13,16 +14,22 @@ try {
   assert.equal(await selected.getAttribute('value'), 'robot');
   assert.equal(await page.locator('#character-options button').count(), 9);
   await capture(page, 'characters');
-  await page.click('#btn-customize');
-  await page.click('#paint button:last-child');
-  await page.click('#next-hat');
-  const cap = await page.getAttribute('#outfit-preview', 'src');
-  await page.click('#next-hat');
-  assert.equal(await page.isDisabled('#wear'), true);
-  await page.click('#previous-hat');
-  await page.click('#wear');
+  assert.equal(await page.isVisible('#btn-customize'), customization);
+  let robot = await selected.locator('img').getAttribute('src');
+  if (customization) {
+    await page.click('#btn-customize');
+    await page.click('#paint button:last-child');
+    await page.click('#next-hat');
+    robot = await page.getAttribute('#outfit-preview', 'src');
+    await page.click('#next-hat');
+    assert.equal(await page.isDisabled('#wear'), true);
+    await page.click('#previous-hat');
+    await page.click('#wear');
+  } else {
+    await selected.click();
+  }
   await page.waitForSelector('#moves-intro');
-  assert.equal(await page.getAttribute('#moves-intro img', 'src'), cap);
+  assert.equal(await page.getAttribute('#moves-intro img', 'src'), robot);
   await page.click('#moves-intro button');
   await page.click('#btn-character');
   await page.click('#character-options [value=monster]');
@@ -41,15 +48,18 @@ try {
   }
   await page.waitForSelector('#screen-win');
   assert.equal(await page.locator('#win-stats b').first().textContent(), '9');
-  await page.click('#btn-reward');
-  assert.match(await page.textContent('#hat-name'), /Crown/);
-  await page.click('#wear');
-  const crown = await page.getAttribute('#btn-character img', 'src');
+  assert.equal(await page.isVisible('#btn-reward'), customization);
+  if (customization) {
+    await page.click('#btn-reward');
+    assert.match(await page.textContent('#hat-name'), /Crown/);
+    await page.click('#wear');
+  }
+  const teddy = await page.getAttribute('#btn-character img', 'src');
   await page.reload();
   await page.waitForSelector('#characters[open]');
   assert.equal(await selected.getAttribute('value'), 'teddy');
-  assert.equal(await selected.locator('img').getAttribute('src'), crown);
-  assert.equal(await page.getAttribute('#character-options [value=robot] img', 'src'), cap);
+  assert.equal(await selected.locator('img').getAttribute('src'), teddy);
+  assert.equal(await page.getAttribute('#character-options [value=robot] img', 'src'), robot);
   await page.keyboard.press('Enter');
   await page.click('#btn-reset');
   assert.equal(await page.isVisible('#characters'), false);

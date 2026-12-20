@@ -6,6 +6,7 @@ import { earnedItems } from './screens';
 import { read, save } from './storage';
 
 const key = 'leftRightOops.character';
+export const customizationEnabled = import.meta.env.VITE_CHARACTER_CUSTOMIZATION === 'true';
 
 function savedOutfit(id: Character, unlocked: number): Outfit {
   const [color, item] = (read(`${key}.${id}`) ?? '').split(':');
@@ -62,6 +63,7 @@ export function initCharacters(portrait: (id: Character, outfit: Outfit) => stri
   }
   choose(current);
   trigger.addEventListener('click', () => showCharacters());
+  if (!customizationEnabled) return;
 
   const picker = document.getElementById('picker')!;
   const editor = document.getElementById('wardrobe')!;
@@ -133,7 +135,9 @@ export function initCharacters(portrait: (id: Character, outfit: Outfit) => stri
     finish(editing);
   };
   dialog.addEventListener('close', () => toggleEditor(false));
-  document.getElementById('btn-customize')!.onclick = () => customize(false);
+  const customizeButton = document.getElementById('btn-customize')!;
+  customizeButton.classList.remove('hidden');
+  customizeButton.onclick = () => customize(false);
   document.getElementById('btn-reward')!.onclick = () => {
     showCharacters();
     customize(true);

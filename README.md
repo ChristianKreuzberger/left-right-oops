@@ -40,6 +40,9 @@ npm install
 npm run dev        # → http://localhost:5173
 ```
 
+Character customization and item prompts are off by default. Set
+`VITE_CHARACTER_CUSTOMIZATION=true` when starting Vite or building to enable them.
+
 For playtesting, open `http://localhost:5173/?unlockAll=1` to make every
 level selectable. Remove `?unlockAll=1` to restore normal level locks. The
 override does not mark levels completed or change saved progress; finishing
