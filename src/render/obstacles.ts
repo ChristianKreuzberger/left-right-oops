@@ -21,20 +21,27 @@ export function makeSpikes(): THREE.Group {
   return group;
 }
 
-/** Chunky grey stone wall. */
+const rock = new THREE.DodecahedronGeometry(1).rotateX(0.3).rotateZ(0.2);
+// Flatten the underside so each boulder sits firmly on the tile.
+const vertices = rock.getAttribute('position');
+for (let i = 0; i < vertices.count; i++) {
+  vertices.setY(i, Math.max(0, vertices.getY(i) + 0.55));
+}
+rock.computeVertexNormals();
+const granite = new THREE.MeshStandardMaterial({ color: 0x9296a3, flatShading: true, roughness: 1 });
+
 export function makeStoneWall(): THREE.Group {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x9a9aa5, roughness: 0.9 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x77777f, roughness: 0.95 });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.8, 0.9), mat);
-  base.position.y = 0.4;
-  base.rotation.y = (Math.random() - 0.5) * 0.12;
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.22, 0.66), dark);
-  cap.position.y = 0.9;
-  cap.rotation.y = base.rotation.y;
-  base.castShadow = cap.castShadow = true;
-  base.receiveShadow = cap.receiveShadow = true;
-  g.add(base, cap);
+  const boulder = new THREE.Mesh(rock, granite);
+  boulder.scale.set(0.49, 0.43, 0.45);
+  const stone = new THREE.Mesh(rock, granite);
+  stone.scale.set(0.2, 0.17, 0.17);
+  stone.position.set(0.23, 0, 0.24);
+  stone.rotation.y = 1.2;
+  boulder.castShadow = stone.castShadow = true;
+  boulder.receiveShadow = stone.receiveShadow = true;
+  g.add(boulder, stone);
+  g.rotation.y = Math.random() * Math.PI * 2;
   return g;
 }
 
