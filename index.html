@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Left, Right, Oops</title>
-  <script type="module" crossorigin src="./assets/index-BWGHfVHS.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-CdU-EzNu.css">
+  <script type="module" crossorigin src="./assets/index-CZL0Mcjv.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CDZZZm4_.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -43,10 +43,16 @@
       <div id="controls-row">
         <button id="btn-bug" class="action-btn bug-btn" data-title="undo">🐞</button>
         <div id="palette"></div>
-        <button id="btn-run" class="action-btn run-btn hidden" data-title="run">▶️</button>
+        <button id="btn-run" class="action-btn run-btn hidden" data-title="run" aria-keyshortcuts="ArrowDown" aria-controls="speed-picker">▶️</button>
       </div>
     </div>
   </div>
+
+  <dialog id="speed-picker" class="lesson" aria-labelledby="speed-title">
+    <h2 id="speed-title" data-text="speed"></h2>
+    <form method="dialog"><button data-title="close">&times;</button></form>
+    <div id="speed-options"></div>
+  </dialog>
 
   <dialog id="characters" class="lesson" aria-labelledby="character-title">
     <h2 id="character-title"><span data-text="chooseCharacter"></span><span class="hidden" data-text="customize"></span></h2>
