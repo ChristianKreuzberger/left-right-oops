@@ -64,11 +64,10 @@ try {
   await page.click('#btn-frog-edit');
   await play('forward');
   await page.click('#btn-frog-edit');
-  await play('frog');
   await page.click('#btn-frog-edit');
   await page.click('#frog-line .card-forward');
   for (const card of ['right', 'forward', 'left', 'forward']) await play(card);
-  await page.click('#btn-frog-edit');
+  await page.click('#program-label');
   await page.reload();
   await page.click('#restore-cards');
   await page.waitForSelector('#program-line .card-frog');

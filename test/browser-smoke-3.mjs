@@ -33,9 +33,10 @@ await page.click('.card-btn.card-right');
 await page.click('.card-btn.card-forward');
 await page.click('.card-btn.card-left');
 console.log('frog def chips:', await page.locator('#frog-line .chip').count(), '(expect 4)');
-await page.click('#btn-frog-edit'); // back to main
+await page.click('#btn-frog-edit');
+assert.equal(await page.locator('#program-line .card-frog').count(), 1);
 
-for (let i = 0; i < 7; i++) await page.click('.card-btn.card-frog');
+for (let i = 1; i < 7; i++) await page.click('.card-btn.card-frog');
 console.log('main chips:', await page.locator('#program-line .chip').count(), '(expect 7)');
 await capture(page, 'rt-l7-program');
 
