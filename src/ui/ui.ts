@@ -286,7 +286,9 @@ export class GameController {
 
   private showLevelIntro(state: GameState, entering: boolean): void {
     const lesson = () => {
-      if (entering && LEVELS[this.levelIdx].file === 'level-16-keep-going.json') {
+      if (entering && LEVELS[this.levelIdx].file === 'level-12-loading-dock.json') {
+        ($('pull-intro') as HTMLDialogElement).showModal();
+      } else if (entering && LEVELS[this.levelIdx].file === 'level-16-keep-going.json') {
         this.showLoopIntro(state);
       } else {
         this.showHint();
