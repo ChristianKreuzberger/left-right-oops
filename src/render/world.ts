@@ -33,6 +33,7 @@ const portraitFraming: Record<Character, [height: number, degrees: number, zoom:
  * The UI layer feeds StepResults into animateSteps().
  */
 export class World {
+  playbackSpeed = 1;
   private root = new THREE.Group();       // static board decor
   private dynamic = new THREE.Group();    // obstacles / gold / confetti
   private objects = new Map<string, THREE.Group>();
@@ -206,7 +207,7 @@ export class World {
     ring.position.copy(cellToWorld(at.row, at.col)).setY(blocked ? 0.48 : 0.06);
     ring.material.color.setHex(blocked ? 0xffca34 : 0x00ffac);
     ring.visible = true;
-    await tween(blocked ? 480 : 180, ease.outQuad, t => {
+    await tween((blocked ? 480 : 180) / this.playbackSpeed, ease.outQuad, t => {
       ring.scale.setScalar(0.65 + t * 0.45);
       ring.material.opacity = 1 - t * t;
     });
@@ -227,7 +228,7 @@ export class World {
         const a = cellToWorld(step.from.row, step.from.col);
         const b = cellToWorld(step.to.row, step.to.col);
         const vault = a.distanceTo(b) > 1;
-        await this.hopTo(a, b, vault ? 760 : 480, vault ? 1.65 : undefined);
+        await this.hopTo(a, b, vault ? 950 : 600, vault ? 1.65 : undefined);
         this.landDust(b);
         break;
       }
@@ -246,15 +247,15 @@ export class World {
           this.objects.delete(key(step.crateFrom));
           this.objects.set(key(step.crateTo), crate);
           await Promise.all([
-            tween(520, ease.inOutQuad, (t) => {
+            tween(650 / this.playbackSpeed, ease.inOutQuad, (t) => {
               crate.position.lerpVectors(cA, cB, t);
               crate.position.y = Math.sin(t * Math.PI) * 0.06;
             }),
-            this.hopTo(a, b, 520),
+            this.hopTo(a, b, 650),
           ]);
           crate.position.copy(cB);
         } else {
-          await this.hopTo(a, b, 520);
+          await this.hopTo(a, b, 650);
         }
         this.landDust(b);
         break;
@@ -264,7 +265,7 @@ export class World {
         sfx.chirp(this.character);
         const fromYaw = this.turtle.rotation.y;
         const toYaw = dirToYaw(step.dir);
-        await tween(420, ease.outBack, (t) => {
+        await tween(525 / this.playbackSpeed, ease.outBack, (t) => {
           this.turtle.rotation.y = lerpAngle(fromYaw, toYaw, t);
           this.turtle.position.y = Math.sin(t * Math.PI) * 0.15;
         });
@@ -278,7 +279,7 @@ export class World {
         if (!balloon) break;
         this.balloons.delete(balloon);
         const tilt = balloon.rotation.z;
-        await tween(280, ease.linear, t => {
+        await tween(280 / this.playbackSpeed, ease.linear, t => {
           const swell = 1 + 0.25 * t * t;
           const wobble = Math.sin(t * Math.PI * 3) * 0.1;
           balloon.scale.set(swell + wobble, swell - wobble, swell + wobble);
@@ -296,7 +297,7 @@ export class World {
         bits.position.copy(balloon.position);
         this.objects.set(id, bits);
         this.dynamic.add(bits);
-        await tween(420, ease.outQuad, t => {
+        await tween(420 / this.playbackSpeed, ease.outQuad, t => {
           bits.position.y = 0.8 * (1 - t * t);
           bits.rotation.y = (t - 1) * Math.PI;
           bits.scale.setScalar(1 + Math.sin(t * Math.PI));
@@ -306,7 +307,7 @@ export class World {
       case 'blocked': {
         sfx.boing();
         const baseYaw = this.turtle.rotation.y;
-        await tween(540, ease.linear, (t) => {
+        await tween(540 / this.playbackSpeed, ease.linear, (t) => {
           const w = Math.sin(t * Math.PI * 6) * (1 - t) * 0.18;
           this.turtle.rotation.y = baseYaw + w;
           this.turtle.position.y = Math.sin(t * Math.PI) * 0.1;
@@ -324,7 +325,7 @@ export class World {
           speed: [1, 3], up: 3, gravity: 8,
         });
         const yaw = this.turtle.rotation.y;
-        await tween(850, ease.linear, t => {
+        await tween(850 / this.playbackSpeed, ease.linear, t => {
           this.turtle.rotation.y = yaw + ease.outQuad(t) * Math.PI * 4;
           this.turtle.position.y = Math.sin(t * Math.PI) * 1.45 + t * 0.5;
           const squash = Math.max(0, (t - 0.8) * 5);
@@ -338,7 +339,7 @@ export class World {
         this.collecting = true;
         const { group, pot, coin } = this.treasure;
         const yaw = this.turtle.rotation.y;
-        await tween(700, ease.linear, (t) => {
+        await tween(700 / this.playbackSpeed, ease.linear, (t) => {
           this.victory = t;
           pot.scale.setScalar(Math.max(0.001, 1 - 5 * t));
           coin.position.y = 0.9 + ease.outQuad(t) * 1.1;
@@ -347,7 +348,7 @@ export class World {
           this.turtle.rotation.y = lerpAngle(yaw, 0, Math.min(1, t * 5));
         });
         this.victory = 0;
-        await tween(450, ease.inQuad, (t) => {
+        await tween(450 / this.playbackSpeed, ease.inQuad, (t) => {
           coin.position.y = 2 - 1.5 * t;
           coin.scale.setScalar(Math.max(0.001, 1 - t));
         });
@@ -377,7 +378,7 @@ export class World {
       drop.scale.setScalar(1);
       drop.visible = true;
     }
-    await tween(ms, ease.inOutQuad, (t) => {
+    await tween(ms / this.playbackSpeed, ease.inOutQuad, (t) => {
       this.progress = t;
       if (track) track.pair.scale.z = t;
       this.turtle.position.lerpVectors(a, b, t);

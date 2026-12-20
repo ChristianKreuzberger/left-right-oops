@@ -157,7 +157,23 @@ html, body {
 .action-btn:active { transform: translateY(4px) scale(.95); box-shadow: 0 2px 0 rgba(0,0,0,.22); }
 .action-btn:disabled { filter: grayscale(.7) brightness(.8); cursor: default; }
 .bug-btn { background: radial-gradient(circle at 35% 35%, #ff8a8a, #e33); }
-.run-btn { background: radial-gradient(circle at 35% 35%, #8aff8a, #3bb83b); border-radius: 20px; }
+.run-btn {
+  background: radial-gradient(circle at 35% 35%, #8aff8a, #3bb83b); border-radius: 20px;
+  position: relative; -webkit-touch-callout: none;
+}
+.run-btn::after {
+  content: attr(data-speed); position: absolute; bottom: -5px; right: -5px;
+  padding: 0 4px; background: var(--yellow); color: var(--ink);
+  border-radius: 8px; font: bold 13px/18px sans-serif;
+}
+#speed-picker { padding: 16px 12px 20px; }
+#speed-title { padding: 0 32px; font-size: 21px; }
+#speed-options { display: flex; gap: 6px; margin-top: 16px; }
+#speed-options button {
+  flex: 1; padding: 0; height: 48px; border: 2px solid #77b9ef; border-radius: 12px;
+  background: white; color: var(--ink); font-size: 17px; font-weight: 800; cursor: pointer;
+}
+#speed-options button[aria-pressed=true] { background: #a8f3b5; border-color: #2dae67; }
 .run-btn.attention, .bug-btn.attention { animation: glow-attn 0.7s infinite alternate; }
 @keyframes glow-attn {
   from { box-shadow: 0 6px 0 rgba(0,0,0,.22), 0 0 0 0 #ffe97a00; }
@@ -267,7 +283,7 @@ html, body {
 #characters { width: min(565px, 95vw); padding: clamp(10px, 3vw, 24px); }
 #characters::backdrop { background: #1725428c; backdrop-filter: blur(5px); }
 #character-title { padding: 0 36px; font-size: clamp(19px, 4vw, 27px); }
-#characters form button {
+#characters form button, #speed-picker form button {
   position: absolute; right: 8px; top: 8px; border: none; border-radius: 50%;
   font: bold 24px/36px sans-serif; width: 36px; padding: 0; cursor: pointer;
   background: #eaf4ff; color: var(--ink);

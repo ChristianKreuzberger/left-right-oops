@@ -12,6 +12,7 @@ import { sfx } from '../audio/sfx';
 import { initLanguage, text, translatedLevel } from './i18n';
 import { showCharacters } from './characters';
 import { Palette } from './palette';
+import { setupPlayback } from './playback';
 import { ProgramLine } from './programLine';
 import { Draft, hasProgram, readDraft, restoreProgram, saveDraft } from './refresh';
 import { enableTileDrag, Slot } from './tileDrag';
@@ -39,6 +40,7 @@ const $ = (id: string) => document.getElementById(id)!;
 
 export class GameController {
   private modePicker = $('play-mode') as HTMLSelectElement;
+  private playbackSpeed = setupPlayback($('btn-run'), () => void this.onRun(), () => !this.busy && !this.won);
   private palette: Palette;
   private programLine: ProgramLine;
   private frogLine: ProgramLine;
@@ -98,7 +100,6 @@ export class GameController {
       retry.disabled = false;
     });
     $('btn-bug').addEventListener('click', () => void this.onBug());
-    $('btn-run').addEventListener('click', () => void this.onRun());
     $('btn-reset').addEventListener('click', () => void this.resetLevel());
     $('btn-home').addEventListener('click', () => this.goHome());
     this.modePicker.addEventListener('change', () => {
@@ -355,6 +356,7 @@ export class GameController {
 
   private async animateCard(card: CardType, chip: number, frogIndex?: number): Promise<void> {
     if (!this.state) return;
+    this.world.playbackSpeed = this.state.mode === 'write-program' ? this.playbackSpeed() : 1;
     if (frogIndex !== undefined) this.frogLine.highlight(frogIndex);
     this.program.recordStep(chip, card);
     for (const { steps, check } of playCard(this.state, card)) {
@@ -487,7 +489,7 @@ export class GameController {
       lastChip = chip;
       if (this.state.won || this.state.crashed) break;
       if (this.abortRun) break;
-      await wait(140); // breathing room between cards
+      await wait(140 / this.world.playbackSpeed); // breathing room between cards
     }
 
     this.programLine.clearHighlight();
