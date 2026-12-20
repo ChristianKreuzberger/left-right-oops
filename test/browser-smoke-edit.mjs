@@ -20,7 +20,7 @@ try {
 
   await palette('forward').click();
   await palette('right').click();
-  await palette('frog').click();
+  await palette('frog').dragTo(main.last(), { targetPosition: { x: 34, y: 15 } });
   const frogLine = page.locator('#frog-line');
   await main.last().dragTo(frogLine);
   assert.equal(await frog.count(), 0, 'cannot teach Frog to itself');

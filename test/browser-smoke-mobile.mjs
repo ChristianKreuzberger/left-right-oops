@@ -46,7 +46,10 @@ try {
     const controls = await page.locator('#controls-row button:visible').evaluateAll(
       buttons => buttons.map(b => b.getBoundingClientRect().toJSON()),
     );
-    assert.equal(controls.length, 7);
+    assert.equal(controls.length, 6);
+    await page.tap('#btn-frog-edit');
+    assert.equal(await page.locator('#controls-row button:visible').count(), 7);
+    await page.tap('#btn-frog-edit');
     const picker = await page.locator('#play-mode').boundingBox();
     assert.ok(picker.x > width / 2 && picker.x + picker.width <= width && picker.y < 20);
     assert.ok(controls.every(b => b.left >= 0 && b.right <= width && b.bottom <= height

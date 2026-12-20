@@ -70,6 +70,7 @@ export class GameController {
   init(): void {
     initLanguage(() => {
       this.palette.translate();
+      $('frog-line').dataset.hint = text.emptyFrog;
       if (!$('screen-levelselect').classList.contains('hidden')) {
         this.goHome();
       } else if (this.rawDef) {
@@ -78,6 +79,7 @@ export class GameController {
       }
     });
     this.palette.translate();
+    $('frog-line').dataset.hint = text.emptyFrog;
     const resume = readDraft();
     const launch = () => this.loadLevel(resume?.index ?? 0, resume?.draft);
     window.addEventListener('pagehide', () => {
@@ -117,7 +119,12 @@ export class GameController {
       ensureAudio();
       $('btn-mute').textContent = toggleMuted() ? '🔇' : '🔊';
     });
-    $('btn-frog-edit').addEventListener('click', () => this.toggleFrogEdit());
+    $('btn-frog-edit').addEventListener('click', () => this.setFrogEdit(!this.editingFrog));
+    $('frog-label').addEventListener('click', () => this.setFrogEdit(true));
+    $('program-label').addEventListener('click', () => this.setFrogEdit(false));
+    $('frog-line').addEventListener('click', event => {
+      if (event.target === event.currentTarget && !this.program.frogDef.length) this.setFrogEdit(true);
+    });
     $('btn-help').addEventListener('click', () => this.toggleHelp());
     $('btn-next-level').addEventListener('click', () => void this.loadLevel(this.levelIdx + 1));
     $('btn-play-again').addEventListener('click', () => void this.resetLevel());
@@ -138,9 +145,12 @@ export class GameController {
 
   private setBusy(busy: boolean): void {
     this.busy = busy;
+    if (!busy) this.showFrogStep(null);
     $('bottom-bar').classList.toggle('busy', busy);
     this.palette.setEnabled(!busy, this.editingFrog);
-    ($('btn-frog-edit') as HTMLButtonElement).disabled = busy;
+    for (const id of ['btn-frog-edit', 'frog-label', 'program-label']) {
+      ($(id) as HTMLButtonElement).disabled = busy;
+    }
     this.modePicker.disabled = busy;
     ($('btn-character') as HTMLButtonElement).disabled = busy;
     ($('btn-home') as HTMLButtonElement).disabled = busy;
@@ -190,8 +200,8 @@ export class GameController {
     this.program.clear();
     this.history.reset();
     this.needsRewind = false;
-    this.editingFrog = false;
     this.setBusy(false);
+    this.setFrogEdit(false);
     this.running = false;
     this.abortRun = false;
     this.won = false;
@@ -214,8 +224,7 @@ export class GameController {
     $('btn-bug').classList.remove('attention');
     const frogOn = this.state.cards.includes('frog') && !!this.rawDef?.frogEnabled;
     $('frog-line-wrap').classList.toggle('hidden', !frogOn);
-    $('frog-line-wrap').style.outline = '';
-    $('btn-frog-edit').textContent = '✏️';
+    $('program-label').classList.toggle('hidden', !frogOn);
     hideScreens();
     $('hud').classList.remove('hidden');
     const introduce = () => this.showLevelIntro(state, entering);
@@ -328,13 +337,17 @@ export class GameController {
       return;
     }
 
+    if (card === 'frog' && !this.program.frogDef.length) {
+      this.setFrogEdit(true);
+      return;
+    }
+
     if (this.state.mode === 'write-program') {
       this.editTiles(null, { line: 'cards', index: this.program.length, card }, true);
       return;
     }
 
-    // basic mode: append + execute immediately. A frog card expands into
-    // its stored sequence right away (an empty frog does nothing).
+    // Basic mode: append and execute immediately.
     startMusic();
     sfx.cardPlace();
     this.program.add(card);
@@ -353,9 +366,16 @@ export class GameController {
     else if (this.state.won) void this.onWin();
   }
 
+  private showFrogStep(index: number | null): void {
+    this.world.showFrog(index !== null);
+    $('bottom-bar').classList.toggle('playing-frog', index !== null);
+    this.frogLine.highlight(index);
+  }
+
   private async animateCard(card: CardType, chip: number, frogIndex?: number): Promise<void> {
     if (!this.state) return;
-    if (frogIndex !== undefined) this.frogLine.highlight(frogIndex);
+    // Keep the marker through the pause between steps of the same replay.
+    this.showFrogStep(frogIndex ?? null);
     this.program.recordStep(chip, card);
     for (const { steps, check } of playCard(this.state, card)) {
       if (check) {
@@ -365,7 +385,6 @@ export class GameController {
       await this.world.animateSteps(steps, sfx, this.state);
       if (this.abortRun) break;
     }
-    if (frogIndex !== undefined) this.frogLine.clearHighlight();
   }
 
   private onCrash(): void {
@@ -439,6 +458,7 @@ export class GameController {
 
   private async onRun(): Promise<void> {
     if (this.busy || !this.state || this.state.mode !== 'write-program' || this.won || this.state.crashed) return;
+    if (this.editingFrog) this.setFrogEdit(false);
     if (this.program.length === 0) {
       toast(text.add);
       sfx.boing();
@@ -635,13 +655,12 @@ export class GameController {
     this.world.showPreview(p, !this.running && moved);
   }
 
-  private toggleFrogEdit(): void {
-    if (!this.state?.cards.includes('frog')) return;
-    this.editingFrog = !this.editingFrog;
-    $('frog-line-wrap').style.outline = this.editingFrog ? '3px dashed #fff' : '';
-    $('frog-line-wrap').style.borderRadius = '14px';
-    $('btn-frog-edit').textContent = this.editingFrog ? '✅' : '✏️';
-    this.palette.setEnabled(!this.busy, this.editingFrog);
-    toast(this.editingFrog ? text.teach : text.back, 1500);
+  private setFrogEdit(editing: boolean): void {
+    if (this.busy || (editing && !this.state?.cards.includes('frog'))) return;
+    this.editingFrog = editing;
+    $('bottom-bar').classList.toggle('editing-frog', editing);
+    $('frog-label').setAttribute('aria-pressed', String(editing));
+    $('program-label').setAttribute('aria-pressed', String(!editing));
+    this.palette.setEnabled(true, editing);
   }
 }

@@ -9,7 +9,7 @@ import { characters, DEFAULT_CHARACTER, makeCompass, makePlayer, setCompassPop, 
 import type { Outfit } from './outfit';
 import { ball } from './model';
 import { makeCrate, makeBalloon, makePotOfGold, makeConfetti, makeSpikes, makeStoneWall } from './obstacles';
-import { ParticleSystem, SmokeTrail } from './effects';
+import { makeFrogMarker, ParticleSystem, SmokeTrail } from './effects';
 import { PreviewLayer } from './preview';
 import { ease, lerpAngle, tween, wait } from './anim';
 import type { Sfx } from '../audio/sfx';
@@ -39,6 +39,7 @@ export class World {
   private turtle = new THREE.Group();
   private character: Character = DEFAULT_CHARACTER;
   private compass = makeCompass();
+  private frogMarker = makeFrogMarker();
   private players = new Map((Object.keys(characters) as Character[]).map(id => [id, makePlayer(id)]));
   private smoke = new SmokeTrail();
   private progress = 0;
@@ -81,7 +82,7 @@ export class World {
       if (o.userData.floatPhase !== undefined) this.clouds.push(o);
     });
     scene.add(this.dynamic);
-    scene.add(this.turtle, this.compass, this.smoke, ...this.slime);
+    scene.add(this.turtle, this.compass, this.frogMarker, this.smoke, ...this.slime);
     for (const { pair } of this.tracks) scene.add(pair);
     scene.add(this.preview.group);
     this.sensor.rotation.x = -Math.PI / 2;
@@ -194,6 +195,10 @@ export class World {
   /** Coder-mode help: draw where the program would take the turtle; null hides it. */
   showPreview(preview: ProgramPreview | null, showGhost = true): void {
     this.preview.show(preview, showGhost);
+  }
+
+  showFrog(active: boolean): void {
+    this.frogMarker.visible = active;
   }
 
   async showLoopCheck(at: Pos, blocked: boolean): Promise<void> {
@@ -405,6 +410,7 @@ export class World {
   /** Per-frame idle animation. */
   update(dt: number, now: number): void {
     const t = now / 1000;
+    if (this.frogMarker.visible) this.frogMarker.position.copy(this.turtle.position);
     this.compass.position.copy(this.turtle.position).setY(0);
     this.compass.rotation.y = this.turtle.rotation.y;
     const model = this.players.get(this.character)!;

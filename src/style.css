@@ -74,7 +74,7 @@ html, body {
   pointer-events: auto;
   scrollbar-width: thin;
 }
-#frog-line { overflow-x: auto; }
+#frog-line { overflow-x: auto; flex: 1; }
 #program-line {
   flex-wrap: wrap;
   overflow: hidden auto;
@@ -82,8 +82,54 @@ html, body {
 }
 #program-line .chip { scroll-margin-block: 7px; }
 #program-line-wrap, #frog-line-wrap { display: flex; align-items: center; gap: 6px; max-width: 100%; }
-.chip, .small-btn, #frog-label { flex-shrink: 0; }
-#frog-label { font-size: 22px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+#frog-line-wrap { width: max-content; min-width: min(100%, 390px); }
+.chip, .small-btn { flex-shrink: 0; }
+#program-label img { width: 100%; display: block; }
+#program-label[aria-pressed=true] { background: var(--yellow); }
+#frog-label { font-size: 23px; }
+#btn-frog-edit {
+  width: auto; height: 40px; padding: 0 10px;
+  font-family: inherit; font-weight: 800; font-size: 14px; color: var(--ink);
+}
+#frog-line:empty::before {
+  content: attr(data-hint); margin: auto; text-align: center;
+  font-size: 14px; font-weight: 750; cursor: pointer;
+}
+#bottom-bar:not(.editing-frog) #frog-line:empty { cursor: pointer; background: #fffc; }
+#bottom-bar:not(.editing-frog) [data-text=finishFrog],
+#bottom-bar:not(.editing-frog) #frog-instruction,
+.editing-frog [data-text=editFrog] { display: none; }
+.editing-frog #program-line:not(.drop-row) { opacity: .55; }
+.editing-frog #frog-line:empty::before { content: '+'; font-size: 24px; cursor: default; }
+.editing-frog #frog-line, .editing-frog #frog-label, .editing-frog #palette,
+#frog-instruction {
+  background: #d5ffcd; box-shadow: 0 0 0 3px #38a958; color: #155c37;
+}
+.editing-frog #palette { border-radius: 20px; padding: 5px; }
+#frog-instruction {
+  align-self: center; text-align: center; padding: 3px 12px;
+  border-radius: 12px; font-weight: 800; font-size: 14px;
+}
+.editing-frog #btn-frog-edit { background: #155c37; color: white; }
+.playing-frog #frog-line { background: #164939; box-shadow: 0 0 0 3px #75ee89; }
+#frog-line .chip { scroll-margin-inline: 9px; }
+.playing-frog #frog-line .chip { transition: transform .08s; }
+.playing-frog #frog-line .chip:not(.active-card) { opacity: .5; transform: scale(.86); }
+.playing-frog #frog-line .active-card {
+  z-index: 1; animation: none; transform: scale(1.08);
+  outline: 3px solid #fff; box-shadow: 0 0 0 5px var(--yellow);
+  font-size: 28px;
+}
+.playing-frog #frog-line .active-card .idx {
+  background: var(--yellow); font-size: 12px; top: -4px;
+}
+.playing-frog #frog-label, .playing-frog #palette .card-frog,
+.playing-frog #program-line .card-frog.active-card {
+  background: #fff69b; color: var(--ink); filter: none; opacity: 1;
+  box-shadow: 0 0 0 3px white, 0 0 16px 6px #ffe23e;
+}
+.playing-frog #frog-label { transform: scale(1.12); }
+.playing-frog #palette .card-frog .card-name { color: var(--ink); text-shadow: none; }
 
 .chip {
   width: 44px; height: 44px; border-radius: 12px;
@@ -504,10 +550,13 @@ html, body {
   .big-btn { font-size: 20px; padding: 12px 24px; }
 }
 
+@media (max-width: 340px) {
+  #btn-frog-edit { padding-inline: 5px; }
+}
 @media (max-height: 540px) {
   #program-line { max-height: 96px; }
   #program-area { flex-direction: row; justify-content: center; }
-  #frog-line-wrap { max-width: 42%; flex-shrink: 0; }
-  #program-line-wrap, #frog-line-wrap { min-width: 0; }
+  #frog-line-wrap { min-width: min(58%, 390px); max-width: 58%; flex-shrink: 0; }
+  #program-line-wrap { min-width: 0; }
   #frog-line { min-width: 0; }
 }
