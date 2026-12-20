@@ -35,12 +35,12 @@ export function makeStoneWall(): THREE.Group {
   base.castShadow = cap.castShadow = true;
   base.receiveShadow = cap.receiveShadow = true;
   g.add(base, cap);
-  g.scale.y = 0.8;
+  g.scale.y = 0.65;
   return g;
 }
 
 const latex = new THREE.MeshPhongMaterial({ color: 0xff214f, shininess: 48, specular: 0xffbabb });
-const globe = new THREE.SphereGeometry(0.34, 24, 18);
+const globe = new THREE.SphereGeometry(0.39, 24, 18);
 const knot = new THREE.ConeGeometry(0.075, 0.12, 8);
 const ribbon = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
   new THREE.Vector3(0, 0.03, 0.33), new THREE.Vector3(-0.06, 0.08, 0.22),
@@ -51,7 +51,8 @@ const string = new THREE.MeshBasicMaterial({ color: 0x842343 });
 export function makeBalloon(): THREE.Group {
   const g = new THREE.Group();
   const body = new THREE.Mesh(globe, latex);
-  body.position.y = 0.55;
+  body.scale.y = 1.14;
+  body.position.y = 0.66;
   body.castShadow = true;
   const tie = new THREE.Mesh(knot, latex);
   tie.position.set(0, 0.21, 0.06);
