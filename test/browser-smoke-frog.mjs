@@ -12,11 +12,17 @@ try {
       await page.click('#btn-reset');
       await page.selectOption('#play-mode', mode);
     }
-    await page.click('#palette .card-frog');
+    const frog = page.locator('#palette .card-frog');
+    const shadow = () => frog.evaluate(button => getComputedStyle(button).boxShadow);
+    const normalShadow = await shadow();
+    await frog.click();
     assert.equal(await page.locator('#program-line .chip').count(), 0, 'empty Frog costs no move');
-    assert.ok(await page.locator('#palette .card-frog').isHidden());
+    assert.ok(await frog.isVisible(), 'Frog stays in the palette while editing');
+    assert.ok(await frog.isDisabled());
+    assert.notEqual(await shadow(), normalShadow, 'Frog glows while editing');
     await page.click('#program-label');
-    assert.ok(await page.locator('#palette .card-frog').isVisible());
+    assert.ok(await frog.isEnabled());
+    assert.equal(await shadow(), normalShadow);
     await page.click('#frog-line');
     await page.click('#palette .card-forward');
     await page.click('#program-label');

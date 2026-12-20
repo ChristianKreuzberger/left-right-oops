@@ -141,13 +141,13 @@ body:has(dialog[open]) .screen .total-score { visibility: hidden; }
 .playing-frog #frog-line .active-card .idx {
   background: var(--yellow); font-size: 12px; top: -4px;
 }
-.playing-frog #frog-label, .playing-frog #palette .card-frog,
+.playing-frog #frog-label, :is(.editing-frog, .playing-frog) #palette .card-frog,
 .playing-frog #program-line .card-frog.active-card {
   background: #fff69b; color: var(--ink); filter: none; opacity: 1;
   box-shadow: 0 0 0 3px white, 0 0 16px 6px #ffe23e;
 }
 .playing-frog #frog-label { transform: scale(1.12); }
-.playing-frog #palette .card-frog .card-name { color: var(--ink); text-shadow: none; }
+:is(.editing-frog, .playing-frog) #palette .card-frog .card-name { color: var(--ink); text-shadow: none; }
 
 .chip {
   width: 44px; height: 44px; border-radius: 12px;
