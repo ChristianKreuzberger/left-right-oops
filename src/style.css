@@ -82,39 +82,42 @@ body:has(dialog[open]) .screen .total-score { visibility: hidden; }
 #program-area { display: flex; flex-direction: column; gap: 6px; align-items: center; }
 #program-line, #frog-line {
   display: flex; gap: 6px;
-  min-width: 110px;
+  flex: 1; min-width: 0;
   min-height: 58px; padding: 7px 10px;
   background: rgba(255,255,255,.45); border-radius: 16px;
   max-width: 100%;
   pointer-events: auto;
   scrollbar-width: thin;
 }
-#frog-line { overflow-x: auto; flex: 1; }
+#frog-line { overflow-x: auto; }
 #program-line {
   flex-wrap: wrap;
   overflow: hidden auto;
   max-height: 158px; /* three rows, including gaps and padding */
 }
 #program-line .chip { scroll-margin-block: 7px; }
-#program-line-wrap, #frog-line-wrap { display: flex; align-items: center; gap: 6px; max-width: 100%; }
-#frog-line-wrap { width: max-content; min-width: min(100%, 390px); }
+#program-line-wrap, #frog-line-wrap { display: flex; align-items: center; gap: 6px; width: 100%; }
 .chip, .small-btn { flex-shrink: 0; }
 #program-label img { width: 100%; display: block; }
 #program-label[aria-pressed=true] { background: var(--yellow); }
 #frog-label { font-size: 23px; }
-#btn-frog-edit { width: 40px; height: 40px; }
-.editing-frog #btn-frog-edit {
-  width: auto; padding: 0 10px; background: #155c37; color: white;
+#btn-frog-edit {
+  display: grid; place-items: center; width: auto; height: 40px; padding: 0 10px;
+}
+/* Reserve the translated Done label's space even while showing the pencil. */
+#btn-frog-edit span { grid-area: 1 / 1; }
+#btn-frog-edit [data-text=finishFrog] {
   font-family: inherit; font-weight: 800; font-size: 14px;
 }
+.editing-frog #btn-frog-edit { background: #155c37; color: white; }
 #frog-line:empty::before {
   content: attr(data-hint); margin: auto; text-align: center;
   font-size: 14px; font-weight: 750; cursor: pointer;
 }
 #bottom-bar:not(.editing-frog) #frog-line:empty { cursor: pointer; background: #fffc; }
 #bottom-bar:not(.editing-frog) [data-text=finishFrog],
-#bottom-bar:not(.editing-frog) #frog-instruction,
-.editing-frog #btn-frog-edit [data-title=edit] { display: none; }
+.editing-frog #btn-frog-edit [data-title=edit] { visibility: hidden; }
+#bottom-bar:not(.editing-frog) #frog-instruction { display: none; }
 .editing-frog #program-line:not(.drop-row) { opacity: .55; }
 .editing-frog #frog-line:empty::before { content: '+'; font-size: 24px; cursor: default; }
 .editing-frog #frog-line, .editing-frog #frog-label, .editing-frog #palette,
@@ -611,12 +614,10 @@ body:has(dialog[open]) .screen .total-score { visibility: hidden; }
 }
 
 @media (max-width: 340px) {
-  .editing-frog #btn-frog-edit { padding-inline: 5px; }
+  #btn-frog-edit { padding-inline: 5px; }
 }
 @media (max-height: 540px) {
   #program-line { max-height: 96px; }
   #program-area { flex-direction: row; justify-content: center; }
-  #frog-line-wrap { min-width: min(58%, 390px); max-width: 58%; flex-shrink: 0; }
-  #program-line-wrap { min-width: 0; }
-  #frog-line { min-width: 0; }
+  #program-line-wrap, #frog-line-wrap { flex: 1; min-width: 0; }
 }

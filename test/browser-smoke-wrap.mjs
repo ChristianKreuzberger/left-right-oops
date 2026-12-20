@@ -12,7 +12,19 @@ try {
   const add = count => page.locator('#palette .card-forward').evaluate((button, n) => {
     for (let i = 0; i < n; i++) button.click();
   }, count);
+  const widths = () => page.locator('#program-line, #frog-line').evaluateAll(rows => rows.map(row => row.clientWidth));
+  const empty = await widths();
+  await page.click('#frog-label');
+  await add(8);
+  assert.deepEqual(await widths(), empty, 'editing Frog keeps both targets stable');
+  await page.click('#btn-frog-edit');
+  const forward = page.locator('#palette .card-forward');
+  await forward.dragTo(program, { force: true, targetPosition: { x: 30, y: -8 } });
+  assert.equal(await chips.count(), 1, 'accept a drop just above the program');
+  await forward.dragTo(page.locator('#frog-line'), { force: true, targetPosition: { x: 30, y: -1 } });
+  assert.equal(await page.locator('#frog-line .chip').count(), 9, 'gap drop goes to the nearer row');
   await add(10);
+  assert.deepEqual(await widths(), empty, 'adding cards keeps both targets stable');
   const secondRow = await chips.evaluateAll(items => items.findIndex(el => el.offsetTop > items[0].offsetTop));
   assert.ok(secondRow > 0, 'program wraps onto another row');
   await page.locator('#palette .card-right').dragTo(chips.nth(secondRow), { targetPosition: { x: 5, y: 20 } });
