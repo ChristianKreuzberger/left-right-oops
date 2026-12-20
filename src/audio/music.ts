@@ -6,6 +6,7 @@ const NOTE = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
 const BPM = 104;
 const BEAT = 60 / BPM; // seconds per quarter note
 
+let enabled = true;
 let timer: number | null = null;
 let song: Song | null = null;
 let nextBarTime = 0;
@@ -103,6 +104,7 @@ function tick(): void {
 }
 
 export function startMusic(): void {
+  if (!enabled) return;
   const ctx = ensureAudio();
   const master = getMaster();
   if (!master || timer !== null) return;
@@ -114,7 +116,9 @@ export function startMusic(): void {
   timer = window.setInterval(tick, 80);
 }
 
-export function stopMusic(): void {
+export function setMusicEnabled(value: boolean): void {
+  enabled = value;
+  if (enabled) return startMusic();
   if (timer !== null) {
     clearInterval(timer);
     timer = null;

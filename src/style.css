@@ -76,6 +76,11 @@ body:has(dialog[open]) .screen .total-score { visibility: hidden; }
   transition: transform .08s;
 }
 .hud-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+#btn-music { position: relative; }
+#btn-music[aria-pressed=false]::after {
+  content: ""; position: absolute; inset: 47% 10%;
+  background: #c32b32; border-radius: 4px; transform: rotate(-45deg);
+}
 
 #bottom-bar { padding: 10px 14px 16px; display: flex; flex-direction: column; gap: 10px; }
 
