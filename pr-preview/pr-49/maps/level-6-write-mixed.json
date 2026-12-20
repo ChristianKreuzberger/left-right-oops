@@ -1,0 +1,24 @@
+{
+  "name": "Write Program: Obstacles",
+  "level": 6,
+  "mode": "write-program",
+  "cards": [
+    "forward",
+    "left",
+    "right",
+    "pop"
+  ],
+  "frogEnabled": false,
+  "legendNote": "All obstacles are back! Pop the balloons and steer around stone.",
+  "rows": [
+    "T>..I...",
+    "#.#.....",
+    "...#....",
+    ".I..#..C",
+    "....J...",
+    "..#.....",
+    "......I.",
+    "........"
+  ],
+  "minMoves": 11
+}
