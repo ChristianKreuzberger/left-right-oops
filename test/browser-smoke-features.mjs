@@ -70,12 +70,20 @@ assert.equal(await mode.inputValue(), 'easy');
 await mode.selectOption('coder');
 await page.waitForSelector('#btn-run');
 await page.click(fwd);
-page.once('dialog', dialog => dialog.dismiss());
+const question = page.getByRole('dialog', { name: /Switch modes/ });
+for (const cancel of ['No', 'Escape']) {
+  await mode.selectOption('easy');
+  assert.equal(await question.isVisible(), true);
+  if (cancel === 'Escape') await page.keyboard.press('Escape');
+  else await question.getByRole('button', { name: 'No' }).click();
+  await question.waitFor({ state: 'hidden' });
+  assert.equal(await mode.inputValue(), 'coder');
+  assert.equal(await page.locator('#program-line .chip').count(), 1);
+}
 await mode.selectOption('easy');
-assert.equal(await mode.inputValue(), 'coder');
-assert.equal(await page.locator('#program-line .chip').count(), 1);
-page.once('dialog', dialog => dialog.accept());
-await mode.selectOption('easy');
+await question.getByRole('button', { name: 'Yes' }).click();
+await page.waitForSelector('#btn-run', { state: 'hidden' });
+assert.equal(await mode.inputValue(), 'easy');
 assert.equal(await page.isVisible('#btn-run'), false);
 assert.equal(await page.locator('#program-line .chip').count(), 0);
 await capture(page, 'desktop-easy');
