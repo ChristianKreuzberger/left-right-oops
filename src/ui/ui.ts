@@ -111,17 +111,22 @@ export class GameController {
     $('btn-bug').addEventListener('click', () => void this.onBug());
     $('btn-reset').addEventListener('click', () => void this.resetLevel());
     $('btn-home').addEventListener('click', () => this.goHome());
-    this.modePicker.addEventListener('change', () => {
-      if (!this.rawDef || this.levelIdx < FIRST_CODER || this.busy || this.won) return;
-      const next = this.modePicker.value === 'easy' ? 'easy' : 'coder';
-      if ((this.program.length || this.program.frogDef.length) &&
-          !window.confirm(text.switchMode)) {
-        this.modePicker.value = this.rawDef.mode === 'basic' ? 'easy' : 'coder';
-        return;
-      }
+    const switchMode = (next: 'easy' | 'coder') => {
+      if (!this.rawDef) return;
       setDifficulty(next);
       this.rawDef.mode = next === 'easy' ? 'basic' : 'write-program';
       void this.resetLevel();
+    };
+    this.modePicker.addEventListener('change', () => {
+      if (!this.rawDef || this.levelIdx < FIRST_CODER || this.busy || this.won) return;
+      const next = this.modePicker.value === 'easy' ? 'easy' : 'coder';
+      if (this.program.length || this.program.frogDef.length) {
+        this.modePicker.value = this.rawDef.mode === 'basic' ? 'easy' : 'coder';
+        $('confirm-switch').onclick = () => switchMode(next);
+        ($('switch-mode') as HTMLDialogElement).showModal();
+      } else {
+        switchMode(next);
+      }
     });
     $('btn-mute').addEventListener('click', () => {
       ensureAudio();
