@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   canGoHome, earnedItems, getDifficulty, getUnlocked, hasSeenCoderIntro, LEVELS, recordGrade,
-  markMovesSeen, needsMovesIntro, renderLevelSelect, setDifficulty, setUnlocked,
+  getStats, markMovesSeen, needsMovesIntro, renderLevelSelect, setDifficulty, setUnlocked, totalScore,
 } from '../src/ui/screens';
 
 function renderButtons() {
@@ -30,6 +30,21 @@ describe('playtest level selection', () => {
   });
 
   afterEach(() => vi.unstubAllGlobals());
+
+  it('totals only current levels and keeps the best run even within a grade band', () => {
+    const file = LEVELS[0].file;
+    saved.set('leftRightOops.grades', JSON.stringify({
+      [file]: 'A', [LEVELS[1].file]: { grade: 'A+', moves: 12 }, obsolete: 'S',
+    }));
+    expect(totalScore()).toBe(180);
+    recordGrade(file, 90, 10);
+    recordGrade(file, 80, 11);
+    expect(totalScore()).toBe(190);
+    expect(getStats(file)).toEqual({ grade: 'A', score: 90, moves: 10 });
+    recordGrade(file, 110, 8);
+    expect(totalScore()).toBe(210);
+    expect(getStats(file)?.grade).toBe('S');
+  });
 
   it('awards one item per distinct A-or-better level, including older saves', () => {
     saved.set('leftRightOops.grades', JSON.stringify({ [LEVELS[0].file]: 'A', obsolete: 'A+' }));

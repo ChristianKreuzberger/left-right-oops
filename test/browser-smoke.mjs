@@ -45,6 +45,11 @@ for (let i = 0; i < 4; i++) { await page.click(fwd); await page.waitForTimeout(4
 await page.click(right); await page.waitForTimeout(450);
 for (let i = 0; i < 4; i++) { await page.click(fwd); await page.waitForTimeout(450); }
 await page.waitForSelector('#screen-win');
+const stats = page.locator('#win-stats');
+assert.match(await stats.innerText(), /👣\s*9.*9.*🎯\s*9.*⭐\s*100.*A\+/s);
+assert.doesNotMatch(await stats.innerText(), /Turns|Cards|Frog|🐸/);
+assert.ok(await stats.getByRole('img', { name: 'Cards written: 9' }).isVisible());
+assert.equal(await page.innerText('#screen-win .total-score span'), '100');
 await capture(page, 'rt-win');
 
 const winVisible = await page.isVisible('#screen-win');
@@ -55,6 +60,8 @@ assert.equal(await page.locator('.level-btn:not(.locked)').count(), 2);
 assert.equal(await page.locator('.seg-btn').count(), 0);
 await capture(page, 'rt-levelselect');
 await page.goto('http://localhost:5173/?unlockAll=1');
+assert.equal(await page.innerText('#screen-levelselect .total-score span'), '100');
+assert.equal(await page.innerText('.lvl-score'), '100 pts');
 await page.locator('.level-btn').nth(5).click();
 await page.click('#coder-intro button');
 await page.click('#btn-home');

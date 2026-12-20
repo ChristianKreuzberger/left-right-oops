@@ -1,5 +1,5 @@
 /** DOM screens: level select, win screen, toast. */
-import { Grade, betterGrade } from '../game/grades';
+import { Grade, MIN_SCORE, gradeForScore } from '../game/grades';
 import { read, save } from './storage';
 import { text, translatedLevel } from './i18n';
 
@@ -37,6 +37,7 @@ const GRADES_KEY = 'leftRightOops.grades';
  *  recorded before move counts were tracked. */
 export interface LevelStats {
   grade: Grade;
+  score: number;
   moves?: number;
 }
 
@@ -45,7 +46,12 @@ function readStats(): Record<string, LevelStats> {
     const raw = JSON.parse(read(GRADES_KEY) ?? '{}') as Record<string, LevelStats | Grade>;
     const stats: Record<string, LevelStats> = {};
     for (const [file, v] of Object.entries(raw)) {
-      stats[file] = typeof v === 'string' ? { grade: v } : v;
+      const grade = typeof v === 'string' ? v : v?.grade;
+      if (!Object.prototype.hasOwnProperty.call(MIN_SCORE, grade)) continue;
+      const score = typeof v !== 'string' && Number.isSafeInteger(v.score) && v.score >= MIN_SCORE.C
+        ? v.score : MIN_SCORE[grade];
+      stats[file] = { grade: gradeForScore(score), score };
+      if (typeof v !== 'string' && Number.isSafeInteger(v.moves)) stats[file].moves = v.moves;
     }
     return stats;
   } catch {
@@ -62,15 +68,19 @@ export function earnedItems(): number {
   return LEVELS.filter(({ file }) => ['A', 'A+', 'S'].includes(stats[file]?.grade)).length;
 }
 
-/** Record a finished run; keeps the best grade ever earned for the level.
- *  On equal grades the lower move count wins. */
-export function recordGrade(file: string, grade: Grade, moves: number): LevelStats {
+export function totalScore(): number {
+  const stats = readStats();
+  return LEVELS.reduce((sum, { file }) => sum + (stats[file]?.score ?? 0), 0);
+}
+
+export function recordGrade(file: string, result: Grade | number, moves: number): LevelStats {
+  const score = typeof result === 'number' ? result : MIN_SCORE[result];
   const stats = readStats();
   const prev = stats[file];
-  const best: LevelStats =
-    prev && betterGrade(prev.grade, grade) === prev.grade
-      ? { grade: prev.grade, moves: Math.min(prev.moves ?? moves, moves) }
-      : { grade, moves };
+  if (prev && (prev.score > score || (prev.score === score && (prev.moves ?? Infinity) <= moves))) {
+    return prev;
+  }
+  const best = { grade: gradeForScore(score), score, moves };
   stats[file] = best;
   save(GRADES_KEY, JSON.stringify(stats));
   return best;
@@ -171,8 +181,9 @@ export function renderLevelSelect(
       <span class="lvl-num">${i + 1}</span>
       <span class="lvl-name">${translatedLevel(lvl)?.label ?? lvl.label}</span>` +
       (stats
-        ? `<span class="lvl-grade grade-${stats.grade.replace('+', 'plus')}">${stats.grade}</span>` +
-          (stats.moves !== undefined ? `<span class="lvl-moves">${stats.moves} ${stats.moves === 1 ? text.card : text.cards}</span>` : '')
+        ? `<span class="lvl-score">${stats.score} ${text.points}</span>` +
+          `<span class="lvl-grade grade-${stats.grade.replace('+', 'plus')}">${stats.grade}</span>` +
+          (stats.moves !== undefined ? `<span class="lvl-moves" role="img" aria-label="${text.written}: ${stats.moves}"><i class="card-stack"></i>${stats.moves}</span>` : '')
         : '');
     if (i <= unlocked || unlockAll) {
       b.addEventListener('click', () => onPick(i));
