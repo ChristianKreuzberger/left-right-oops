@@ -54,7 +54,9 @@ export class Palette {
 
   setEnabled(enabled: boolean, editingFrog = false): void {
     for (const [card, button] of this.buttons) {
-      button.disabled = !enabled || (editingFrog && !canTeach(card));
+      const excluded = editingFrog && !canTeach(card);
+      button.classList.toggle('hidden', excluded);
+      button.disabled = !enabled || excluded;
     }
   }
 }

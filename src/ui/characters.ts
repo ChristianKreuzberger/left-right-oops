@@ -32,7 +32,7 @@ export function initCharacters(portrait: (id: Character, outfit: Outfit) => stri
     select(id, savedOutfit(id, unlocked));
     const image = portraits.get(id)!.cloneNode() as HTMLImageElement;
     trigger.replaceChildren(image);
-    for (const demo of document.querySelectorAll<HTMLImageElement>('.demo-track img:first-child')) {
+    for (const demo of document.querySelectorAll<HTMLImageElement>('.demo-track img:first-child, #program-label img')) {
       demo.src = image.src;
     }
     for (const button of options.querySelectorAll('button')) {
