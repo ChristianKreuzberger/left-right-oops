@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Left, Right, Oops</title>
+  <script type="module" crossorigin src="./assets/index-BB8OaSeN.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-A6TotIW7.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="top-bar">
+      <select id="hud-language" class="language hud-btn hidden" data-title="language"></select>
+      <button id="btn-home" class="hud-btn" data-title="home">🏠</button>
+      <div id="level-heading">
+        <div id="level-title"></div>
+        <output class="total-score" data-title="total">🏆 <span>0</span> <small data-text="points"></small></output>
+      </div>
+      <button id="btn-reset" class="hud-btn" data-title="reset">↻</button>
+      <button id="btn-character" class="hud-btn" data-title="chooseCharacter" aria-haspopup="dialog"></button>
+      <button id="btn-mute" class="hud-btn" data-title="sound">🔊</button>
+      <select id="play-mode" class="hud-btn hidden" data-title="mode">
+        <option value="easy" data-text="easy"></option>
+        <option value="coder" data-text="coder"></option>
+      </select>
+    </div>
+    <div id="bottom-bar">
+      <div id="program-area">
+        <div id="program-line-wrap">
+          <button id="program-label" class="small-btn hidden" data-title="back"><img alt=""></button>
+          <div id="program-line"></div>
+          <button id="btn-help" class="small-btn hidden" data-title="help" aria-pressed="false">💡</button>
+        </div>
+        <div id="frog-line-wrap" class="hidden">
+          <button id="frog-label" class="small-btn" data-title="edit">🐸</button>
+          <div id="frog-line"></div>
+          <button id="btn-frog-edit" class="small-btn">
+            <span role="img" data-title="edit">✏️</span><span data-text="finishFrog"></span>
+          </button>
+        </div>
+      </div>
+      <div id="frog-instruction" data-text="teach" role="status"></div>
+      <div id="controls-row">
+        <button id="btn-bug" class="action-btn bug-btn" data-title="undo">🐞</button>
+        <div id="palette"></div>
+        <button id="btn-run" class="action-btn run-btn hidden" data-title="run" aria-keyshortcuts="ArrowDown" aria-controls="speed-picker">▶️</button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="speed-picker" class="lesson" aria-labelledby="speed-title">
+    <h2 id="speed-title" data-text="speed"></h2>
+    <form method="dialog"><button data-title="close">&times;</button></form>
+    <div id="speed-options"></div>
+  </dialog>
+
+  <dialog id="characters" class="lesson" aria-labelledby="character-title">
+    <h2 id="character-title"><span data-text="chooseCharacter"></span><span class="hidden" data-text="customize"></span></h2>
+    <form method="dialog"><button data-title="close">&times;</button></form>
+    <div id="picker">
+      <div id="character-options"></div>
+      <button class="big-btn hidden" id="btn-customize" data-text="customize"></button>
+      <a class="boards" download data-text="boards"></a>
+    </div>
+    <div id="wardrobe" class="hidden">
+      <div class="try-on">
+        <button id="previous-character" data-title="previousCharacter">&lsaquo;</button>
+        <img id="outfit-preview" alt="">
+        <button id="next-character" data-title="nextCharacter">&rsaquo;</button>
+      </div>
+      <strong id="outfit-name" aria-live="polite"></strong>
+      <div id="paint"></div>
+      <div class="try-on">
+        <button id="previous-hat" data-title="previousHat">&lsaquo;</button>
+        <strong id="hat-name" aria-live="polite"></strong>
+        <button id="next-hat" data-title="nextHat">&rsaquo;</button>
+      </div>
+      <p id="reward-hint"></p>
+      <button class="big-btn" id="wear" data-text="wear"></button>
+    </div>
+  </dialog>
+
+  <!-- Screens -->
+  <div id="screen-retry" class="screen hidden">
+    <select id="retry-language" class="language" data-title="language"></select>
+    <p class="subtitle" role="alert" data-text="loadError"></p>
+    <button id="btn-retry" class="big-btn" data-text="retry"></button>
+  </div>
+
+  <div id="screen-levelselect" class="screen hidden">
+    <h1 class="game-title">Left, Right, Oops</h1>
+    <p class="subtitle" data-text="goal"></p>
+    <select id="menu-language" class="language" data-title="language"></select>
+    <div id="settings-row"></div>
+    <div id="level-buttons"></div>
+    <p class="hint" data-text="pick"></p>
+    <a class="boards" download data-text="boards"></a>
+  </div>
+
+  <dialog id="crash" class="lesson" aria-labelledby="crash-title" aria-describedby="crash-tip">
+    <h2 id="crash-title" data-text="crash"></h2>
+    <p id="crash-tip" data-text="crashTip"></p>
+    <button id="btn-restart" class="big-btn" autofocus data-text="reset"></button>
+    <button id="btn-crash-home" class="big-btn" data-text="levels"></button>
+  </dialog>
+
+  <div id="screen-win" class="screen hidden">
+    <h1 class="game-title" data-text="win"></h1>
+    <p class="subtitle" id="win-subtitle"></p>
+    <p class="win-stats" id="win-stats"></p>
+    <button class="big-btn hidden" id="btn-reward" data-text="reward"></button>
+    <div class="win-buttons">
+      <button id="btn-next-level" class="big-btn" data-text="next"></button>
+      <button id="btn-play-again" class="big-btn" data-text="again"></button>
+      <button id="btn-win-home" class="big-btn" data-text="levels"></button>
+    </div>
+  </div>
+
+  <dialog id="moves-intro" class="lesson" aria-labelledby="moves-title" aria-describedby="moves-how moves-tip">
+    <select id="intro-language" class="language" data-title="language"></select>
+    <h2 id="moves-title" data-text="movesTitle"></h2>
+    <p id="moves-how" data-text="movesHow"></p>
+    <div class="moves-demo" aria-hidden="true">
+      <span class="card-forward">⬆️<small data-text="forward"></small></span>
+      <span class="card-left">↩️<small data-text="left"></small></span>
+      <span class="card-right">↪️<small data-text="right"></small></span>
+      <div class="demo-track"><img alt=""><img class="demo-goal" alt=""></div>
+    </div>
+    <p id="moves-tip" data-text="movesTip"></p>
+    <form method="dialog"><button class="big-btn" autofocus data-text="play"></button></form>
+  </dialog>
+
+  <dialog id="restore-program" class="lesson" aria-labelledby="restore-title" aria-describedby="restore-level">
+    <h2 id="restore-title" data-text="restoreTitle"></h2>
+    <p id="restore-level"></p>
+    <form method="dialog">
+      <button id="restore-cards" class="big-btn" value="restore" autofocus data-text="restore"></button>
+      <button id="start-fresh" class="big-btn" value="fresh" data-text="startFresh"></button>
+    </form>
+  </dialog>
+
+  <dialog id="coder-intro" class="lesson" aria-labelledby="coder-title" aria-describedby="coder-how coder-tip">
+    <h2 id="coder-title" data-text="coderTitle"></h2>
+    <p id="coder-how" data-text="coderHow"></p>
+    <div class="coder-demo" aria-hidden="true">
+      <span>⬆️</span><span>↪️</span><span>⬆️</span><span>▶️</span>
+      <div class="demo-track"><img alt=""><img class="demo-goal" alt=""></div>
+    </div>
+    <p id="coder-tip" data-text="coderTip"></p>
+    <form method="dialog"><button class="big-btn" autofocus data-text="ok"></button></form>
+  </dialog>
+
+  <dialog id="loop-intro" class="lesson" aria-labelledby="loop-title" aria-describedby="loop-how loop-question">
+    <h2 id="loop-title" data-text="loopTitle"></h2>
+    <p id="loop-how" data-text="loopHow"></p>
+    <strong id="loop-question" data-text="loopQuestion"></strong>
+    <div id="loop-track"></div>
+    <p id="loop-feedback" role="status"></p>
+    <form method="dialog">
+      <button id="try-loop" class="big-btn" value="try" data-text="loopTry"></button>
+      <button id="skip-loop" value="skip" data-text="loopSkip"></button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="hidden"></div>
+
+</body>
+</html>
