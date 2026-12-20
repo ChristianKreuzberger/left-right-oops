@@ -127,7 +127,10 @@ export class GameController {
       ensureAudio();
       $('btn-mute').textContent = toggleMuted() ? '🔇' : '🔊';
     });
-    $('btn-frog-edit').addEventListener('click', () => this.setFrogEdit(!this.editingFrog));
+    $('btn-frog-edit').addEventListener('click', () => {
+      if (this.editingFrog) void this.onCard('frog');
+      else this.setFrogEdit(true);
+    });
     $('frog-label').addEventListener('click', () => this.setFrogEdit(true));
     $('program-label').addEventListener('click', () => this.setFrogEdit(false));
     $('frog-line').addEventListener('click', event => {
@@ -338,15 +341,16 @@ export class GameController {
 
   private async onCard(card: CardType): Promise<void> {
     if (this.busy || !this.state || this.won || this.state.crashed) return;
-    if (this.editingFrog) {
+    if (card === 'frog' && !this.program.frogDef.length) {
+      this.setFrogEdit(!this.editingFrog);
+      return;
+    }
+    if (card === 'frog' && this.editingFrog) {
+      this.setFrogEdit(false);
+    } else if (this.editingFrog) {
       if (canTeach(card)) {
         this.editTiles(null, { line: 'frogDef', index: this.program.frogDef.length, card }, true);
       }
-      return;
-    }
-
-    if (card === 'frog' && !this.program.frogDef.length) {
-      this.setFrogEdit(true);
       return;
     }
 

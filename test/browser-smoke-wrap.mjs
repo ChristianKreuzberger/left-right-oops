@@ -17,7 +17,7 @@ try {
   await page.click('#frog-label');
   await add(8);
   assert.deepEqual(await widths(), empty, 'editing Frog keeps both targets stable');
-  await page.click('#btn-frog-edit');
+  await page.click('#program-label');
   const forward = page.locator('#palette .card-forward');
   await forward.dragTo(program, { force: true, targetPosition: { x: 30, y: -8 } });
   assert.equal(await chips.count(), 1, 'accept a drop just above the program');

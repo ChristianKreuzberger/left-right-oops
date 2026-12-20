@@ -12,19 +12,27 @@ try {
       await page.click('#btn-reset');
       await page.selectOption('#play-mode', mode);
     }
-    await page.click('#palette .card-frog');
+    const frog = page.locator('#palette .card-frog');
+    const shadow = () => frog.evaluate(button => getComputedStyle(button).boxShadow);
+    const normalShadow = await shadow();
+    await frog.click();
     assert.equal(await page.locator('#program-line .chip').count(), 0, 'empty Frog costs no move');
-    assert.ok(await page.locator('#palette .card-frog').isHidden());
-    await page.click('#program-label');
-    assert.ok(await page.locator('#palette .card-frog').isVisible());
+    assert.ok(await frog.isVisible(), 'Frog stays in the palette while editing');
+    assert.ok(await frog.isEnabled());
+    assert.notEqual(await shadow(), normalShadow, 'Frog glows while editing');
+    await frog.click();
+    assert.equal(await page.locator('#program-line .chip').count(), 0);
+    assert.equal(await shadow(), normalShadow);
     await page.click('#frog-line');
     await page.click('#palette .card-forward');
     await page.click('#program-label');
     await page.click('#frog-label');
     await page.click('#palette .card-forward');
     assert.equal(await page.locator('#frog-line .chip').count(), 2);
-    await page.click('#btn-frog-edit');
-    await page.click('#palette .card-frog');
+    if (mode === 'coder') await frog.click();
+    else await page.click('#btn-frog-edit');
+    assert.equal(await page.locator('.editing-frog').count(), 0);
+    assert.equal(await page.locator('#program-line .card-frog').count(), 1);
     if (mode === 'coder') {
       await page.click('#palette .card-frog');
       await page.click('#btn-run');

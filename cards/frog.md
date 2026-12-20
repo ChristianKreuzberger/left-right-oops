@@ -1,8 +1,12 @@
 # Frog
 
 Tap the empty Frog line, the Frog icon or Edit, then tap cards to teach it.
-Tap Done or your character beside the main line. Now each Frog card replays
-the sequence. If it's empty, tapping the Frog card starts teaching instead.
+Tap Done or the glowing Frog card to finish and add one Frog to the main
+line. In Easy, it plays immediately. An empty sequence adds nothing.
+Tap your character to return to the main line without adding a card.
+
+Each Frog card replays the sequence. If it's empty, tapping the Frog card
+starts teaching instead.
 
 Drag cards straight from the palette or drag to reorder. In Coder, you can
 also move tiles between the program and Frog without using the pencil.
