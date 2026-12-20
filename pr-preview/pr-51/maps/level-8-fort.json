@@ -1,0 +1,19 @@
+{
+  "name": "Balloon Fort",
+  "level": 8,
+  "mode": "basic",
+  "cards": ["forward", "left", "right", "pop", "frog"],
+  "frogEnabled": true,
+  "legendNote": "Two ways in: take the long way and pop one balloon, or pop TWO for a shortcut! 🏰",
+  "minMoves": 10,
+  "rows": [
+    "T>......",
+    "..##I##.",
+    "..#II#..",
+    "..#IJI..",
+    "..#II#..",
+    "..####..",
+    "........",
+    "........"
+  ]
+}
