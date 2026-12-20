@@ -36,6 +36,7 @@ export class World {
   private root = new THREE.Group();       // static board decor
   private dynamic = new THREE.Group();    // obstacles / gold / confetti
   private objects = new Map<string, THREE.Group>();
+  private balloons = new Set<THREE.Group>();
   private turtle = new THREE.Group();
   private character: Character = DEFAULT_CHARACTER;
   private compass = makeCompass();
@@ -155,6 +156,7 @@ export class World {
     setCompassPop(this.compass, canPop(state));
     this.dynamic.clear();
     this.objects.clear();
+    this.balloons.clear();
     this.collecting = false;
 
     for (let r = 0; r < state.grid.length; r++) {
@@ -163,7 +165,10 @@ export class World {
         let mesh: THREE.Group | null = null;
         switch (cell.kind) {
           case 'stone': mesh = makeStoneWall(); break;
-          case 'balloon': mesh = makeBalloon(); break;
+          case 'balloon':
+            mesh = makeBalloon();
+            this.balloons.add(mesh);
+            break;
           case 'crate': mesh = makeCrate(); break;
           case 'spikes': mesh = makeSpikes(); break;
           case 'confetti': mesh = makeConfetti(); break;
@@ -271,11 +276,13 @@ export class World {
         const id = key(step.at);
         const balloon = this.objects.get(id);
         if (!balloon) break;
+        this.balloons.delete(balloon);
+        const tilt = balloon.rotation.z;
         await tween(280, ease.linear, t => {
           const swell = 1 + 0.25 * t * t;
           const wobble = Math.sin(t * Math.PI * 3) * 0.1;
           balloon.scale.set(swell + wobble, swell - wobble, swell + wobble);
-          balloon.rotation.z = wobble;
+          balloon.rotation.z = tilt + wobble;
         });
         if (this.objects.get(id) !== balloon) break;
         this.dynamic.remove(balloon);
@@ -435,6 +442,12 @@ export class World {
           life: [0.4, 0.8],
         });
       }
+    }
+    for (const balloon of this.balloons) {
+      // Let the breeze travel across the board, pivoting each balloon at its ribbon.
+      const { x, z } = balloon.position;
+      const phase = x * 0.55 + z * 0.35;
+      balloon.rotation.z = 0.075 * Math.sin(t * 1.2 - phase) + 0.025 * Math.sin(t * 2.1 - phase * 3);
     }
     for (const c of this.clouds) {
       c.position.y += Math.sin(t * 0.6 + c.userData.floatPhase) * dt * 0.15;
