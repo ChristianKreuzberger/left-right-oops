@@ -3,6 +3,8 @@ import { CardType } from '../game/types';
 
 export type Slot = { line: 'cards' | 'frogDef'; index: number };
 
+const DROP_MARGIN = 10;
+
 export function enableTileDrag(
   bar: HTMLElement,
   program: Program,
@@ -35,11 +37,24 @@ export function enableTileDrag(
     function locate(e: PointerEvent): Slot | null {
       cancelAnimationFrame(scroll);
       marker?.classList.remove('drop-before', 'drop-end');
+      // The margins overlap in the gap, so prefer the nearest eligible row.
+      let nearest: Slot['line'] | undefined;
+      let best = DROP_MARGIN;
       for (const key of destinations) {
+        const rect = lines[key].getBoundingClientRect();
+        const dx = Math.max(rect.left - e.clientX, e.clientX - rect.right, 0);
+        const dy = Math.max(rect.top - e.clientY, e.clientY - rect.bottom, 0);
+        const distance = Math.hypot(dx, dy);
+        if (distance <= best) {
+          nearest = key;
+          best = distance;
+        }
+      }
+      return nearest ? markSlot(nearest) : null;
+
+      function markSlot(key: Slot['line']): Slot {
         const row = lines[key];
         const rect = row.getBoundingClientRect();
-        if (e.clientY < rect.top || e.clientY > rect.bottom ||
-            e.clientX < rect.left || e.clientX > rect.right) continue;
         const vertical = key === 'cards';
         const pos = vertical ? e.clientY - rect.top : e.clientX - rect.left;
         const size = vertical ? rect.height : rect.width;
@@ -62,7 +77,6 @@ export function enableTileDrag(
         marker.classList.add(next ? 'drop-before' : 'drop-end');
         return { line: key, index: next ? [...row.children].indexOf(next) : row.children.length };
       }
-      return null;
     }
 
     bar.addEventListener('pointermove', e => {
