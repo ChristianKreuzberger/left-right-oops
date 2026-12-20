@@ -12,9 +12,17 @@ try {
       await page.click('#btn-reset');
       await page.selectOption('#play-mode', mode);
     }
-    await page.click('#btn-frog-edit');
+    await page.click('#palette .card-frog');
+    assert.equal(await page.locator('#program-line .chip').count(), 0, 'empty Frog costs no move');
+    assert.ok(await page.locator('#palette .card-frog').isHidden());
+    await page.click('#program-label');
+    assert.ok(await page.locator('#palette .card-frog').isVisible());
+    await page.click('#frog-line');
     await page.click('#palette .card-forward');
+    await page.click('#program-label');
+    await page.click('#frog-label');
     await page.click('#palette .card-forward');
+    assert.equal(await page.locator('#frog-line .chip').count(), 2);
     await page.click('#btn-frog-edit');
     await page.click('#palette .card-frog');
     if (mode === 'coder') {
@@ -24,11 +32,12 @@ try {
     const steps = mode === 'coder' ? [[1, 1], [1, 2], [2, 1], [2, 2]] : [[1, 1], [1, 2]];
     for (const [call, step] of steps) {
       await page.waitForSelector(
-        `#program-area:has(#program-line .card-frog.active-card:not(.taken):nth-child(${call})) ` +
+        `.playing-frog #program-area:has(#program-line .card-frog.active-card:not(.taken):nth-child(${call})) ` +
         `#frog-line .active-card:nth-child(${step})`, { timeout: 3000 },
       );
     }
     await page.waitForSelector('#btn-frog-edit:enabled');
+    assert.equal(await page.locator('.playing-frog').count(), 0);
     assert.equal(await page.locator('#program-area .active-card').count(), 0);
   }
 } finally {

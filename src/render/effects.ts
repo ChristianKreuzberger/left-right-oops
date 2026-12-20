@@ -1,5 +1,45 @@
 import * as THREE from 'three';
 
+/** Face the camera even when the player turns or jumps. */
+export function makeFrogMarker(): THREE.Sprite {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d')!;
+  const oval = (x: number, y: number, rx: number, ry: number, color: string) => {
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const ink = '#155c37';
+  oval(64, 62, 61, 61, ink);
+  oval(64, 62, 55, 55, '#fff69b');
+  oval(64, 69, 47, 33, '#86df49');
+  oval(64, 83, 37, 17, '#dcff96');
+  for (const x of [39, 89]) {
+    oval(x, 43, 21, 22, '#86df49');
+    oval(x, 43, 14, 15, 'white');
+    oval(x, 44, 9, 10, ink);
+    oval(x - 3, 40, 3, 3, 'white');
+    oval(x, 69, 7, 4, '#ff9581');
+  }
+  ctx.beginPath();
+  ctx.arc(64, 62, 21, 0.7, Math.PI - 0.7);
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = ink;
+  ctx.stroke();
+  const map = new THREE.CanvasTexture(canvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const marker = new THREE.Sprite(new THREE.SpriteMaterial({
+    map, depthTest: false, depthWrite: false, toneMapped: false,
+  }));
+  marker.center.set(0.5, -0.65);
+  marker.renderOrder = 110;
+  marker.visible = false;
+  return marker;
+}
+
 const MAX_PARTICLES = 2000;
 
 interface Particle {
