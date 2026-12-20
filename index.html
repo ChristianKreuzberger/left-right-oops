@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Left, Right, Oops</title>
-  <script type="module" crossorigin src="./assets/index-DrDJRuUu.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DDVA1vZ8.css">
+  <script type="module" crossorigin src="./assets/index-BWGHfVHS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CdU-EzNu.css">
 </head>
 <body>
   <canvas id="game-canvas"></canvas>
@@ -27,15 +27,19 @@
     <div id="bottom-bar">
       <div id="program-area">
         <div id="program-line-wrap">
+          <button id="program-label" class="small-btn hidden" data-title="back"><img alt=""></button>
           <div id="program-line"></div>
           <button id="btn-help" class="small-btn hidden" data-title="help" aria-pressed="false">💡</button>
         </div>
         <div id="frog-line-wrap" class="hidden">
-          <span id="frog-label">🐸 =</span>
+          <button id="frog-label" class="small-btn" data-title="edit">🐸</button>
           <div id="frog-line"></div>
-          <button id="btn-frog-edit" class="small-btn" data-title="edit">✏️</button>
+          <button id="btn-frog-edit" class="small-btn">
+            <span data-text="editFrog"></span><span data-text="finishFrog"></span>
+          </button>
         </div>
       </div>
+      <div id="frog-instruction" data-text="teach" role="status"></div>
       <div id="controls-row">
         <button id="btn-bug" class="action-btn bug-btn" data-title="undo">🐞</button>
         <div id="palette"></div>
