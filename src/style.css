@@ -87,9 +87,10 @@ html, body {
 #program-label img { width: 100%; display: block; }
 #program-label[aria-pressed=true] { background: var(--yellow); }
 #frog-label { font-size: 23px; }
-#btn-frog-edit {
-  width: auto; height: 40px; padding: 0 10px;
-  font-family: inherit; font-weight: 800; font-size: 14px; color: var(--ink);
+#btn-frog-edit { width: 40px; height: 40px; }
+.editing-frog #btn-frog-edit {
+  width: auto; padding: 0 10px; background: #155c37; color: white;
+  font-family: inherit; font-weight: 800; font-size: 14px;
 }
 #frog-line:empty::before {
   content: attr(data-hint); margin: auto; text-align: center;
@@ -98,7 +99,7 @@ html, body {
 #bottom-bar:not(.editing-frog) #frog-line:empty { cursor: pointer; background: #fffc; }
 #bottom-bar:not(.editing-frog) [data-text=finishFrog],
 #bottom-bar:not(.editing-frog) #frog-instruction,
-.editing-frog [data-text=editFrog] { display: none; }
+.editing-frog #btn-frog-edit [data-title=edit] { display: none; }
 .editing-frog #program-line:not(.drop-row) { opacity: .55; }
 .editing-frog #frog-line:empty::before { content: '+'; font-size: 24px; cursor: default; }
 .editing-frog #frog-line, .editing-frog #frog-label, .editing-frog #palette,
@@ -110,7 +111,6 @@ html, body {
   align-self: center; text-align: center; padding: 3px 12px;
   border-radius: 12px; font-weight: 800; font-size: 14px;
 }
-.editing-frog #btn-frog-edit { background: #155c37; color: white; }
 .playing-frog #frog-line { background: #164939; box-shadow: 0 0 0 3px #75ee89; }
 #frog-line .chip { scroll-margin-inline: 9px; }
 .playing-frog #frog-line .chip { transition: transform .08s; }
@@ -567,7 +567,7 @@ html, body {
 }
 
 @media (max-width: 340px) {
-  #btn-frog-edit { padding-inline: 5px; }
+  .editing-frog #btn-frog-edit { padding-inline: 5px; }
 }
 @media (max-height: 540px) {
   #program-line { max-height: 96px; }
