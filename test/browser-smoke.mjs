@@ -55,7 +55,16 @@ await capture(page, 'rt-win');
 const winVisible = await page.isVisible('#screen-win');
 const chips = await page.locator('#program-line .chip').count();
 console.log('chips:', chips, '| win screen:', winVisible);
-await page.click('#btn-win-home');
+// A press near the top must still land on Next Level after its press animation.
+const next = await page.locator('#btn-next-level').boundingBox();
+await page.mouse.move(next.x + next.width / 2, next.y + 3);
+await page.mouse.down();
+await page.waitForTimeout(400);
+await page.mouse.move(next.x + next.width / 2, next.y + 2);
+await page.mouse.up();
+await page.waitForSelector('#screen-win', { state: 'hidden', timeout: 5000 });
+assert.match(await page.textContent('#level-title'), /Balloon/);
+await page.click('#btn-home');
 assert.equal(await page.locator('.level-btn:not(.locked)').count(), 2);
 assert.equal(await page.locator('.seg-btn').count(), 0);
 await capture(page, 'rt-levelselect');
