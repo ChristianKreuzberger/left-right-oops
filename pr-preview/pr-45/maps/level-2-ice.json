@@ -1,0 +1,23 @@
+{
+  "name": "Balloon Parade",
+  "level": 2,
+  "mode": "basic",
+  "cards": [
+    "forward",
+    "left",
+    "right"
+  ],
+  "frogEnabled": false,
+  "legendNote": "Balloons block the way — go around them! 🎈",
+  "rows": [
+    "T>.I....",
+    "....I...",
+    "........",
+    "..I.....",
+    "....J...",
+    "........",
+    ".I......",
+    "........"
+  ],
+  "minMoves": 10
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Stretch the Path",
+  "level": 17,
+  "mode": "write-program",
+  "cards": ["forward", "left", "right", "frog", "loop"],
+  "frogEnabled": true,
+  "legendNote": "The walls moved! Can the same program still reach the gold?",
+  "minMoves": 5,
+  "rows": [
+    "####....",
+    "T>.#....",
+    "##.#....",
+    ".#.#....",
+    ".#.#....",
+    ".#.#####",
+    ".#....J#",
+    ".#######"
+  ]
+}
