@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { betterGrade, gradeFor } from '../src/game/grades';
+import { betterGrade, gradeFor, scoreFor } from '../src/game/grades';
 import { Program } from '../src/game/program';
 
 describe('Frog grading bonus', () => {
+  it('counts only played turns and distinguishes Frog use from a bonus', () => {
+    const p = new Program();
+    p.cards = ['loop', 'frog', 'left'];
+    p.frogDef = ['forward', 'right'];
+    p.recordStep(0, 'loop');
+    expect(p.usedFrog).toBe(false);
+    p.recordStep(1, 'forward');
+    p.recordStep(1, 'right');
+    expect(p.turns).toBe(2);
+    expect(p.usedFrog).toBe(true);
+    expect(p.frogBonus).toBe(0);
+    p.rewindFrom(1);
+    expect(p.turns).toBe(1);
+    expect(p.usedFrog).toBe(false);
+  });
+
   it('requires savings after counting the definition and calls, even on a partial last replay', () => {
     const p = new Program();
     p.frogDef = ['forward', 'forward', 'forward'];
@@ -23,6 +39,12 @@ describe('Frog grading bonus', () => {
 });
 
 describe('gradeFor', () => {
+  it('awards 100 at target, ten per card saved and at least ten for any win', () => {
+    expect(scoreFor(9, 9)).toBe(100);
+    expect(scoreFor(8, 9)).toBe(110);
+    expect(scoreFor(10, 9)).toBe(90);
+    expect(scoreFor(99, 9)).toBe(10);
+  });
   it('grades S when beating the known minimum', () => {
     expect(gradeFor(4, 5)).toBe('S');
   });

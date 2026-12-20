@@ -35,20 +35,29 @@ export function* playCard(state: GameState, card: CardType): Generator<Beat> {
 export class Program {
   cards: CardType[] = [];
   frogDef: CardType[] = [];
-  private frogSteps: CardType[][] = [];
+  private played: CardType[][] = [];
 
   clear(): void {
     this.cards = [];
     this.frogDef = [];
-    this.frogSteps = [];
+    this.played = [];
   }
 
   recordStep(chip: number, card: CardType): void {
-    if (this.cards[chip] === 'frog') (this.frogSteps[chip] ??= []).push(card);
+    (this.played[chip] ??= []).push(card);
   }
 
   rewindFrom(chip: number): void {
-    this.frogSteps.length = chip;
+    this.played.length = chip;
+  }
+
+  // One turn per executed main-line card, even for a partial Frog or loop.
+  get turns(): number {
+    return this.played.filter(Boolean).length;
+  }
+
+  get usedFrog(): boolean {
+    return this.played.some((_, chip) => this.cards[chip] === 'frog');
   }
 
   get frogBonus(): number {
@@ -59,7 +68,7 @@ export class Program {
     this.cards.forEach((card, chip) => {
       if (card !== 'frog') return;
       cost++;
-      const steps = this.frogSteps[chip];
+      const steps = this.played[chip];
       if (steps?.every((step, i) => step === this.frogDef[i])) played += steps.length;
     });
     return played > cost ? 1 : 0;
@@ -70,7 +79,7 @@ export class Program {
   }
 
   removeAt(index: number): CardType | undefined {
-    this.frogSteps.splice(index, 1);
+    this.played.splice(index, 1);
     return this.cards.splice(index, 1)[0];
   }
 

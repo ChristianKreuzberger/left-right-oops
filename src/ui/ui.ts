@@ -3,7 +3,7 @@ import { levelToState, loadLevel } from '../game/mapLoader';
 import { History } from '../game/history';
 import { Program, canTeach, expandChips, playCard } from '../game/program';
 import { previewProgram } from '../game/preview';
-import { gradeFor } from '../game/grades';
+import { gradeForScore, scoreFor } from '../game/grades';
 import { World } from '../render/world';
 import { wait } from '../render/anim';
 import { ensureAudio, toggleMuted } from '../audio/audio';
@@ -31,6 +31,7 @@ import {
   renderSettings,
   setUnlocked,
   recordGrade,
+  totalScore,
   showScreen,
   hideScreens,
   toast,
@@ -70,6 +71,12 @@ export class GameController {
   }
 
   init(): void {
+    // Modal dialogs sit above the HUD, even above fixed-position elements.
+    const badge = document.querySelector('.total-score')!;
+    for (const overlay of document.querySelectorAll('dialog, .screen')) {
+      overlay.prepend(badge.cloneNode(true));
+    }
+    this.refreshScore();
     initLanguage(() => {
       this.palette.translate();
       $('frog-line').dataset.hint = text.emptyFrog;
@@ -538,6 +545,11 @@ export class GameController {
 
   // ---------- win ----------
 
+  private refreshScore(): void {
+    const total = String(totalScore());
+    for (const value of document.querySelectorAll('.total-score span')) value.textContent = total;
+  }
+
   private async onWin(): Promise<void> {
     if (this.won) return;
     this.won = true;
@@ -547,9 +559,13 @@ export class GameController {
     const moves = this.program.length + this.program.frogDef.length;
     const min = this.rawDef?.minMoves;
     const bonus = this.program.frogBonus;
-    const grade = gradeFor(moves - bonus, min);
+    const { turns, usedFrog } = this.program;
+    const score = scoreFor(moves - bonus, min);
+    const bonusPoints = score - scoreFor(moves, min);
+    const grade = gradeForScore(score);
     const previous = earnedItems();
-    recordGrade(LEVELS[this.levelIdx].file, grade, moves);
+    recordGrade(LEVELS[this.levelIdx].file, score, moves);
+    this.refreshScore();
     $('btn-reward').classList.toggle('hidden', earnedItems() === previous);
     await wait(1600); // let confetti fly
     if (!this.won || $('hud').classList.contains('hidden')) return;
@@ -559,15 +575,28 @@ export class GameController {
       this.state?.mode === 'write-program'
         ? text.coded
         : text.found;
-    const targetLabel = this.state?.cards.includes('frog') || grade === 'S' ? text.known : text.best;
+    const hasFrog = this.state?.cards.includes('frog');
+    const targetLabel = hasFrog || grade === 'S' ? text.known : text.best;
     const beatTarget = min !== undefined && moves < min;
-    const trophy = grade === 'A+' || grade === 'S' ? ' 🏆' : '';
+    const badge = (label: string, icon: string, value: string | number, style = '') =>
+      `<span class="stat ${style}" role="img" aria-label="${label}: ${value}" title="${label}">` +
+      `${icon}<b>${value}</b></span>`;
     $('win-stats').innerHTML =
-      `${text.moves}: <b>${moves}</b>` +
-      (bonus ? ` 🐸 ${text.frogBonus}: <b>-${bonus}</b>` : '') +
-      (min !== undefined ? ` &nbsp;•&nbsp; ${targetLabel}: <b>${min}</b>` : '') +
-      ` &nbsp;•&nbsp; ${text.grade}: <b class="grade-${grade.replace('+', 'plus')}">${grade}</b>` +
-      (beatTarget ? ` 🌟 ${text.record}` : trophy);
+      `<span class="stat-row">` +
+      badge(text.turns, '👣', turns) +
+      badge(text.written, '<i class="card-stack"></i>', moves) +
+      (min !== undefined ? badge(targetLabel, '🎯', min) : '') +
+      `</span>` +
+      (hasFrog ? `<span class="stat frog-stat ${usedFrog ? 'played' : ''}" role="img" ` +
+        `aria-label="${text.usedFrog}: ${usedFrog ? text.yes : text.no}` +
+        (bonus ? `, ${text.frogBonus}: -${bonus} ${text.card}, +${bonusPoints} ${text.points}` : '') +
+        `">🐸 ${usedFrog ? '✅' : '—'}` +
+        (bonus ? `<i class="card-stack"></i> -${bonus}` : '') +
+        (bonusPoints ? ` ⭐ +${bonusPoints}` : '') + '</span>' : '') +
+      `<span class="stat-row results">` +
+      badge(text.score, '⭐', score, 'run-score') +
+      badge(text.grade, beatTarget ? '🌟' : '🏅', grade, `grade-${grade.replace('+', 'plus')}`) +
+      `</span>`;
     $('btn-next-level').style.display = this.levelIdx + 1 < LEVELS.length ? '' : 'none';
     showScreen('screen-win');
   }
