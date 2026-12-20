@@ -7,7 +7,8 @@ import { gradeForScore, scoreFor } from '../game/grades';
 import { World } from '../render/world';
 import { wait } from '../render/anim';
 import { ensureAudio, toggleMuted } from '../audio/audio';
-import { startMusic } from '../audio/music';
+import { setMusicEnabled, startMusic } from '../audio/music';
+import { read, save } from './storage';
 import { sfx } from '../audio/sfx';
 import { initLanguage, text, translatedLevel } from './i18n';
 import { customizationEnabled, showCharacters } from './characters';
@@ -122,6 +123,18 @@ export class GameController {
       setDifficulty(next);
       this.rawDef.mode = next === 'easy' ? 'basic' : 'write-program';
       void this.resetLevel();
+    });
+    const music = $('btn-music');
+    const musicKey = 'leftRightOops.music';
+    if (read(musicKey) === 'off') {
+      setMusicEnabled(false);
+      music.setAttribute('aria-pressed', 'false');
+    }
+    music.addEventListener('click', () => {
+      const enabled = music.getAttribute('aria-pressed') !== 'true';
+      setMusicEnabled(enabled);
+      music.setAttribute('aria-pressed', String(enabled));
+      save(musicKey, enabled ? 'on' : 'off');
     });
     $('btn-mute').addEventListener('click', () => {
       ensureAudio();
