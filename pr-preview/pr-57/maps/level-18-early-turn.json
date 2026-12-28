@@ -1,0 +1,19 @@
+{
+  "name": "Turn Early",
+  "level": 18,
+  "mode": "write-program",
+  "cards": ["forward", "left", "right", "frog", "loop"],
+  "frogEnabled": true,
+  "legendNote": "One turn comes before the wall. Where do you need single steps instead of 🔁?",
+  "minMoves": 6,
+  "rows": [
+    "########",
+    "T>.....#",
+    "##.#####",
+    ".#.#....",
+    ".#.#####",
+    ".#....J#",
+    ".#######",
+    "........"
+  ]
+}

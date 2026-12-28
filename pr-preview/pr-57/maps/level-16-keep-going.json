@@ -1,0 +1,19 @@
+{
+  "name": "Keep Going!",
+  "level": 16,
+  "mode": "write-program",
+  "cards": ["forward", "left", "right", "frog", "loop"],
+  "frogEnabled": true,
+  "legendNote": "🔁 Repeat Forward until the way is blocked. Where will you stop? Then play the next card!",
+  "minMoves": 5,
+  "rows": [
+    "........",
+    "######..",
+    "T>...#..",
+    "####.###",
+    "...#..J#",
+    "...#####",
+    "........",
+    "........"
+  ]
+}
