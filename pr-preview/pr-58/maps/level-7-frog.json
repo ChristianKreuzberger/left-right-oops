@@ -1,0 +1,24 @@
+{
+  "name": "Frog Replay",
+  "level": 7,
+  "mode": "write-program",
+  "cards": [
+    "forward",
+    "left",
+    "right",
+    "frog"
+  ],
+  "frogEnabled": true,
+  "legendNote": "🐸 Teach the Frog ⬆️↪️⬆️↩️ to repeat one stair at a time!",
+  "rows": [
+    "T>######",
+    "#..#####",
+    "##..####",
+    "###..###",
+    "####..##",
+    "#####..#",
+    "######..",
+    "#######J"
+  ],
+  "minMoves": 11
+}

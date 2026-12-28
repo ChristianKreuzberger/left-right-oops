@@ -1,0 +1,23 @@
+{
+  "name": "Write Program!",
+  "level": 6,
+  "mode": "write-program",
+  "cards": [
+    "forward",
+    "left",
+    "right"
+  ],
+  "frogEnabled": false,
+  "legendNote": "Count the steps to the column with the pot of gold, then turn right!",
+  "rows": [
+    "T>......",
+    "........",
+    "........",
+    "........",
+    "....J...",
+    "........",
+    "........",
+    "........"
+  ],
+  "minMoves": 9
+}
